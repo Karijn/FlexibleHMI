@@ -67,6 +67,9 @@
                 <DataTrigger Binding="{Binding Kind}" Value="communicationManager">
                     <Setter Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
+                <DataTrigger Binding="{Binding IsCurrent}" Value="True">
+                    <Setter Property="Visibility" Value="Visible" />
+                </DataTrigger>
             </Style.Triggers>
         </Style>
 
@@ -743,6 +746,18 @@
                         <ItemsControl ItemsSource="{Binding RootItems}" 
                                       ItemContainerStyle="{StaticResource CommunicationItemStyle}" />
                     </ScrollViewer>
+                </TabItem>
+
+                <TabItem Header="Communication Log">
+                    <ItemsControl ItemsSource="{Binding RootItems}"
+                                  ItemContainerStyle="{StaticResource CommunicationItemStyle}"
+                                  ItemTemplate="{DynamicResource CommunicationLog}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
                 </TabItem>
             </TabControl>
             <!-- =========================================== -->

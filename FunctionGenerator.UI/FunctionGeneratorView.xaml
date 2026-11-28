@@ -40,7 +40,8 @@
                                 <WrapPanel>
                                     <StackPanel Width="170" Margin="0,0,12,8">
                                         <TextBlock Margin="0,0,0,3" Text="Output property" />
-                                        <TextBox Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding DataContext.AvailableProperties, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                  Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
                                     </StackPanel>
                                     <StackPanel Width="150" Margin="0,0,12,8">
                                         <TextBlock Margin="0,0,0,3" Text="Signal / noise" />

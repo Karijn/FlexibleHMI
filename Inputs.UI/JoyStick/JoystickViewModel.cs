@@ -37,7 +37,7 @@ internal sealed class JoystickViewModel : NumericInputViewModel
     }
     public double YStep => StepFor(YPropertyName);
     protected override InputViewModelBase CreateCopy() => new JoystickViewModel(Variables);
-    protected override bool IsRelevantVariable(string name) => base.IsRelevantVariable(name) || name == YPropertyName;
+    protected override bool IsRelevantVariable(string name) => base.IsRelevantVariable(name) || PropertyBinding.IsAffected(YPropertyName, name);
     protected override void SettingsLoaded()
     {
         base.SettingsLoaded();

@@ -37,6 +37,14 @@ public interface IVariableHandler
     /// <param name="value">The value to store.</param>
     void Set<T>(string name, T value);
 
+    /// <summary>Atomically updates an existing, type-compatible scalar struct field and publishes a root property change.</summary>
+    /// <returns>False if the field is unavailable, has a different type, or is a struct or array.</returns>
+    bool TrySetStructField<T>(string name, string path, T value);
+
+    /// <summary>Atomically adds a variable only if its name is not already present.</summary>
+    /// <returns>True when the variable was added; false when the name already exists.</returns>
+    bool TryAdd<T>(string name, T value);
+
     /// <summary>
     /// Attempts to retrieve a variable of the requested type.
     /// </summary>

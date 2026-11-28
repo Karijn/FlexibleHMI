@@ -766,6 +766,90 @@ internal sealed class ExpressionParser
         return ExpressionValue.FromNumber(number);
     }
 
+    internal static IEnumerable<string> GetReferencedProperties(string expression, IVariableHandler variables)
+    {
+        var names = variables.GetVariableNames().ToHashSet(StringComparer.Ordinal);
+        var references = new HashSet<string>(StringComparer.Ordinal);
+        for (var index = 0; index < expression.Length;)
+        {
+            var character = expression[index];
+            if (character is '\'' or '"')
+            {
+                var quote = character;
+                index++;
+                while (index < expression.Length && expression[index] != quote)
+                {
+                    if (expression[index] == '\\' && index + 1 < expression.Length) index++;
+                    index++;
+                }
+                if (index < expression.Length) index++;
+                continue;
+            }
+            string name;
+            if (character == '{')
+            {
+                var end = expression.IndexOf('}', index + 1);
+                if (end < 0) break;
+                name = expression[(index + 1)..end].Trim();
+                index = end + 1;
+            }
+            else if (char.IsDigit(character) || character == '.')
+            {
+                index++;
+                while (index < expression.Length && (char.IsDigit(expression[index]) || expression[index] == '.')) index++;
+                if (index < expression.Length && expression[index] is 'e' or 'E')
+                {
+                    index++;
+                    if (index < expression.Length && expression[index] is '+' or '-') index++;
+                    while (index < expression.Length && char.IsDigit(expression[index])) index++;
+                }
+                continue;
+            }
+            else if (char.IsLetter(character) || character == '_')
+            {
+                var start = index++;
+                while (index < expression.Length && (char.IsLetterOrDigit(expression[index]) || expression[index] is '_' or '.' or '[' or ']')) index++;
+                name = expression[start..index];
+                var next = index;
+                while (next < expression.Length && char.IsWhiteSpace(expression[next])) next++;
+                if (next < expression.Length && expression[next] == '(' ||
+                    name.Equals("pi", StringComparison.OrdinalIgnoreCase) || name.Equals("e", StringComparison.OrdinalIgnoreCase) ||
+                    BooleanValueParser.TryParse(name, out _)) continue;
+            }
+            else
+            {
+                index++;
+                continue;
+            }
+
+            if (names.Contains(name))
+            {
+                references.Add(name);
+                continue;
+            }
+            string? unresolvedRoot = null;
+            for (var separator = Math.Max(name.LastIndexOf('.'), name.LastIndexOf('[')); separator > 0;
+                separator = Math.Max(name.LastIndexOf('.', separator - 1), name.LastIndexOf('[', separator - 1)))
+            {
+                var root = name[..separator];
+                object? value = null;
+                if (variables.TryGet<StructValue>(root, out var structure)) value = structure;
+                else if (variables.TryGet<ArrayValue>(root, out var array)) value = array;
+                if (value is null) continue;
+                unresolvedRoot ??= root;
+                var path = name[separator..];
+                if (path[0] == '.') path = path[1..];
+                if (TryResolveValuePath(value, path, out _))
+                {
+                    unresolvedRoot = root;
+                    break;
+                }
+            }
+            if (unresolvedRoot is not null) references.Add(unresolvedRoot);
+        }
+        return references;
+    }
+
     private ExpressionValue ResolveProperty(string name)
     {
         if (_variables.TryGet<double>(name, out var number))

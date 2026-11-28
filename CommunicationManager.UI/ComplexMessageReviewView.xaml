@@ -1,0 +1,106 @@
+<UserControl x:Class="CommunicationManager.UI.ComplexMessageReviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:CommunicationManager.UI">
+    <ItemsControl ItemsSource="{Binding PendingComplexValues}">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Expander IsExpanded="True" Margin="0,0,0,10" BorderBrush="DarkOrange" BorderThickness="1">
+                    <Expander.Header>
+                        <TextBlock FontWeight="SemiBold" Text="{Binding ExternalName, StringFormat=Review incoming message: {0}}" />
+                    </Expander.Header>
+                    <StackPanel Margin="8">
+                        <TextBlock Text="First received value (later values are ignored until reviewed):" TextWrapping="Wrap" />
+                        <TextBox Margin="0,4,0,8" Text="{Binding Json, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto" />
+                        <TextBlock Text="Property type (e.g. Integer, Boolean, String, Integer[], Point):" />
+                        <TextBox Margin="0,4,0,8" Text="{Binding TypeName, UpdateSourceTrigger=PropertyChanged}" />
+                        <Button Content="Use Boolean (0 = false, 1 = true)" HorizontalAlignment="Left" Margin="0,0,0,8" Command="{Binding ChooseBinaryBooleanCommand}">
+                            <Button.Style>
+                                <Style TargetType="Button">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding CanChooseBinaryBoolean}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding IsComplex}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                        <CheckBox Content="Use an existing struct type" IsChecked="{Binding UseExistingStructType}" Margin="0,0,0,6" />
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding UseExistingStructType}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="Existing struct type:" />
+                            <ComboBox ItemsSource="{Binding ExistingStructTypes}" SelectedItem="{Binding SelectedExistingStructType}" DropDownOpened="OnExistingTypesDropDownOpened" Margin="0,4,0,8" />
+                            <TextBlock Text="The property type can include array suffixes, for example Point[] or Point[][]." TextWrapping="Wrap" />
+                            <CheckBox Content="Map this array to one struct" IsChecked="{Binding MapArrayToStruct}" IsEnabled="{Binding CanMapArrayToStruct}" Margin="0,6" />
+                            <ContentControl Content="{Binding ArrayMapping}">
+                                <ContentControl.Style>
+                                    <Style TargetType="ContentControl">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                        <Style.Triggers><DataTrigger Binding="{Binding MapArrayToStruct}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                                    </Style>
+                                </ContentControl.Style>
+                                <ContentControl.ContentTemplate><DataTemplate><ui:ArrayStructMappingView /></DataTemplate></ContentControl.ContentTemplate>
+                            </ContentControl>
+                        </StackPanel>
+                        <StackPanel>
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Style.Triggers><DataTrigger Binding="{Binding UseExistingStructType}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                        <TextBlock Text="Edit proposed struct names and fields as needed. Empty arrays require an element type; all array elements must match. Update references when renaming a type." TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Structs}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="#808080" BorderThickness="1" Padding="6" Margin="0,6,0,0">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Content="Remove type" Padding="6,3"
+                                                        Command="{Binding DataContext.RemoveStructCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}" />
+                                                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MinWidth="120" />
+                                            </DockPanel>
+                                            <DataGrid ItemsSource="{Binding Fields}" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" MaxHeight="180">
+                                                <DataGrid.Columns>
+                                                    <DataGridTextColumn Header="Field" Width="*" Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <DataGridTextColumn Header="Type" Width="*" Binding="{Binding TypeName, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <DataGridTemplateColumn Header="">
+                                                        <DataGridTemplateColumn.CellTemplate>
+                                                            <DataTemplate>
+                                                                <Button Content="Remove" Command="{Binding DataContext.RemoveFieldCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}" CommandParameter="{Binding}" />
+                                                            </DataTemplate>
+                                                        </DataGridTemplateColumn.CellTemplate>
+                                                    </DataGridTemplateColumn>
+                                                </DataGrid.Columns>
+                                            </DataGrid>
+                                            <Button Content="Add field" HorizontalAlignment="Left" Command="{Binding AddFieldCommand}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Margin="0,6,0,0" Content="Add struct type" HorizontalAlignment="Left" Command="{Binding AddStructCommand}" />
+                        </StackPanel>
+                        </StackPanel>
+                        <TextBlock Margin="0,6,0,0" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Error}" />
+                        <WrapPanel Margin="0,6,0,0">
+                            <Button Content="Create property" Margin="0,0,8,4" Padding="8,4" Command="{Binding DataContext.AcceptComplexValueCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                            <Button Content="Save as text" Margin="0,0,8,4" Padding="8,4" Command="{Binding DataContext.AcceptComplexValueAsTextCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                            <Button Content="Ignore until reconnect" Margin="0,0,8,4" Padding="8,4" Command="{Binding DataContext.DismissComplexValueCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Expander>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

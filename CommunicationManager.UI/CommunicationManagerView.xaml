@@ -1,11 +1,10 @@
 <UserControl x:Class="CommunicationManager.UI.CommunicationManagerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:CommunicationManager.UI"
              MinWidth="500">
-    <TabControl Margin="12">
-        <TabItem Header="Connections">
-            <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <StackPanel Margin="8">
+    <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="8">
                     <DockPanel Margin="0,0,0,8">
                         <Button DockPanel.Dock="Right" Padding="10,5" Content="Add serial connection"
                                 Command="{Binding AddChannelCommand}" />
@@ -48,14 +47,18 @@
                                                     Command="{Binding StopCommand}" IsEnabled="{Binding IsRunning}" />
                                         </WrapPanel>
 
+                                        <ui:ComplexMessageReviewView />
+
                                         <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="Properties for this connection" />
-                                        <StackPanel Margin="0,0,0,8" Orientation="Horizontal">
-                                            <Button Padding="10,5" Content="Add mapping" Command="{Binding AddMappingCommand}"
-                                                    IsEnabled="{Binding CanConfigure}" />
+                                        <WrapPanel Margin="0,0,0,8">
+                                            <Button Padding="10,5" Content="Add mapping" Command="{Binding AddMappingCommand}" />
                                             <Button Margin="8,0,0,0" Padding="10,5" Content="Refresh properties"
-                                                    Command="{Binding RefreshPropertiesCommand}" IsEnabled="{Binding CanConfigure}" />
-                                        </StackPanel>
-                                        <DataGrid ItemsSource="{Binding Mappings}" IsEnabled="{Binding CanConfigure}"
+                                                    Command="{Binding RefreshPropertiesCommand}" />
+                                            <Button Margin="8,0,0,0" Padding="10,5" Content="Apply mappings"
+                                                    Command="{Binding ApplyMappingsCommand}" />
+                                        </WrapPanel>
+                                        <TextBlock Margin="0,0,0,6" TextWrapping="Wrap" Text="While connected, mapping edits are drafts until you select Apply mappings. The displayed list is also used on the next connection." />
+                                        <DataGrid ItemsSource="{Binding Mappings}"
                                                   AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                                                   CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                                   MinHeight="80" MaxHeight="240" HorizontalScrollBarVisibility="Auto"
@@ -90,22 +93,24 @@
                                                 </DataGridTemplateColumn>
                                             </DataGrid.Columns>
                                         </DataGrid>
+                                        <ItemsControl ItemsSource="{Binding Mappings}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Expander Header="{Binding ExternalName, StringFormat=Array-to-struct mapping for {0}}" Margin="0,4">
+                                                        <StackPanel>
+                                                            <WrapPanel>
+                                                                <Button Content="Set up from struct property" Margin="0,0,6,4" Command="{Binding DataContext.ConfigureArrayMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                                <Button Content="Remove array mapping" Margin="0,0,6,4" Command="{Binding DataContext.RemoveArrayMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                            </WrapPanel>
+                                                            <ui:ArrayStructMappingView DataContext="{Binding ArrayMapping}" />
+                                                        </StackPanel>
+                                                    </Expander>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
 
                                         <TextBlock Margin="0,4,0,4" FontWeight="SemiBold" Text="Send direct message" />
-                                        <TextBlock Margin="0,0,0,8" TextWrapping="Wrap"
-                                                   Text="Send one line exactly as entered; line breaks are not allowed. Use Up/Down to recall sent messages." />
-                                        <Grid Margin="0,0,0,4">
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBox Grid.Column="0" Margin="0,0,8,0" VerticalContentAlignment="Center"
-                                                     Text="{Binding DirectMessage, UpdateSourceTrigger=PropertyChanged}"
-                                                     PreviewKeyDown="DirectMessageTextBox_PreviewKeyDown"
-                                                     IsEnabled="{Binding IsRunning}" />
-                                            <Button Grid.Column="1" Padding="10,5" Content="Send"
-                                                    Command="{Binding SendDirectMessageCommand}" />
-                                        </Grid>
+                                        <ui:DirectMessageView />
                                         <TextBlock Margin="0,6,0,0" Foreground="Firebrick" TextWrapping="Wrap"
                                                    Text="{Binding Status}" />
                                     </StackPanel>
@@ -116,27 +121,6 @@
 
                     <TextBlock Margin="0,8,0,0" Foreground="Firebrick" TextWrapping="Wrap"
                                Text="{Binding Status}" />
-                </StackPanel>
-            </ScrollViewer>
-        </TabItem>
-
-        <TabItem Header="Communication log">
-            <DockPanel Margin="8">
-                <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" Foreground="Firebrick"
-                           TextWrapping="Wrap" Text="{Binding Status}" />
-                <ListView x:Name="MessageListView" ItemsSource="{Binding Messages}"
-                          ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                    <ListView.View>
-                        <GridView>
-                            <GridViewColumn Width="105" Header="Time"
-                                            DisplayMemberBinding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" />
-                            <GridViewColumn Width="90" Header="Port" DisplayMemberBinding="{Binding PortName}" />
-                            <GridViewColumn Width="80" Header="Direction" DisplayMemberBinding="{Binding Direction}" />
-                            <GridViewColumn Width="500" Header="Message" DisplayMemberBinding="{Binding Message}" />
-                        </GridView>
-                    </ListView.View>
-                </ListView>
-            </DockPanel>
-        </TabItem>
-    </TabControl>
+                    </StackPanel>
+                </ScrollViewer>
 </UserControl>

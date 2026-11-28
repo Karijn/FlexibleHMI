@@ -1545,6 +1545,15 @@ public partial class MainWindowViewModel : ObservableObject
     /// <param name="status">The status text to display.</param>
     public void SetDropStatus(string status) => DropStatus = status;
 
+    /// <summary>Selects an item and requests that the tree reveal it.</summary>
+    public void SelectAndRevealTreeItem(TreeItemNode item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        IsMainContentFullScreen = false;
+        IsLeftExpanded = true;
+        MakeCurrentAndReveal(item);
+    }
+
     private void MakeCurrentAndReveal(TreeItemNode item)
     {
         SelectedTreeItem = item;

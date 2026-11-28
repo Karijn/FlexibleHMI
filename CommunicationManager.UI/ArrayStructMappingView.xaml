@@ -1,0 +1,18 @@
+<UserControl x:Class="CommunicationManager.UI.ArrayStructMappingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StackPanel>
+        <TextBlock Text="Map each struct field to a zero-based array index:" TextWrapping="Wrap" />
+        <ItemsControl ItemsSource="{Binding Fields}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Orientation="Horizontal" Margin="0,2">
+                        <TextBlock Text="{Binding FieldName}" Width="160" VerticalAlignment="Center" />
+                        <TextBox Text="{Binding Index, UpdateSourceTrigger=PropertyChanged, ValidatesOnExceptions=True}" Width="70" />
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <CheckBox Content="Send struct updates as an array (otherwise send a JSON object)" IsChecked="{Binding SendAsArray}" Margin="0,4" />
+    </StackPanel>
+</UserControl>

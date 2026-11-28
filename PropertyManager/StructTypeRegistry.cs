@@ -52,6 +52,22 @@ public sealed class StructTypeRegistry : IStructTypeRegistry
     }
 
     /// <inheritdoc />
+    public void AddDefinitions(IEnumerable<StructTypeDefinition> definitions, IReadOnlyList<StructTypeDefinition> expectedDefinitions)
+    {
+        ArgumentNullException.ThrowIfNull(definitions);
+        ArgumentNullException.ThrowIfNull(expectedDefinitions);
+        var additions = definitions.ToArray();
+        lock (_syncRoot)
+        {
+            if (_definitions.Count != expectedDefinitions.Count || expectedDefinitions.Any(expected =>
+                !_definitions.TryGetValue(expected.Name, out var current) || !current.Fields.SequenceEqual(expected.Fields)))
+                throw new InvalidOperationException("Struct definitions changed during review; review the types again.");
+            _definitions = CreateDefinitionMap(_definitions.Values.Concat(additions));
+        }
+        if (additions.Length > 0) Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <inheritdoc />
     public void SaveDefinition(StructTypeDefinition definition, string? originalName = null)
     {
         ArgumentNullException.ThrowIfNull(definition);
@@ -481,10 +497,10 @@ public sealed class StructTypeRegistry : IStructTypeRegistry
                 return value.GetBoolean();
             }
 
-            if (value.ValueKind == JsonValueKind.String)
+            if (value.ValueKind is JsonValueKind.String or JsonValueKind.Number)
             {
-                var text = value.GetString();
-                if (BooleanValueParser.TryParse(text, out var booleanAlias))
+                var text = value.ValueKind == JsonValueKind.String ? value.GetString() : value.GetRawText();
+                if (BooleanValueParser.TryParseWithBinaryDigits(text, out var booleanAlias))
                 {
                     return booleanAlias;
                 }

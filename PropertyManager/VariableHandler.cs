@@ -105,6 +105,62 @@ public sealed class VariableHandler : IVariableHandler
         }
     }
 
+    /// <inheritdoc />
+    public bool TrySetStructField<T>(string name, string path, T value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        StructValue original;
+        StructValue updated;
+        lock (_syncRoot)
+        {
+            if (!_variables.TryGetValue(name, out var current) || current is not StructValue structure ||
+                !TryReplaceField(structure, path, value, out updated)) return false;
+            original = structure;
+            _variables[name] = updated;
+        }
+        PublishChanged(name, original, updated);
+        return true;
+    }
+
+    private static bool TryReplaceField<T>(StructValue structure, string path, T value, out StructValue updated)
+    {
+        var fields = structure.Fields.ToDictionary(item => item.Key, item => item.Value, StringComparer.Ordinal);
+        if (fields.TryGetValue(path, out var existing))
+        {
+            if (existing is StructValue or ArrayValue || existing is not T || value is null || existing.GetType() != value.GetType()) { updated = structure; return false; }
+            fields[path] = value;
+            updated = new StructValue(structure.TypeName, fields);
+            return true;
+        }
+        for (var index = path.LastIndexOf('.'); index > 0; index = path.LastIndexOf('.', index - 1))
+        {
+            var key = path[..index];
+            var remaining = path[(index + 1)..];
+            if (fields.TryGetValue(key, out var child) && child is StructValue nested && PropertyBinding.TryResolveField(nested, remaining, out _))
+            {
+                if (!TryReplaceField(nested, remaining, value, out var replacement)) { updated = structure; return false; }
+                fields[key] = replacement;
+                updated = new StructValue(structure.TypeName, fields);
+                return true;
+            }
+        }
+        updated = structure;
+        return false;
+    }
+
+    /// <inheritdoc />
+    public bool TryAdd<T>(string name, T value)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        lock (_syncRoot)
+        {
+            if (!_variables.TryAdd(name, value)) return false;
+        }
+        PublishChanged(name, null, value);
+        return true;
+    }
+
     /// <summary>
     /// Attempts to retrieve a variable with the requested type.
     /// </summary>

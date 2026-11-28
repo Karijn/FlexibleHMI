@@ -29,6 +29,22 @@
                     <Button Margin="8,0,0,0" Padding="10,5" Content="Delete selected"
                             Command="{Binding DeletePropertyCommand}"
                             IsEnabled="{Binding IsEditing}" />
+                    <Button Margin="8,0,0,0" Padding="10,5" Content="Find usages"
+                            Command="{Binding FindPropertyUsagesCommand}" IsEnabled="{Binding IsEditing}" />
+                </StackPanel>
+                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding UsageStatus}" TextWrapping="Wrap" />
+                    <ListView x:Name="PropertyUsagesList" ItemsSource="{Binding PropertyUsages}" MaxHeight="180"
+                              SelectedItem="{Binding SelectedPropertyUsage, Mode=TwoWay}"
+                              PreviewMouseLeftButtonDown="PropertyUsagesList_PreviewMouseLeftButtonDown"
+                              KeyDown="PropertyUsagesList_KeyDown">
+                        <ListView.View>
+                            <GridView>
+                                <GridViewColumn Header="Item" Width="220" DisplayMemberBinding="{Binding ItemPath}" />
+                                <GridViewColumn Header="Usage" Width="220" DisplayMemberBinding="{Binding Location}" />
+                            </GridView>
+                        </ListView.View>
+                    </ListView>
                 </StackPanel>
                 <ListView ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty, Mode=TwoWay}">
                     <ListView.View>

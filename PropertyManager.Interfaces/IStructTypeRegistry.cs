@@ -20,6 +20,13 @@ public interface IStructTypeRegistry
     /// <remarks>This operation does not migrate existing property values.</remarks>
     void ReplaceDefinitions(IEnumerable<StructTypeDefinition> definitions);
 
+    /// <summary>Adds new definitions if the registry still matches the supplied snapshot.</summary>
+    /// <param name="definitions">New definitions, which must not replace existing types.</param>
+    /// <param name="expectedDefinitions">The definitions used to validate the proposed values.</param>
+    /// <exception cref="InvalidOperationException">The registry changed since the snapshot was taken.</exception>
+    /// <exception cref="System.IO.InvalidDataException">The combined definitions are invalid.</exception>
+    void AddDefinitions(IEnumerable<StructTypeDefinition> definitions, IReadOnlyList<StructTypeDefinition> expectedDefinitions);
+
     /// <summary>Adds, updates, or renames a definition and migrates existing struct and array values.</summary>
     /// <param name="definition">The definition to save.</param>
     /// <param name="originalName">The previous name when editing or renaming; otherwise, <see langword="null"/>.</param>

@@ -9,7 +9,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached
+internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -71,6 +71,14 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     /// Gets the editable oscilloscope channels.
     /// </summary>
     public ObservableCollection<OscilloscopeChannel> Channels { get; } = [];
+    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+        PropertyReference.From((ShowLegendProperty, "Legend visibility"), (SpeedProperty, "Speed"),
+            (TriggerEnabledProperty, "Trigger enabled"), (TriggerSource, "Trigger source"),
+            (TriggerLevelProperty, "Trigger level"), (RisingEdgeProperty, "Rising edge"))
+        .Concat(Channels.SelectMany((channel, index) => PropertyReference.From(
+            (channel.InputProperty, $"Channel {index + 1} input"), (channel.ColorProperty, $"Channel {index + 1} color"),
+            (channel.AmplitudeProperty, $"Channel {index + 1} amplitude"), (channel.OffsetProperty, $"Channel {index + 1} offset")))),
+        name => PropertyBinding.GetRootName(_variables, name));
     /// <summary>
     /// Gets the supported colors offered for channels.
     /// </summary>
@@ -291,14 +299,14 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
 
     private void OnVariableChanged(object? sender, VariableChanged change)
     {
-        var namesChanged = change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType();
-        if (!namesChanged && !string.Equals(ShowLegendProperty, change.Name, StringComparison.Ordinal)) return;
+        var namesChanged = change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue;
+        if (!namesChanged && !PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) return;
         var version = Volatile.Read(ref _version);
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
             if (namesChanged) RefreshPropertyNames();
-            if (string.Equals(ShowLegendProperty, change.Name, StringComparison.Ordinal)) NotifyLegendChanged();
+            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
         }
         if (_dispatcher.CheckAccess()) Apply();
         else _dispatcher.BeginInvoke(new Action(Apply));
@@ -306,9 +314,9 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
 
     private void RefreshPropertyNames()
     {
-        RefreshNames(NumericPropertyNames, _variables.GetVariableNames<double>().Concat(_variables.GetVariableNames<int>()));
-        RefreshNames(BooleanPropertyNames, _variables.GetVariableNames<bool>());
-        RefreshNames(ColorPropertyNames, _variables.GetVariableNames<System.Drawing.Color>());
+        RefreshNames(NumericPropertyNames, PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables)));
+        RefreshNames(BooleanPropertyNames, PropertyBinding.GetNames<bool>(_variables));
+        RefreshNames(ColorPropertyNames, PropertyBinding.GetNames<System.Drawing.Color>(_variables));
     }
 
     private static void RefreshNames(ObservableCollection<string> target, IEnumerable<string> values)
@@ -321,14 +329,14 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     private double? Number(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
-        if (_variables.TryGet<double>(name, out var number) && double.IsFinite(number)) return number;
-        if (_variables.TryGet<int>(name, out var integer)) return integer;
+        if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) return number;
+        if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) return integer;
         return null;
     }
 
     private double? Number(string binding, double fallback) => string.IsNullOrWhiteSpace(binding) ? fallback : Number(binding);
     private bool? Boolean(string binding, bool fallback) => string.IsNullOrWhiteSpace(binding) ? fallback :
-        _variables.TryGet<bool>(binding, out var value) ? value : null;
+        PropertyBinding.TryGet<bool>(_variables, binding, out var value) ? value : null;
 
     private void Sample(double now)
     {
@@ -411,7 +419,7 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         {
             if (ColorValue.TryParse(channel.Color, out var manual)) color = manual;
         }
-        else if (_variables.TryGet<System.Drawing.Color>(channel.ColorProperty, out var boundColor)) color = boundColor;
+        else if (PropertyBinding.TryGet<System.Drawing.Color>(_variables, channel.ColorProperty, out var boundColor)) color = boundColor;
         if (color is null) errors.Add("Color property must be an available Color.");
         var amplitude = Number(channel.AmplitudeProperty, channel.Amplitude);
         if (amplitude is null || !ValidAmplitude(amplitude.Value)) { errors.Add("Amplitude must be numeric, from 1e-9 to 1e9 units per division."); amplitude = null; }

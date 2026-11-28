@@ -4,6 +4,7 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;
 using System.Text.Json;
+using System.Windows;
 using System.Windows.Media;
 
 namespace Containers.UI;
@@ -26,6 +27,8 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
         Name = "Grid Container";
         Description = "Holds controls in rows and columns.";
         Image = TreeItemOption.CreateDiamondImage(Colors.Goldenrod);
+        ResizeTracks(RowTracks, RowCount, nameof(RowSizes));
+        ResizeTracks(ColumnTracks, ColumnCount, nameof(ColumnSizes));
         Children.CollectionChanged += OnChildrenChanged;
     }
 
@@ -38,6 +41,18 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
 
     /// <summary>The placement of every child, in child order.</summary>
     public ObservableCollection<GridCellViewModel> Cells { get; } = [];
+    public ObservableCollection<GridTrackViewModel> RowTracks { get; } = [];
+    public ObservableCollection<GridTrackViewModel> ColumnTracks { get; } = [];
+    public GridLength?[] RowSizes => RowTracks.Select(track => GridTrackViewModel.ParseSize(track.Size)).ToArray();
+    public GridLength?[] ColumnSizes => ColumnTracks.Select(track => GridTrackViewModel.ParseSize(track.Size)).ToArray();
+
+    private void ResizeTracks(ObservableCollection<GridTrackViewModel> tracks, int count, string propertyName)
+    {
+        while (tracks.Count > count) tracks.RemoveAt(tracks.Count - 1);
+        while (tracks.Count < count)
+            tracks.Add(new GridTrackViewModel(tracks.Count, () => { OnPropertyChanged(propertyName); NotifyDocumentChanged(); }));
+        OnPropertyChanged(propertyName);
+    }
 
     public int RowCount
     {
@@ -47,7 +62,7 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
             if (value < 1 || value > GridLimits.MaxRows) throw new InvalidOperationException($"Row count must be between 1 and {GridLimits.MaxRows}.");
             var required = Cells.Select(cell => cell.Row + cell.RowSpan).DefaultIfEmpty(1).Max();
             if (value < required) throw new InvalidOperationException($"Row count must be at least {required} to keep every control inside the grid.");
-            if (SetProperty(ref _rowCount, value)) NotifyDocumentChanged();
+            if (SetProperty(ref _rowCount, value)) { ResizeTracks(RowTracks, value, nameof(RowSizes)); NotifyDocumentChanged(); }
         }
     }
 
@@ -59,7 +74,7 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
             if (value < 1 || value > GridLimits.MaxColumns) throw new InvalidOperationException($"Column count must be between 1 and {GridLimits.MaxColumns}.");
             var required = Cells.Select(cell => cell.Column + cell.ColumnSpan).DefaultIfEmpty(1).Max();
             if (value < required) throw new InvalidOperationException($"Column count must be at least {required} to keep every control inside the grid.");
-            if (SetProperty(ref _columnCount, value)) NotifyDocumentChanged();
+            if (SetProperty(ref _columnCount, value)) { ResizeTracks(ColumnTracks, value, nameof(ColumnSizes)); NotifyDocumentChanged(); }
         }
     }
 
@@ -181,6 +196,7 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
         {
             free = new GridCellPlacement(RowCount, 0);
             SetProperty(ref _rowCount, RowCount + 1, nameof(RowCount));
+            ResizeTracks(RowTracks, RowCount, nameof(RowSizes));
         }
 
         return new GridCellViewModel(this, node, free ?? new GridCellPlacement(0, 0));
@@ -196,7 +212,7 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
 
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(RowCount, ColumnCount,
         Cells.Select(cell => new CellSettings(cell.Row, cell.Column, cell.RowSpan, cell.ColumnSpan)).ToList(), ShowGrid, Width, Height, ShowGrabber,
-        EqualColumnWidths, EqualRowHeights));
+        EqualColumnWidths, EqualRowHeights, RowTracks.Select(track => track.Size).ToList(), ColumnTracks.Select(track => track.Size).ToList()));
 
     public void LoadDocumentData(JsonElement data)
     {
@@ -210,9 +226,15 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
             : new GridCellPlacement(cell.Row, cell.Column, cell.RowSpan, cell.ColumnSpan)).ToList();
         if (placements.Any(placement => GridPlacementRules.Validate(placement, settings.RowCount, settings.ColumnCount) is not null))
             throw new InvalidDataException("A grid container cell is outside the grid.");
+        ValidateTrackSizes(settings.RowSizes, settings.RowCount);
+        ValidateTrackSizes(settings.ColumnSizes, settings.ColumnCount);
 
         SetProperty(ref _rowCount, settings.RowCount, nameof(RowCount));
         SetProperty(ref _columnCount, settings.ColumnCount, nameof(ColumnCount));
+        ResizeTracks(RowTracks, settings.RowCount, nameof(RowSizes));
+        ResizeTracks(ColumnTracks, settings.ColumnCount, nameof(ColumnSizes));
+        for (var i = 0; i < RowTracks.Count; i++) RowTracks[i].Size = settings.RowSizes is { } rows && i < rows.Count ? rows[i] : "";
+        for (var i = 0; i < ColumnTracks.Count; i++) ColumnTracks[i].Size = settings.ColumnSizes is { } columns && i < columns.Count ? columns[i] : "";
         ShowGrid = settings.ShowGrid;
         Width = settings.Width;
         Height = settings.Height;
@@ -229,7 +251,16 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
         }
     }
 
+    private static void ValidateTrackSizes(List<string>? sizes, int count)
+    {
+        if (sizes is null) return;
+        if (sizes.Count > count || sizes.Any(size => size is null)) throw new InvalidDataException("Invalid grid track sizes.");
+        try { foreach (var size in sizes) GridTrackViewModel.ParseSize(size); }
+        catch (InvalidOperationException exception) { throw new InvalidDataException("Invalid grid track size.", exception); }
+    }
+
     private sealed record Settings(int RowCount, int ColumnCount, List<CellSettings>? Cells, bool ShowGrid = false,
-        double Width = 0, double Height = 0, bool ShowGrabber = true, bool EqualColumnWidths = true, bool EqualRowHeights = true);
+        double Width = 0, double Height = 0, bool ShowGrabber = true, bool EqualColumnWidths = true, bool EqualRowHeights = true,
+        List<string>? RowSizes = null, List<string>? ColumnSizes = null);
     private sealed record CellSettings(int Row, int Column, int RowSpan, int ColumnSpan);
 }

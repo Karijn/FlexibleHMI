@@ -34,7 +34,7 @@
                 </ScrollViewer>
             </Border>
         </Grid>
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
-        <Button Content="Clear trails" Command="{Binding ClearTrailsCommand}" Padding="8,4" HorizontalAlignment="Left" />
+        <!--<TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
+        <Button Content="Clear trails" Command="{Binding ClearTrailsCommand}" Padding="8,4" HorizontalAlignment="Left" />-->
     </StackPanel>
 </UserControl>

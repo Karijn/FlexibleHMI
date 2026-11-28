@@ -8,9 +8,13 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\Containers.UI\Containers.UI.csproj" />
+    <ProjectReference Include="..\CommunicationManager.UI\CommunicationManager.UI.csproj" />
+    <ProjectReference Include="..\Calculator.UI\Calculator.UI.csproj" />
     <ProjectReference Include="..\FlexibleHMI\FlexibleHMI.csproj" />
+    <ProjectReference Include="..\FunctionGenerator.UI\FunctionGenerator.UI.csproj" />
     <ProjectReference Include="..\Inputs.UI\Inputs.UI.csproj" />
     <ProjectReference Include="..\PropertyManager\PropertyManager.csproj" />
+    <ProjectReference Include="..\PropertyManager.UI\PropertyManager.UI.csproj" />
     <ProjectReference Include="..\VUMeter.UI\VUMeter.UI.csproj" />
   </ItemGroup>
 </Project>

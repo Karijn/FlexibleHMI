@@ -27,5 +27,6 @@ public sealed class AddInRegistrator : IAddInRegistrator
     public void InitializeAddIn(ServiceProvider serviceProvider, IDataTemplateManager dataTemplateManager)
     {
         dataTemplateManager.RegisterDataTemplate<CommunicationManagerViewModel, CommunicationManagerView>();
+        dataTemplateManager.RegisterKeyedTemplate<CommunicationLogView>("CommunicationLog");
     }
 }

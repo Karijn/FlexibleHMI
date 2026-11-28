@@ -25,4 +25,8 @@ public partial class CommunicationMappingViewModel : ObservableObject
     /// <summary>Gets or sets whether changes to the property are sent to the device.</summary>
     [ObservableProperty]
     private bool _sendUpdates;
+
+    /// <summary>Gets or sets the optional array-to-struct mapping.</summary>
+    [ObservableProperty]
+    private ArrayStructMappingViewModel? _arrayMapping;
 }

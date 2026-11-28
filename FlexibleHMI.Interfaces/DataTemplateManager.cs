@@ -47,7 +47,8 @@ public class DataTemplateManager : IDataTemplateManager
     {
         var template = CreateTemplate(viewModelType, viewType);
         var key = template.DataTemplateKey;
-        Application.Current.Resources.Add(key, template);
+        _resources[key] = template;
+        Application.Current.Resources[key] = template;
     }
 
     /// <summary>
@@ -86,8 +87,8 @@ public class DataTemplateManager : IDataTemplateManager
     public void RegisterKeyedTemplate(string key, Type viewType)
     {
         var template = CreateKeyedTemplate(key, viewType);
-        //var resourcekey = template.DataTemplateKey;
-        _resources.Add(key, template);
+        _resources[key] = template;
+        Application.Current.Resources[key] = template;
     }
 
     private DataTemplate CreateKeyedTemplate(string key, Type viewType)

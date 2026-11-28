@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached
+internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -46,6 +46,10 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
     /// Gets the editable meter input rows.
     /// </summary>
     public ObservableCollection<VUMeterInputViewModel> Inputs { get; } = [];
+    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+        PropertyReference.From((ShowLegendProperty, "Legend visibility"))
+            .Concat(Inputs.SelectMany((input, index) => PropertyReference.From((input.PropertyName, $"Input {index + 1}")))),
+        name => PropertyBinding.GetRootName(_variables, name));
     /// <summary>
     /// Gets the supported colors offered for meter inputs.
     /// </summary>
@@ -183,10 +187,10 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
-            if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType()) RefreshNames();
+            if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue) RefreshNames();
             foreach (var input in Inputs)
-                if (string.Equals(input.PropertyName, change.Name, StringComparison.Ordinal)) UpdateInput(input);
-            if (string.Equals(ShowLegendProperty, change.Name, StringComparison.Ordinal)) NotifyLegendChanged();
+                if (PropertyBinding.IsAffected(input.PropertyName, change.Name)) UpdateInput(input);
+            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
         }
         if (_dispatcher.CheckAccess()) Apply();
         else _dispatcher.BeginInvoke(new Action(Apply));
@@ -194,13 +198,13 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
 
     private void RefreshNames()
     {
-        var names = _variables.GetVariableNames<double>().Concat(_variables.GetVariableNames<int>())
+        var names = PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables))
             .Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         for (var index = NumericPropertyNames.Count - 1; index >= 0; index--)
             if (!names.Contains(NumericPropertyNames[index], StringComparer.Ordinal)) NumericPropertyNames.RemoveAt(index);
         foreach (var name in names)
             if (!NumericPropertyNames.Contains(name, StringComparer.Ordinal)) NumericPropertyNames.Add(name);
-        var booleanNames = _variables.GetVariableNames<bool>().Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        var booleanNames = PropertyBinding.GetNames<bool>(_variables).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         for (var index = BooleanPropertyNames.Count - 1; index >= 0; index--)
             if (!booleanNames.Contains(BooleanPropertyNames[index], StringComparer.Ordinal)) BooleanPropertyNames.RemoveAt(index);
         foreach (var name in booleanNames)
@@ -214,8 +218,8 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
         double? value = null;
         if (!string.IsNullOrWhiteSpace(input.PropertyName))
         {
-            if (_variables.TryGet<double>(input.PropertyName, out var number) && double.IsFinite(number)) value = number;
-            else if (_variables.TryGet<int>(input.PropertyName, out var integer)) value = integer;
+            if (PropertyBinding.TryGet<double>(_variables, input.PropertyName, out var number) && double.IsFinite(number)) value = number;
+            else if (PropertyBinding.TryGet<int>(_variables, input.PropertyName, out var integer)) value = integer;
         }
         input.Update(value, MaximumAngle);
     }

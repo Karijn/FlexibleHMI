@@ -20,6 +20,8 @@
                         ColumnCount="{Binding DataContext.ColumnCount, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         EqualRowHeights="{Binding DataContext.EqualRowHeights, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         EqualColumnWidths="{Binding DataContext.EqualColumnWidths, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        RowSizes="{Binding DataContext.RowSizes, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        ColumnSizes="{Binding DataContext.ColumnSizes, RelativeSource={RelativeSource AncestorType=UserControl}}"
                         ShowGridLines="{Binding DataContext.ShowGrid, RelativeSource={RelativeSource AncestorType=UserControl}}" />
                 </ItemsPanelTemplate>
             </ItemsControl.ItemsPanel>

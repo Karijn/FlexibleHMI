@@ -217,6 +217,80 @@ internal static class ContainerChecks
         Check(removed.Parent is null, "removal clears parent");
         Pump();
         Check(Cells(model).Count == 4 && Descendants(grid).OfType<ContentPresenter>().Count(item => item.DataContext is not null && Cells(model).Contains(item.DataContext)) == 4, "removing a child removes its cell and view");
+        CheckCustomTracks(provider);
+        window.Close();
+    }
+
+    private static void CheckCustomTracks(IServiceProvider provider)
+    {
+        var model = provider.GetRequiredKeyedService<TreeItemNode>("grid-container");
+        Set(model, "RowCount", 3);
+        Set(model, "ColumnCount", 3);
+        model.Children.Add(new TestNode("Test"));
+        var view = new GridContainerView { DataContext = model, Width = 300, Height = 240 };
+        var details = new GridContainerDetails { DataContext = model };
+        var host = new StackPanel();
+        host.Children.Add(details);
+        host.Children.Add(view);
+        var window = new Window { Content = host, Width = 600, Height = 800, ShowInTaskbar = false };
+        window.Show();
+        Pump();
+        var grid = Descendants(view).OfType<GridContainerPanel>().Single();
+        var rows = Descendants(details).OfType<TextBox>().Where(item => item.Name == "RowSizeEditor").ToArray();
+        var columns = Descendants(details).OfType<TextBox>().Where(item => item.Name == "ColumnSizeEditor").ToArray();
+        Check(rows.Length == 3 && columns.Length == 3, "one size editor per track");
+        var dirty = 0;
+        ((IDocumentDataChangeNotifier)model).DocumentDataChanged += (_, _) => dirty++;
+        void Edit(TextBox box, string text) { box.Text = text; box.GetBindingExpression(TextBox.TextProperty)!.UpdateSource(); }
+        Edit(rows[0], "60");
+        Edit(rows[1], "2*");
+        Edit(columns[0], "100");
+        Edit(columns[1], "2*");
+        Pump();
+        Check(dirty == 4 && grid.RowDefinitions[0].Height == new GridLength(60) && grid.RowDefinitions[1].Height == new GridLength(2, GridUnitType.Star), "row overrides update layout and dirty document");
+        Check(grid.ColumnDefinitions[0].Width == new GridLength(100) && grid.ColumnDefinitions[1].Width == new GridLength(2, GridUnitType.Star), "column overrides update layout");
+        static bool Near(double a, double b) => Math.Abs(a - b) < 0.1;
+        Check(Near(grid.RowDefinitions[0].ActualHeight, 60) && Near(grid.RowDefinitions[1].ActualHeight, 120) && Near(grid.RowDefinitions[2].ActualHeight, 60), "fixed and proportional row heights use remaining space");
+        Check(Near(grid.ColumnDefinitions[0].ActualWidth, 100) && Near(grid.ColumnDefinitions[1].ActualWidth, 200d * 2 / 3) && Near(grid.ColumnDefinitions[2].ActualWidth, 200d / 3), "fixed and proportional column widths use remaining space");
+        Check(grid.TryGetCellAt(new Point(120, 80), out var row, out var column) && row == 1 && column == 1, "drop hit testing uses custom track dimensions");
+        foreach (var invalid in new[] { "-2", "bad", "NaN", "Infinity", "-1*" })
+        {
+            Edit(rows[0], invalid);
+            Check(Validation.GetHasError(rows[0]) && grid.RowDefinitions[0].Height == new GridLength(60), "invalid size is rejected without changing layout");
+        }
+        Edit(rows[0], "Auto");
+        Pump();
+        Check(!Validation.GetHasError(rows[0]) && grid.RowDefinitions[0].Height.IsAuto, "Auto override applied");
+        Set(model, "EqualRowHeights", false);
+        Pump();
+        Check(grid.RowDefinitions[2].Height.IsAuto && grid.RowDefinitions[1].Height == new GridLength(2, GridUnitType.Star), "blank tracks use content mode while overrides remain active");
+        Set(model, "EqualRowHeights", true);
+        Edit(rows[0], "60");
+        Pump();
+        var saved = ((ITreeItemDocumentData)model).SaveDocumentData();
+        Check(saved.GetProperty("RowSizes")[0].GetString() == "60" && saved.GetProperty("ColumnSizes")[1].GetString() == "2*", "custom sizes saved");
+        var copy = model.Copy();
+        Check(((ITreeItemDocumentData)copy).SaveDocumentData().GetRawText() == saved.GetRawText(), "custom sizes survive copy");
+        var loaded = provider.GetRequiredKeyedService<TreeItemNode>("grid-container");
+        ((ITreeItemDocumentData)loaded).LoadDocumentData(saved);
+        loaded.Children.Add(new TestNode("Test"));
+        Check(((ITreeItemDocumentData)loaded).SaveDocumentData().GetRawText() == saved.GetRawText(), "custom sizes survive load");
+        var malformed = JsonSerializer.SerializeToElement(new { RowCount = 2, ColumnCount = 2, RowSizes = new[] { "bad" } });
+        Check(ThrowsInvalid(() => ((ITreeItemDocumentData)loaded).LoadDocumentData(malformed)) && ((ITreeItemDocumentData)loaded).SaveDocumentData().GetRawText() == saved.GetRawText(), "invalid saved sizes are rejected without changing settings");
+        var tooMany = JsonSerializer.SerializeToElement(new { RowCount = 1, ColumnCount = 1, ColumnSizes = new[] { "1", "2" } });
+        Check(ThrowsInvalid(() => ((ITreeItemDocumentData)loaded).LoadDocumentData(tooMany)), "excess saved track sizes rejected");
+        using var legacy = JsonDocument.Parse("{\"RowCount\":2,\"ColumnCount\":2,\"Cells\":[]}");
+        var oldModel = provider.GetRequiredKeyedService<TreeItemNode>("grid-container");
+        ((ITreeItemDocumentData)oldModel).LoadDocumentData(legacy.RootElement);
+        Check(((GridLength?[])Get(oldModel, "RowSizes")!).All(size => size is null) && ((GridLength?[])Get(oldModel, "ColumnSizes")!).All(size => size is null), "legacy documents have no custom sizes");
+        Edit(rows[2], "25");
+        Set(model, "RowCount", 2);
+        Set(model, "RowCount", 3);
+        Pump();
+        Check(grid.RowDefinitions[0].Height == new GridLength(60) && grid.RowDefinitions[2].Height.IsStar, "resizing preserves retained overrides and discards removed track sizes");
+        Edit(rows[0], "");
+        Pump();
+        Check(grid.RowDefinitions[0].Height.IsStar, "blank restores default row sizing");
         window.Close();
     }
 

@@ -10,7 +10,7 @@ using System.Windows.Threading;
 
 namespace Inputs.UI;
 
-internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached
+internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
 {
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private bool _detached = true;
@@ -85,6 +85,11 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     public event EventHandler? DocumentDataChanged;
     public ObservableCollection<string> PropertyNames { get; } = [];
 
+    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+        this is JoystickViewModel
+            ? PropertyReference.From((PropertyName, "Input"), (SavedYPropertyName, "Y input"))
+            : PropertyReference.From((PropertyName, "Input")),
+        name => PropertyBinding.GetRootName(Variables, name));
 
     public string PropertyName
     {
@@ -121,7 +126,7 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     }
     protected abstract IEnumerable<string> GetNames();
     protected abstract void RefreshValue();
-    protected virtual bool IsRelevantVariable(string name) => name == PropertyName;
+    protected virtual bool IsRelevantVariable(string name) => PropertyBinding.IsAffected(PropertyName, name);
     protected virtual void SettingsLoaded()
     {
     }
@@ -141,7 +146,7 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
 
     private void OnVariableChanged(object? sender, VariableChanged change)
     {
-        var namesChanged = change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType();
+        var namesChanged = change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue;
         var version = Volatile.Read(ref _version);
         void Apply()
         {

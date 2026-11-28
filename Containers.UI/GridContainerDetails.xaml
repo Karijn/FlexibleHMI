@@ -28,6 +28,35 @@
             <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=HeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
             <CheckBox x:Name="EqualColumnWidthsEditor" Content="Equal column widths" IsChecked="{Binding EqualColumnWidths, Mode=TwoWay}" Margin="0,8,0,0" />
             <CheckBox x:Name="EqualRowHeightsEditor" Content="Equal row heights" IsChecked="{Binding EqualRowHeights, Mode=TwoWay}" Margin="0,8,0,0" />
+            <TextBlock Text="Optional track sizes: blank = default, 120 = pixels, Auto or 2*" TextWrapping="Wrap" Margin="0,8,0,0" />
+            <TextBlock Text="Row heights" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <ItemsControl ItemsSource="{Binding RowTracks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,2,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Index, StringFormat=Row {0}}" Width="70" VerticalAlignment="Center" />
+                                <TextBox x:Name="RowSizeEditor" Width="100" Text="{Binding Size, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            </StackPanel>
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=RowSizeEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Text="Column widths" FontWeight="SemiBold" Margin="0,6,0,0" />
+            <ItemsControl ItemsSource="{Binding ColumnTracks}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="0,2,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Index, StringFormat=Column {0}}" Width="70" VerticalAlignment="Center" />
+                                <TextBox x:Name="ColumnSizeEditor" Width="100" Text="{Binding Size, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            </StackPanel>
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=ColumnSizeEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
             <CheckBox x:Name="ShowGridEditor" Content="Show grid" IsChecked="{Binding ShowGrid, Mode=TwoWay}" Margin="0,8,0,0" />
             <CheckBox x:Name="ShowGrabberEditor" Content="Show grabber" IsChecked="{Binding ShowGrabber, Mode=TwoWay}" Margin="0,8,0,0" />
 

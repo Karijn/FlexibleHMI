@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached
+internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -57,6 +57,13 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
     /// Gets the editable XY points.
     /// </summary>
     public ObservableCollection<XYPointViewModel> Points { get; } = [];
+    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+        PropertyReference.From((ShowLegendProperty, "Legend visibility"))
+            .Concat(Points.SelectMany((point, index) => PropertyReference.From(
+                (point.XProperty, $"Point {index + 1} X"), (point.YProperty, $"Point {index + 1} Y"),
+                (point.ColorProperty, $"Point {index + 1} color"), (point.SizeProperty, $"Point {index + 1} size"),
+                (point.TrailProperty, $"Point {index + 1} trail"), (point.TrailLengthProperty, $"Point {index + 1} trail length")))),
+        name => PropertyBinding.GetRootName(_variables, name));
     /// <summary>
     /// Gets the supported colors offered for XY points.
     /// </summary>
@@ -272,24 +279,23 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _subscriptionVersion)) return;
-            if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType())
+            if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue)
                 RefreshPropertyNames();
-            if (string.Equals(ShowLegendProperty, change.Name, StringComparison.Ordinal)) NotifyLegendChanged();
+            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
             foreach (var point in Points)
             {
-                if (string.Equals(point.ColorProperty, change.Name, StringComparison.Ordinal) ||
-                    string.Equals(point.SizeProperty, change.Name, StringComparison.Ordinal) ||
-                    string.Equals(point.TrailProperty, change.Name, StringComparison.Ordinal) ||
-                    string.Equals(point.TrailLengthProperty, change.Name, StringComparison.Ordinal))
+                if (PropertyBinding.IsAffected(point.ColorProperty, change.Name) ||
+                    PropertyBinding.IsAffected(point.SizeProperty, change.Name) ||
+                    PropertyBinding.IsAffected(point.TrailProperty, change.Name) ||
+                    PropertyBinding.IsAffected(point.TrailLengthProperty, change.Name))
                     UpdateAppearance(point, change);
-                var xChanged = string.Equals(point.XProperty, change.Name, StringComparison.Ordinal);
-                var yChanged = string.Equals(point.YProperty, change.Name, StringComparison.Ordinal);
+                var xChanged = PropertyBinding.IsAffected(point.XProperty, change.Name);
+                var yChanged = PropertyBinding.IsAffected(point.YProperty, change.Name);
                 if (xChanged || yChanged)
                 {
-                    var changedValue = ToNumber(change.NewValue);
                     var previous = point.Position;
-                    var x = xChanged ? changedValue : previous?.X ?? ReadNumber(point.XProperty);
-                    var y = yChanged ? changedValue : previous?.Y ?? ReadNumber(point.YProperty);
+                    var x = xChanged ? ReadChangedNumber(point.XProperty, change) : previous?.X ?? ReadNumber(point.XProperty);
+                    var y = yChanged ? ReadChangedNumber(point.YProperty, change) : previous?.Y ?? ReadNumber(point.YProperty);
                     point.UpdatePosition(x, y);
                 }
             }
@@ -302,9 +308,9 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
 
     private void RefreshPropertyNames()
     {
-        RefreshNames(NumericPropertyNames, _variables.GetVariableNames<double>().Concat(_variables.GetVariableNames<int>()));
-        RefreshNames(BooleanPropertyNames, _variables.GetVariableNames<bool>());
-        RefreshNames(ColorPropertyNames, _variables.GetVariableNames<System.Drawing.Color>());
+        RefreshNames(NumericPropertyNames, PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables)));
+        RefreshNames(BooleanPropertyNames, PropertyBinding.GetNames<bool>(_variables));
+        RefreshNames(ColorPropertyNames, PropertyBinding.GetNames<System.Drawing.Color>(_variables));
     }
 
     private static void RefreshNames(ObservableCollection<string> target, IEnumerable<string> values)
@@ -321,10 +327,10 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
         object? Read(string name)
         {
             if (change is not null && string.Equals(name, change.Name, StringComparison.Ordinal)) return change.NewValue;
-            if (_variables.TryGet<System.Drawing.Color>(name, out var color)) return color;
-            if (_variables.TryGet<bool>(name, out var boolean)) return boolean;
-            if (_variables.TryGet<double>(name, out var number)) return number;
-            if (_variables.TryGet<int>(name, out var integer)) return integer;
+            if (PropertyBinding.TryGet<System.Drawing.Color>(_variables, name, out var color)) return color;
+            if (PropertyBinding.TryGet<bool>(_variables, name, out var boolean)) return boolean;
+            if (PropertyBinding.TryGet<double>(_variables, name, out var number)) return number;
+            if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) return integer;
             return null;
         }
 
@@ -357,11 +363,20 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
 
     private void UpdatePoint(XYPointViewModel point) => point.UpdatePosition(ReadNumber(point.XProperty), ReadNumber(point.YProperty));
 
+    private double? ReadChangedNumber(string name, VariableChanged change)
+    {
+        if (name == change.Name) return ToNumber(change.NewValue);
+        if (change.NewValue is StructValue structure && PropertyBinding.GetRootName(_variables, name) == change.Name &&
+            PropertyBinding.TryResolveField(structure, name[(change.Name.Length + 1)..], out var field))
+            return ToNumber(field);
+        return ReadNumber(name);
+    }
+
     private double? ReadNumber(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
-        if (_variables.TryGet<double>(name, out var number) && double.IsFinite(number)) return number;
-        if (_variables.TryGet<int>(name, out var integer)) return integer;
+        if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) return number;
+        if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) return integer;
         return null;
     }
 

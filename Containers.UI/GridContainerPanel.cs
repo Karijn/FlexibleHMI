@@ -18,12 +18,19 @@ public sealed class GridContainerPanel : Grid
     public static readonly DependencyProperty EqualColumnWidthsProperty = DependencyProperty.Register(
         nameof(EqualColumnWidths), typeof(bool), typeof(GridContainerPanel), new PropertyMetadata(true, OnLayoutSettingsChanged));
 
+    public static readonly DependencyProperty RowSizesProperty = DependencyProperty.Register(
+        nameof(RowSizes), typeof(IReadOnlyList<GridLength?>), typeof(GridContainerPanel), new PropertyMetadata(null, OnLayoutSettingsChanged));
+    public static readonly DependencyProperty ColumnSizesProperty = DependencyProperty.Register(
+        nameof(ColumnSizes), typeof(IReadOnlyList<GridLength?>), typeof(GridContainerPanel), new PropertyMetadata(null, OnLayoutSettingsChanged));
+
     public GridContainerPanel() => Rebuild();
 
     public int RowCount { get => (int)GetValue(RowCountProperty); set => SetValue(RowCountProperty, value); }
     public int ColumnCount { get => (int)GetValue(ColumnCountProperty); set => SetValue(ColumnCountProperty, value); }
     public bool EqualRowHeights { get => (bool)GetValue(EqualRowHeightsProperty); set => SetValue(EqualRowHeightsProperty, value); }
     public bool EqualColumnWidths { get => (bool)GetValue(EqualColumnWidthsProperty); set => SetValue(EqualColumnWidthsProperty, value); }
+    public IReadOnlyList<GridLength?>? RowSizes { get => (IReadOnlyList<GridLength?>?)GetValue(RowSizesProperty); set => SetValue(RowSizesProperty, value); }
+    public IReadOnlyList<GridLength?>? ColumnSizes { get => (IReadOnlyList<GridLength?>?)GetValue(ColumnSizesProperty); set => SetValue(ColumnSizesProperty, value); }
 
     private static void OnLayoutSettingsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((GridContainerPanel)d).Rebuild();
 
@@ -33,13 +40,13 @@ public sealed class GridContainerPanel : Grid
         ColumnDefinitions.Clear();
         var rowHeight = EqualRowHeights ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
         var columnWidth = EqualColumnWidths ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
-        for (var i = 0; i < Math.Max(1, RowCount); i++) RowDefinitions.Add(new RowDefinition { Height = rowHeight });
-        for (var i = 0; i < Math.Max(1, ColumnCount); i++) ColumnDefinitions.Add(new ColumnDefinition { Width = columnWidth });
+        for (var i = 0; i < Math.Max(1, RowCount); i++) RowDefinitions.Add(new RowDefinition { Height = RowSizes is { } rows && i < rows.Count ? rows[i] ?? rowHeight : rowHeight });
+        for (var i = 0; i < Math.Max(1, ColumnCount); i++) ColumnDefinitions.Add(new ColumnDefinition { Width = ColumnSizes is { } columns && i < columns.Count ? columns[i] ?? columnWidth : columnWidth });
     }
 
     protected override Size MeasureOverride(Size constraint)
     {
-        if (!EqualRowHeights) return base.MeasureOverride(constraint);
+        if (!EqualRowHeights || RowSizes?.Any(size => size.HasValue) == true) return base.MeasureOverride(constraint);
 
         // Keep row constraints stable between passes so layout can settle and popups can be positioned.
         base.MeasureOverride(new Size(constraint.Width, double.PositiveInfinity));

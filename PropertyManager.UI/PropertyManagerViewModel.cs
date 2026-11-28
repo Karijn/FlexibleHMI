@@ -15,15 +15,18 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
 {
     private readonly IVariableHandler _variableHandler;
     private readonly IStructTypeRegistry _structTypeRegistry;
+    private readonly IPropertyUsageSearch? _propertyUsageSearch;
     private bool _isDetached;
 
     /// <summary>Creates an editor connected to the shared property store and type registry.</summary>
     /// <param name="variableHandler">The shared variable store.</param>
     /// <param name="structTypeRegistry">The registry of struct definitions.</param>
-    public PropertyManagerViewModel(IVariableHandler variableHandler, IStructTypeRegistry structTypeRegistry)
+    /// <param name="propertyUsageSearch">The optional current-document usage search.</param>
+    public PropertyManagerViewModel(IVariableHandler variableHandler, IStructTypeRegistry structTypeRegistry, IPropertyUsageSearch? propertyUsageSearch = null)
     {
         _variableHandler = variableHandler ?? throw new ArgumentNullException(nameof(variableHandler));
         _structTypeRegistry = structTypeRegistry ?? throw new ArgumentNullException(nameof(structTypeRegistry));
+        _propertyUsageSearch = propertyUsageSearch;
 
         Name = PropertyManagerCreator.defaultname;
         Description = PropertyManagerCreator.defaultdescription;
@@ -36,6 +39,65 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
 
     /// <summary>Gets the property rows displayed in the editor.</summary>
     public ObservableCollection<NameValue> Properties { get; } = [];
+
+    /// <summary>Gets the results from the most recent property-usage search.</summary>
+    public ObservableCollection<PropertyUsage> PropertyUsages { get; } = [];
+
+    /// <summary>Gets the status of the most recent property-usage search.</summary>
+    [ObservableProperty]
+    private string _usageStatus = string.Empty;
+
+    /// <summary>Gets or sets the usage selected for navigation.</summary>
+    [ObservableProperty]
+    private PropertyUsage? _selectedPropertyUsage;
+
+    partial void OnSelectedPropertyUsageChanged(PropertyUsage? value)
+    {
+        if (value is not null) SelectPropertyUsage(value);
+    }
+
+    /// <summary>Selects the tree item associated with a search result.</summary>
+    public void SelectPropertyUsage(PropertyUsage usage)
+    {
+        if (_propertyUsageSearch is null)
+        {
+            UsageStatus = "Property usage search is unavailable.";
+        }
+        else if (!_propertyUsageSearch.TrySelectUsage(usage))
+        {
+            UsageStatus = "This item is no longer in the document. Find usages again.";
+        }
+        else
+        {
+            UpdateUsageStatus();
+        }
+    }
+
+    private void UpdateUsageStatus() =>
+        UsageStatus = (PropertyUsages.Count == 0 ? "No usages found." : $"Found {PropertyUsages.Count} usage(s).")
+            + " Only participating add-ins are searched.";
+
+    [RelayCommand]
+    private void FindPropertyUsages()
+    {
+        SelectedPropertyUsage = null;
+        PropertyUsages.Clear();
+        if (SelectedProperty is null)
+        {
+            UsageStatus = "Select a property to find its usages.";
+            return;
+        }
+        if (_propertyUsageSearch is null)
+        {
+            UsageStatus = "Property usage search is unavailable.";
+            return;
+        }
+        foreach (var usage in _propertyUsageSearch.FindUsages(SelectedProperty.Name))
+        {
+            PropertyUsages.Add(usage);
+        }
+        UpdateUsageStatus();
+    }
 
     /// <summary>Unsubscribes from shared property and type changes when the item is detached.</summary>
     public void OnDocumentItemDetached()
@@ -235,6 +297,9 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
     {
         OnPropertyChanged(nameof(IsEditing));
         ErrorMessage = string.Empty;
+        SelectedPropertyUsage = null;
+        PropertyUsages.Clear();
+        UsageStatus = string.Empty;
 
         if (value is null)
         {
@@ -609,7 +674,7 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
     /// <inheritdoc />
     public override TreeItemNode Copy()
     {
-        var copy = new PropertyManagerViewModel(_variableHandler, _structTypeRegistry)
+        var copy = new PropertyManagerViewModel(_variableHandler, _structTypeRegistry, _propertyUsageSearch)
         {
             Name = Name,
             Description = Description,

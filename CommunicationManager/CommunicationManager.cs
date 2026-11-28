@@ -13,8 +13,11 @@ public sealed class CommunicationManager : IDisposable
     private readonly IStructTypeRegistry _structTypeRegistry;
     private readonly ISerialPortDevice _serialPortDevice;
     private readonly object _syncRoot = new();
+    private readonly object _reviewGate = new();
     private readonly AsyncLocal<string?> _propertyBeingUpdatedByDevice = new();
     private CommunicationPropertyRoute[] _routes = [];
+    private readonly Dictionary<string, CommunicationComplexValueEventArgs> _pendingComplexValues = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _dismissedComplexValues = new(StringComparer.Ordinal);
     private bool _isRunning;
     private bool _disposed;
 
@@ -42,6 +45,12 @@ public sealed class CommunicationManager : IDisposable
 
     /// <summary>Occurs when a serial line is successfully written.</summary>
     public event EventHandler<CommunicationMessageEventArgs>? MessageSent;
+
+    /// <summary>Occurs when an unmapped incoming message creates or identifies a property route.</summary>
+    public event EventHandler<CommunicationPropertyDiscoveredEventArgs>? PropertyDiscovered;
+
+    /// <summary>Occurs when an incoming value needs review before a property is created.</summary>
+    public event EventHandler<CommunicationComplexValueEventArgs>? ComplexValueDiscovered;
 
     /// <summary>Gets serial ports currently available on the system.</summary>
     /// <returns>The available port names.</returns>
@@ -122,6 +131,51 @@ public sealed class CommunicationManager : IDisposable
         }
     }
 
+    /// <summary>Atomically replaces the mappings of a running connection.</summary>
+    /// <param name="routes">The complete edited mapping list.</param>
+    /// <param name="knownExternalNames">Active mapping names already observed by the editor.</param>
+    /// <returns>Pending message names resolved by explicit mappings.</returns>
+    public IReadOnlyList<string> ApplyRoutes(IEnumerable<CommunicationPropertyRoute> routes, IReadOnlyCollection<string> knownExternalNames)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(routes);
+        ArgumentNullException.ThrowIfNull(knownExternalNames);
+        var configuredRoutes = routes.ToArray();
+        ValidateRoutes(configuredRoutes);
+        CommunicationPropertyRoute[] previous;
+        string[] resolved;
+        lock (_reviewGate)
+        lock (_syncRoot)
+        {
+            if (!_isRunning) throw new InvalidOperationException("Connect before applying mappings.");
+            var names = configuredRoutes.Select(route => route.ExternalName).ToHashSet(StringComparer.Ordinal);
+            if (_routes.Any(route => !names.Contains(route.ExternalName) && !knownExternalNames.Contains(route.ExternalName, StringComparer.Ordinal)))
+                throw new InvalidOperationException("A new mapping was discovered while editing. Wait for it to appear and apply again.");
+            var ignored = configuredRoutes.FirstOrDefault(route => _dismissedComplexValues.Contains(route.ExternalName));
+            if (ignored is not null)
+                throw new InvalidOperationException($"Message '{ignored.ExternalName}' is ignored until reconnect.");
+            var pendingRoutes = configuredRoutes.Where(route => _pendingComplexValues.ContainsKey(route.ExternalName)).ToArray();
+            var properties = _variableHandler.GetVariableNames().ToHashSet(StringComparer.Ordinal);
+            var missing = pendingRoutes.FirstOrDefault(route => !properties.Contains(route.PropertyName));
+            if (missing is not null)
+                throw new InvalidOperationException($"Message '{missing.ExternalName}' is awaiting review; map it to an existing property or complete the review.");
+            resolved = pendingRoutes.Select(route => route.ExternalName).ToArray();
+            foreach (var name in resolved) _pendingComplexValues.Remove(name);
+            previous = _routes;
+            _routes = configuredRoutes;
+        }
+        foreach (var route in configuredRoutes.Where(route => route.SendUpdates))
+        {
+            var old = previous.FirstOrDefault(item => item.ExternalName == route.ExternalName);
+            if (old is null || !old.SendUpdates || old.PropertyName != route.PropertyName || !SameArrayMapping(old.ArrayMapping, route.ArrayMapping))
+                SendCurrentValue(route);
+        }
+        return resolved;
+    }
+
+    private static bool SameArrayMapping(CommunicationArrayStructMapping? left, CommunicationArrayStructMapping? right) =>
+        left is null ? right is null : right is not null && left.SendAsArray == right.SendAsArray && left.Fields.SequenceEqual(right.Fields);
+
     /// <summary>Sends a direct, unmapped line to the connected device.</summary>
     /// <param name="message">The message text, without line breaks.</param>
     /// <exception cref="ObjectDisposedException">The manager has been disposed.</exception>
@@ -149,10 +203,15 @@ public sealed class CommunicationManager : IDisposable
     /// <summary>Stops communication, clears the active mappings, and closes the serial device.</summary>
     public void Stop()
     {
-        lock (_syncRoot)
+        lock (_reviewGate)
         {
-            _isRunning = false;
-            _routes = [];
+            lock (_syncRoot)
+            {
+                _isRunning = false;
+                _routes = [];
+                _pendingComplexValues.Clear();
+                _dismissedComplexValues.Clear();
+            }
         }
 
         _serialPortDevice.MessageReceived -= OnMessageReceived;
@@ -181,7 +240,7 @@ public sealed class CommunicationManager : IDisposable
         }
     }
 
-    private static void ValidateRoutes(IReadOnlyCollection<CommunicationPropertyRoute> routes)
+    private void ValidateRoutes(IReadOnlyCollection<CommunicationPropertyRoute> routes)
     {
         var externalNames = new HashSet<string>(StringComparer.Ordinal);
         foreach (var route in routes)
@@ -201,6 +260,14 @@ public sealed class CommunicationManager : IDisposable
             if (!externalNames.Add(route.ExternalName))
             {
                 throw new ArgumentException($"External name '{route.ExternalName}' is configured more than once.", nameof(routes));
+            }
+            if (route.ArrayMapping is not null)
+            {
+                if (!_variableHandler.TryGet<StructValue>(route.PropertyName, out var structure) || structure is null)
+                    throw new InvalidDataException($"Array mapping for '{route.PropertyName}' requires an existing struct property.");
+                var definition = _structTypeRegistry.GetDefinitions().FirstOrDefault(item => item.Name == structure.TypeName)
+                    ?? throw new InvalidDataException($"Struct type '{structure.TypeName}' no longer exists.");
+                ArrayStructConversion.Validate(route.ArrayMapping, definition);
             }
         }
     }
@@ -244,18 +311,227 @@ public sealed class CommunicationManager : IDisposable
             string.Equals(candidate.ExternalName, externalName, StringComparison.Ordinal));
         if (route is null)
         {
-            ReportError($"No property is configured for external name '{externalName}'.");
-            return;
+            route = DiscoverPropertyRoute(externalName, arguments);
         }
 
-        ApplyIncomingValue(route.PropertyName, arguments);
+        if (route is not null) ApplyIncomingValue(route, arguments);
     }
 
-    private void ApplyIncomingValue(string propertyName, string arguments)
+    private CommunicationPropertyRoute? DiscoverPropertyRoute(string externalName, string arguments)
     {
+        lock (_syncRoot)
+        {
+            if (!_isRunning) return null;
+            var existingRoute = _routes.FirstOrDefault(candidate =>
+                string.Equals(candidate.ExternalName, externalName, StringComparison.Ordinal));
+            if (existingRoute is not null)
+            {
+                return existingRoute;
+            }
+
+            if (_pendingComplexValues.ContainsKey(externalName) || _dismissedComplexValues.Contains(externalName)) return null;
+            var propertyName = externalName;
+            var propertyNames = _variableHandler.GetVariableNames().ToHashSet(StringComparer.Ordinal);
+            if (!propertyNames.Contains(propertyName))
+            {
+                if (_pendingComplexValues.Count + _dismissedComplexValues.Count >= 100)
+                {
+                    ReportError("The connection has reached its limit of 100 message names; reconnect to review new names.");
+                    return null;
+                }
+                var pending = new CommunicationComplexValueEventArgs(externalName, arguments, IsComplexJson(arguments));
+                _pendingComplexValues.Add(externalName, pending);
+                ComplexValueDiscovered?.Invoke(this, pending);
+                ReportError($"Message '{externalName}' is waiting for review in Communication Manager or Communication Log.", pending);
+                return null;
+            }
+
+            var discoveredRoute = new CommunicationPropertyRoute(propertyName, propertyName, false);
+            _routes = [.. _routes, discoveredRoute];
+            PropertyDiscovered?.Invoke(this, new CommunicationPropertyDiscoveredEventArgs(externalName, propertyName));
+            return discoveredRoute;
+        }
+    }
+
+    private static bool IsComplexJson(string arguments)
+    {
+        if (arguments[0] is not ('{' or '[')) return false;
+        try
+        {
+            using var document = JsonDocument.Parse(arguments);
+            return document.RootElement.ValueKind is JsonValueKind.Object or JsonValueKind.Array;
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>Gets the current struct definitions for preparing a review.</summary>
+    public IReadOnlyList<StructTypeDefinition> GetStructDefinitions() => _structTypeRegistry.GetDefinitions();
+
+    /// <summary>Checks whether the given review is still pending.</summary>
+    public bool IsComplexValuePending(CommunicationComplexValueEventArgs value)
+    {
+        lock (_syncRoot) return _pendingComplexValues.TryGetValue(value.ExternalName, out var pending) && pending.Id == value.Id;
+    }
+
+    /// <summary>Dismisses a pending message until this connection is restarted.</summary>
+    public void DismissComplexValue(string externalName)
+    {
+        lock (_reviewGate)
+        lock (_syncRoot)
+        {
+            if (!_pendingComplexValues.Remove(externalName)) throw new InvalidOperationException("The message is no longer awaiting review.");
+            _dismissedComplexValues.Add(externalName);
+        }
+    }
+
+    /// <summary>Creates a reviewed property and route from the first pending message.</summary>
+    public void AcceptComplexValue(string externalName, string typeName, IReadOnlyList<StructTypeDefinition> newDefinitions, bool asText = false, CommunicationArrayStructMapping? arrayMapping = null)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(externalName);
+        ArgumentNullException.ThrowIfNull(newDefinitions);
+        lock (_reviewGate)
+        lock (_structTypeRegistry)
+        {
+            CommunicationComplexValueEventArgs pending;
+            lock (_syncRoot)
+            {
+                if (!_isRunning || !_pendingComplexValues.TryGetValue(externalName, out pending!))
+                    throw new InvalidOperationException("The message is no longer awaiting review. Reconnect and receive it again.");
+            }
+            if (_variableHandler.GetVariableNames().Contains(externalName, StringComparer.Ordinal))
+                throw new InvalidOperationException($"Property '{externalName}' already exists; no property was created.");
+            var existing = _structTypeRegistry.GetDefinitions();
+            var names = existing.Select(definition => definition.Name).ToHashSet(StringComparer.Ordinal);
+            if (newDefinitions.Any(definition => !names.Add(definition.Name.Trim())))
+                throw new InvalidDataException("A proposed struct type name is already in use or appears more than once.");
+            var definitions = existing.Concat(newDefinitions).ToArray();
+            object value;
+            if (asText)
+            {
+                if (newDefinitions.Count != 0 || arrayMapping is not null) throw new InvalidDataException("Text properties cannot add struct definitions or array mappings.");
+                value = pending.Json;
+            }
+            else
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(typeName);
+                if (pending.IsComplex)
+                {
+                    var json = pending.Json;
+                    if (arrayMapping is not null)
+                    {
+                        var definition = definitions.FirstOrDefault(item => item.Name == typeName.Trim()) ?? throw new InvalidDataException("Select a defined struct type for the array mapping.");
+                        json = ArrayStructConversion.ToObject(json, arrayMapping, definition);
+                    }
+                    value = _structTypeRegistry.ParseTypedValue(typeName.Trim(), json, definitions);
+                    if (value is not (StructValue or ArrayValue)) throw new InvalidDataException("Choose a struct or array type.");
+                }
+                else
+                {
+                    if (newDefinitions.Count != 0 || arrayMapping is not null) throw new InvalidDataException("Scalar properties cannot add struct definitions or array mappings.");
+                    value = ParseScalarValue(typeName.Trim(), pending.Json);
+                }
+            }
+            if (newDefinitions.Count != 0) _structTypeRegistry.AddDefinitions(newDefinitions, existing);
+            bool added;
+            _propertyBeingUpdatedByDevice.Value = externalName;
+            try { added = _variableHandler.TryAdd(externalName, value); }
+            finally { _propertyBeingUpdatedByDevice.Value = null; }
+            if (!added)
+            {
+                if (newDefinitions.Count != 0)
+                {
+                    try { RemoveProposedDefinitions(newDefinitions); }
+                    catch (InvalidOperationException exception)
+                    {
+                        throw new InvalidOperationException($"Property '{externalName}' was created elsewhere. Proposed struct definitions could not be removed: {exception.Message}", exception);
+                    }
+                }
+                throw new InvalidOperationException($"Property '{externalName}' already exists; no property was created.");
+            }
+            lock (_syncRoot)
+            {
+                _routes = [.. _routes, new CommunicationPropertyRoute(externalName, externalName, false, arrayMapping)];
+                _pendingComplexValues.Remove(externalName);
+            }
+            PropertyDiscovered?.Invoke(this, new CommunicationPropertyDiscoveredEventArgs(externalName, externalName, arrayMapping));
+        }
+    }
+
+    private void RemoveProposedDefinitions(IReadOnlyList<StructTypeDefinition> definitions)
+    {
+        var remaining = definitions.ToList();
+        while (remaining.Count > 0)
+        {
+            var removed = false;
+            InvalidOperationException? lastError = null;
+            foreach (var proposed in remaining.ToArray())
+            {
+                var current = _structTypeRegistry.GetDefinitions().FirstOrDefault(item => item.Name == proposed.Name.Trim());
+                if (current is not null && !current.Fields.SequenceEqual(proposed.Fields.Select(field => new StructFieldDefinition(field.Name.Trim(), field.TypeName.Trim()))))
+                    throw new InvalidOperationException($"Struct type '{current.Name}' was changed during review.");
+                try
+                {
+                    _structTypeRegistry.RemoveDefinition(proposed.Name.Trim());
+                    remaining.Remove(proposed);
+                    removed = true;
+                }
+                catch (InvalidOperationException exception) { lastError = exception; }
+            }
+            if (!removed) throw new InvalidOperationException("The proposed types are now in use.", lastError);
+        }
+    }
+
+    /// <summary>Suggests a scalar property type using the serial protocol's inference rules.</summary>
+    public static string InferScalarType(string arguments)
+    {
+        if (BooleanValueParser.TryParse(arguments, out _)) return "Boolean";
+        if (int.TryParse(arguments, NumberStyles.Integer, CultureInfo.InvariantCulture, out _)) return "Integer";
+        if (double.TryParse(arguments, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)) return "Double";
+        if (DateTime.TryParse(arguments, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out _) &&
+            arguments.IndexOfAny(['-', '/', 'T']) >= 0) return "DateTime";
+        if (TimeSpan.TryParse(arguments, CultureInfo.InvariantCulture, out _) && arguments.Contains(':')) return "TimeSpan";
+        if (ColorValue.TryParse(arguments, out _)) return "Color";
+        return "String";
+    }
+
+    private static object ParseScalarValue(string typeName, string arguments)
+    {
+        if (typeName == "String") return arguments;
+        if (typeName == "Boolean" && BooleanValueParser.TryParseWithBinaryDigits(arguments, out var boolean)) return boolean;
+        if (typeName == "Integer" && int.TryParse(arguments, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer)) return integer;
+        if (typeName == "Double" && double.TryParse(arguments, NumberStyles.Float, CultureInfo.InvariantCulture, out var number) && double.IsFinite(number)) return number;
+        if (typeName == "DateTime" && DateTime.TryParse(arguments, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var dateTime)) return dateTime;
+        if (typeName == "TimeSpan" && TimeSpan.TryParse(arguments, CultureInfo.InvariantCulture, out var timeSpan)) return timeSpan;
+        if (typeName == "Color" && ColorValue.TryParse(arguments, out var color)) return color;
+        throw new InvalidDataException($"'{arguments}' is not a valid value for type '{typeName}'.");
+    }
+
+    private void ApplyIncomingValue(CommunicationPropertyRoute route, string arguments)
+    {
+        var propertyName = route.PropertyName;
         try
         {
             _propertyBeingUpdatedByDevice.Value = propertyName;
+            if (route.ArrayMapping is not null)
+            {
+                try
+                {
+                    if (!_variableHandler.TryGet<StructValue>(propertyName, out var mappedStruct) || mappedStruct is null)
+                        throw new InvalidDataException("The mapped property is not a struct.");
+                    var definition = _structTypeRegistry.GetDefinitions().FirstOrDefault(item => item.Name == mappedStruct.TypeName)
+                        ?? throw new InvalidDataException($"Struct type '{mappedStruct.TypeName}' no longer exists.");
+                    var json = ArrayStructConversion.ToObject(arguments, route.ArrayMapping, definition);
+                    _variableHandler.Set(propertyName, _structTypeRegistry.ParseValue(mappedStruct.TypeName, json));
+                }
+                catch (Exception exception) when (exception is JsonException or InvalidDataException or InvalidOperationException)
+                {
+                    ReportError($"Cannot apply array mapping for '{propertyName}': {exception.Message}");
+                }
+                return;
+            }
             if (_variableHandler.TryGet<int>(propertyName, out _) &&
                 int.TryParse(arguments, NumberStyles.Integer, CultureInfo.InvariantCulture, out var integer))
             {
@@ -272,7 +548,7 @@ public sealed class CommunicationManager : IDisposable
             }
 
             if (_variableHandler.TryGet<bool>(propertyName, out _) &&
-                BooleanValueParser.TryParse(arguments, out var boolean))
+                BooleanValueParser.TryParseWithBinaryDigits(arguments, out var boolean))
             {
                 _variableHandler.Set(propertyName, boolean);
                 return;
@@ -469,6 +745,8 @@ public sealed class CommunicationManager : IDisposable
         string? formattedValue;
         try
         {
+            if (route.ArrayMapping is not null && value is not StructValue)
+                throw new InvalidDataException("An array-to-struct mapping requires a struct property.");
             formattedValue = value switch
             {
                 int integer => integer.ToString(CultureInfo.InvariantCulture),
@@ -478,6 +756,10 @@ public sealed class CommunicationManager : IDisposable
                 DateTime dateTime => dateTime.ToString("O", CultureInfo.InvariantCulture),
                 TimeSpan timeSpan => timeSpan.ToString("c", CultureInfo.InvariantCulture),
                 System.Drawing.Color color => ColorValue.Format(color),
+                StructValue structure when route.ArrayMapping?.SendAsArray == true => ArrayStructConversion.ToArray(
+                    _structTypeRegistry.SerializeValue(structure), route.ArrayMapping,
+                    _structTypeRegistry.GetDefinitions().FirstOrDefault(item => item.Name == structure.TypeName)
+                        ?? throw new InvalidDataException($"Struct type '{structure.TypeName}' no longer exists.")),
                 StructValue structure => _structTypeRegistry.SerializeValue(structure),
                 ArrayValue array => _structTypeRegistry.SerializeTypedValue($"{array.ElementTypeName}[]", array),
                 _ => null
@@ -517,5 +799,6 @@ public sealed class CommunicationManager : IDisposable
 
     private void OnDeviceErrorOccurred(object? sender, CommunicationErrorEventArgs eventArgs) => ReportError(eventArgs.Message);
 
-    private void ReportError(string message) => ErrorOccurred?.Invoke(this, new CommunicationErrorEventArgs(message));
+    private void ReportError(string message, CommunicationComplexValueEventArgs? pendingReview = null) =>
+        ErrorOccurred?.Invoke(this, new CommunicationErrorEventArgs(message, pendingReview));
 }

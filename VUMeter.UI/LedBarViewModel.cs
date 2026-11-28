@@ -9,7 +9,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached
+internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -87,6 +87,11 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
 
     internal string GetColumnProperty(int column) => _columnProperties.TryGetValue(column, out var value)
         ? value : column <= _legacyColumnCount ? _legacyPropertyName : "";
+
+    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+        Enumerable.Range(1, Math.Max(ColumnCount, _legacyColumnCount)).Union(_columnProperties.Keys).Order()
+            .SelectMany(column => PropertyReference.From((GetColumnProperty(column), $"Column {column}"))),
+        name => PropertyBinding.GetRootName(_variables, name));
 
     public int VisibleRows
     {
@@ -246,8 +251,8 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     {
         if (!HasValidRange) return 0;
         double value;
-        if (_variables.TryGet<double>(name, out var number) && double.IsFinite(number)) value = number;
-        else if (_variables.TryGet<int>(name, out var integer)) value = integer;
+        if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) value = number;
+        else if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) value = integer;
         else return 0;
         var fraction = (Math.Clamp(value, Minimum, Maximum) - Minimum) / (Maximum - Minimum);
         return (int)Math.Floor(fraction * SegmentCount);
@@ -270,8 +275,8 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         }
 
         double value;
-        if (_variables.TryGet<double>(PropertyName, out var number) && double.IsFinite(number)) value = number;
-        else if (_variables.TryGet<int>(PropertyName, out var integer)) value = integer;
+        if (PropertyBinding.TryGet<double>(_variables, PropertyName, out var number) && double.IsFinite(number)) value = number;
+        else if (PropertyBinding.TryGet<int>(_variables, PropertyName, out var integer)) value = integer;
         else
         {
             LitSegments = 0;
@@ -286,7 +291,7 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
 
     private void RefreshNames()
     {
-        var names = _variables.GetVariableNames<double>().Concat(_variables.GetVariableNames<int>())
+        var names = PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables))
             .Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
         for (var index = NumericPropertyNames.Count - 1; index >= 0; index--)
             if (!names.Contains(NumericPropertyNames[index], StringComparer.Ordinal)) NumericPropertyNames.RemoveAt(index);
@@ -300,11 +305,11 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
-            if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType()) RefreshNames();
-            if (string.Equals(PropertyName, change.Name, StringComparison.Ordinal)) UpdateValue();
-            if (_levels.ContainsKey(change.Name))
+            if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue) RefreshNames();
+            if (PropertyBinding.IsAffected(PropertyName, change.Name)) UpdateValue();
+            foreach (var name in _levels.Keys.Where(name => PropertyBinding.IsAffected(name, change.Name)).ToArray())
             {
-                _levels[change.Name] = ResolveLevel(change.Name);
+                _levels[name] = ResolveLevel(name);
                 DisplayRevision = unchecked(DisplayRevision + 1);
             }
         }

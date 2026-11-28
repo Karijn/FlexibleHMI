@@ -34,4 +34,12 @@ public static class BooleanValueParser
         value = false;
         return false;
     }
+
+    /// <summary>Parses Boolean text and aliases, including 0 for false and 1 for true.</summary>
+    public static bool TryParseWithBinaryDigits(string? text, out bool value)
+    {
+        if (text == "0") { value = false; return true; }
+        if (text == "1") { value = true; return true; }
+        return TryParse(text, out value);
+    }
 }

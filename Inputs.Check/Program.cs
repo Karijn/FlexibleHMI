@@ -335,6 +335,30 @@ internal static class Program
         vars.Set("left", -25);
         vars.Set("right", 35d);
         vars.Set("shade", System.Drawing.Color.Blue);
+        if (args.Length == 1 && args[0] == "struct-bindings")
+        {
+            StructBindingChecks.Run();
+            Console.WriteLine("Struct binding verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "complex-messages")
+        {
+            ComplexMessageChecks.Run();
+            Console.WriteLine("Complex message verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "property-usages")
+        {
+            PropertyUsageChecks.Run();
+            Console.WriteLine("Property usage verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "communication")
+        {
+            CommunicationChecks.Run();
+            Console.WriteLine("Communication verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "led-bar")
         {
             CheckLedBar(vars);

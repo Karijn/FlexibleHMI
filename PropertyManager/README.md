@@ -13,6 +13,10 @@ Names are case-sensitive, must not be blank, and must be unique. Leading and tra
 
 Values can change outside the editor: for example, an input control, calculator, communication channel, or function generator can update a property. The list shows incoming updates. Saving a document stores supported property values and struct definitions; opening a document replaces the current document's properties and definitions.
 
+## Find property usages
+
+Select a property and choose **Find usages** to list configured references in the current document, including the item path and binding or calculation. For a struct, this includes bindings to its resolved fields in built-in inputs, displays, and generators. Select a result to reveal and select its item in the tree. Normally hidden manager items appear in the tree while selected. Names are matched case-sensitively. Run the search again after changing the document configuration. Search includes built-in inputs, displays, calculators, generators, and communication mappings. Results only include add-ins that implement the usage-provider contract, so an empty result does not guarantee that an unsupported add-in does not use the property. Finding usages does not rename them.
+
 ## Property types
 
 | Type | Editor input | Example |
@@ -27,7 +31,7 @@ Values can change outside the editor: for example, an input control, calculator,
 | Struct | JSON object matching a named struct type | `{"X": 1.5, "Y": 2.0}` |
 | Array | JSON array with a selected element type | `[1, 2, 3]` |
 
-Scalar numeric, DateTime, and TimeSpan values use the current culture when entered in the editor. JSON uses standard JSON number syntax; DateTime and TimeSpan values in JSON are strings parsed using the invariant culture. Colors accept `#RGB`, `#ARGB`, `#RRGGBB`, and `#AARRGGBB`, or a non-system color name. They are displayed and saved in `#AARRGGBB` form; the first component is alpha. Within JSON, use a string such as `"#80FF0000"`.
+Scalar numeric, DateTime, and TimeSpan values use the current culture when entered in the editor. JSON uses standard JSON number syntax; DateTime and TimeSpan values in JSON are strings parsed using the invariant culture. Boolean fields and array elements also accept JSON `0` and `1` (false and true), or the strings `"0"` and `"1"`. Colors accept `#RGB`, `#ARGB`, `#RRGGBB`, and `#AARRGGBB`, or a non-system color name. They are displayed and saved in `#AARRGGBB` form; the first component is alpha. Within JSON, use a string such as `"#80FF0000"`.
 
 ## Struct types
 
@@ -45,6 +49,8 @@ For example, define `Point` with `X` and `Y` fields of type `Double`, then creat
 
 A struct value must contain every defined field, with matching case and compatible values; unknown fields are rejected. Fields can be primitive types, other defined struct types, or typed arrays such as `Integer[]` or `Point[]`. Cycles of non-array struct fields are rejected; an array field can reference a struct type, including its containing type.
 
+Property-bound inputs, displays, and function generators can select compatible struct fields, including nested fields such as `Device.Position.X`. Field writes preserve the other fields. An exact top-level property name takes precedence over a field path with the same name. Generator output to an Integer field is rounded to the nearest integer (ties to even); values outside the Integer range stop the output with an error. Array elements are not available in these selectors.
+
 Type and field names must not be blank; field names must be unique within the type. Primitive type names (`Integer`, `Double`, `Boolean`, `String`, `DateTime`, `TimeSpan`, and `Color`) are reserved for struct definitions. Type names cannot contain `[` or `]`. Editing a definition migrates existing struct and array values: compatible fields are retained and added or incompatible fields receive default values. Renaming a type also updates references. A type cannot be deleted while another type or property uses it.
 
 ## Arrays
@@ -57,6 +63,8 @@ In the Calculator, use a name such as `Temperature`, a struct field such as `Pos
 
 ## Integration for add-ins
 
-`PropertyManager.Interfaces` exposes `IVariableHandler` for typed `Set`, `TryGet`, `Get`, `Remove`, and change notifications. Its `VariableChanged` event reports the name and old and new values when a variable changes; consumers that update WPF controls from background notifications must marshal to the UI dispatcher. Names are case-sensitive. `IStructTypeRegistry` provides struct definitions and typed JSON parsing and serialization.
+`PropertyManager.Interfaces` exposes `IVariableHandler` for typed `Set`, atomic `TryAdd`, `TryGet`, `Get`, `Remove`, and change notifications. Its `VariableChanged` event reports the name and old and new values when a variable changes; consumers that update WPF controls from background notifications must marshal to the UI dispatcher. Names are case-sensitive. `IStructTypeRegistry` provides struct definitions and typed JSON parsing and serialization.
+
+Document tree items that use properties should implement `FlexibleHMI.Interfaces.IPropertyUsageProvider` and report each configured property name with a descriptive location. The host traverses the current tree and queries providers when a search is requested.
 
 Document-backed arrays are represented by `ArrayValue` and struct values by `StructValue`; use the registry's typed parsing and serialization for these values. The generic `SetArray<T>` and `GetArray<T>` helpers work with native CLR arrays, which are separate from document-backed `ArrayValue` properties and are not among the property types supported by document persistence.

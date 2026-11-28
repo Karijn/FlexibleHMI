@@ -21,6 +21,7 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
     private readonly DirectMessageHistoryStore _historyStore;
     private readonly Action<CommunicationLogEntry> _logMessage;
     private readonly List<string> _directMessageHistory = [];
+    private readonly HashSet<string> _knownActiveMappings = new(StringComparer.Ordinal);
     private int _directMessageHistoryIndex;
     private string _directMessageDraft = string.Empty;
     private bool _isNavigatingDirectMessageHistory;
@@ -57,6 +58,15 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
             _communicationManager,
             nameof(CommunicationManagerRuntime.MessageSent),
             OnMessageSent);
+        WeakEventManager<CommunicationManagerRuntime, CommunicationPropertyDiscoveredEventArgs>.AddHandler(
+            _communicationManager,
+            nameof(CommunicationManagerRuntime.PropertyDiscovered),
+            OnPropertyDiscovered);
+        WeakEventManager<CommunicationManagerRuntime, CommunicationComplexValueEventArgs>.AddHandler(
+            _communicationManager,
+            nameof(CommunicationManagerRuntime.ComplexValueDiscovered),
+            OnComplexValueDiscovered);
+        _variableHandler.VariableChanged += OnVariableChanged;
 
         RefreshPorts();
         RefreshProperties();
@@ -76,6 +86,9 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
 
     /// <summary>Gets the external-name-to-property mappings configured for the channel.</summary>
     public ObservableCollection<CommunicationMappingViewModel> Mappings { get; } = [];
+
+    /// <summary>Gets incoming values awaiting review.</summary>
+    public ObservableCollection<ComplexMessageReview> PendingComplexValues { get; } = [];
 
     /// <summary>Gets or sets the selected serial port name.</summary>
     [ObservableProperty]
@@ -106,6 +119,7 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
         SendDirectMessageCommand.NotifyCanExecuteChanged();
         StartCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
+        ApplyMappingsCommand.NotifyCanExecuteChanged();
     }
 
     partial void OnDirectMessageChanged(string value)
@@ -151,12 +165,26 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
     private void RefreshProperties()
     {
         var selectedNames = _variableHandler.GetVariableNames()
+            .Concat(Mappings.Select(mapping => mapping.PropertyName).Where(name => !string.IsNullOrWhiteSpace(name)))
+            .Distinct(StringComparer.Ordinal)
             .OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(name => name, StringComparer.Ordinal)
             .ToArray();
-        PropertyNames.Clear();
-        foreach (var name in selectedNames)
+        var desiredNames = selectedNames.ToHashSet(StringComparer.Ordinal);
+        for (var index = PropertyNames.Count - 1; index >= 0; index--)
         {
-            PropertyNames.Add(name);
+            if (!desiredNames.Contains(PropertyNames[index]))
+            {
+                PropertyNames.RemoveAt(index);
+            }
+        }
+
+        for (var index = 0; index < selectedNames.Length; index++)
+        {
+            if (index >= PropertyNames.Count || !string.Equals(PropertyNames[index], selectedNames[index], StringComparison.Ordinal))
+            {
+                PropertyNames.Insert(index, selectedNames[index]);
+            }
         }
     }
 
@@ -180,6 +208,58 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private void ConfigureArrayMapping(CommunicationMappingViewModel? mapping)
+    {
+        if (mapping is null) return;
+        if (mapping.ArrayMapping is not null)
+        {
+            Status = "Remove the existing array mapping before setting up a new one.";
+            return;
+        }
+        if (!_variableHandler.TryGet<StructValue>(mapping.PropertyName, out var value) || value is null)
+        {
+            Status = "Select an existing struct property before configuring an array mapping.";
+            return;
+        }
+        var definition = _communicationManager.GetStructDefinitions().FirstOrDefault(item => item.Name == value.TypeName);
+        if (definition is null)
+        {
+            Status = $"Struct type '{value.TypeName}' no longer exists.";
+            return;
+        }
+        mapping.ArrayMapping = new ArrayStructMappingViewModel(definition.Fields.Select((field, index) => new CommunicationArrayFieldMapping(field.Name, index)));
+    }
+
+    [RelayCommand]
+    private void RemoveArrayMapping(CommunicationMappingViewModel? mapping)
+    {
+        if (mapping is not null) mapping.ArrayMapping = null;
+    }
+
+    private CommunicationPropertyRoute[] GetDraftRoutes() => Mappings.Select(mapping => new CommunicationPropertyRoute(
+        mapping.ExternalName.Trim(), mapping.PropertyName.Trim(), mapping.SendUpdates, mapping.ArrayMapping?.ToMapping())).ToArray();
+
+    [RelayCommand(CanExecute = nameof(IsRunning))]
+    private void ApplyMappings()
+    {
+        try
+        {
+            var routes = GetDraftRoutes();
+            Status = "Applying mappings...";
+            var resolved = _communicationManager.ApplyRoutes(routes, _knownActiveMappings).ToHashSet(StringComparer.Ordinal);
+            foreach (var review in PendingComplexValues.Where(review => resolved.Contains(review.ExternalName)).ToArray())
+                PendingComplexValues.Remove(review);
+            _knownActiveMappings.Clear();
+            _knownActiveMappings.UnionWith(routes.Select(route => route.ExternalName));
+            if (Status == "Applying mappings...") Status = "Mappings applied.";
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidDataException or InvalidOperationException)
+        {
+            Status = $"Unable to apply mappings: {exception.Message}";
+        }
+    }
+
     /// <summary>Connects using the selected port and applies the configured mappings.</summary>
     [RelayCommand(CanExecute = nameof(CanStart))]
     private void Start()
@@ -187,13 +267,10 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
         try
         {
             Status = $"Connecting to {PortName} at {BaudRate} baud...";
-            _communicationManager.Start(
-                PortName.Trim(),
-                BaudRate,
-                Mappings.Select(mapping => new CommunicationPropertyRoute(
-                    mapping.ExternalName.Trim(),
-                    mapping.PropertyName.Trim(),
-                    mapping.SendUpdates)));
+            var routes = GetDraftRoutes();
+            _knownActiveMappings.Clear();
+            _knownActiveMappings.UnionWith(routes.Select(route => route.ExternalName));
+            _communicationManager.Start(PortName.Trim(), BaudRate, routes);
             IsRunning = true;
             if (Status.StartsWith("Connecting", StringComparison.Ordinal))
             {
@@ -201,7 +278,7 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
             }
         }
         catch (Exception exception) when (
-            exception is ArgumentException or IOException or InvalidOperationException or UnauthorizedAccessException or PlatformNotSupportedException)
+            exception is ArgumentException or InvalidDataException or IOException or InvalidOperationException or UnauthorizedAccessException or PlatformNotSupportedException)
         {
             Status = $"Unable to connect: {exception.Message}";
         }
@@ -213,13 +290,16 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
     {
         try
         {
+            var hadPending = PendingComplexValues.Count > 0;
             _communicationManager.Stop();
+            PendingComplexValues.Clear();
             IsRunning = false;
-            Status = "Disconnected";
+            Status = hadPending ? "Disconnected; unreviewed messages were discarded." : "Disconnected";
         }
         catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException)
         {
             IsRunning = _communicationManager.IsRunning;
+            if (!IsRunning) PendingComplexValues.Clear();
             Status = $"Unable to disconnect: {exception.Message}";
         }
     }
@@ -319,6 +399,7 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
     public void StopRuntimeActivity()
     {
         _communicationManager.Stop();
+        PendingComplexValues.Clear();
         IsRunning = false;
         Status = "Disconnected";
     }
@@ -349,9 +430,119 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
                 _communicationManager,
                 nameof(CommunicationManagerRuntime.MessageSent),
                 OnMessageSent);
+            WeakEventManager<CommunicationManagerRuntime, CommunicationPropertyDiscoveredEventArgs>.RemoveHandler(
+                _communicationManager,
+                nameof(CommunicationManagerRuntime.PropertyDiscovered),
+                OnPropertyDiscovered);
+            WeakEventManager<CommunicationManagerRuntime, CommunicationComplexValueEventArgs>.RemoveHandler(
+                _communicationManager,
+                nameof(CommunicationManagerRuntime.ComplexValueDiscovered),
+                OnComplexValueDiscovered);
+            PendingComplexValues.Clear();
+            _variableHandler.VariableChanged -= OnVariableChanged;
             _disposed = true;
             IsRunning = false;
         }
+    }
+
+    private void OnComplexValueDiscovered(object? sender, CommunicationComplexValueEventArgs eventArgs)
+    {
+        DispatchToUi(() =>
+        {
+            if (!_disposed && _communicationManager.IsComplexValuePending(eventArgs))
+                PendingComplexValues.Add(new ComplexMessageReview(eventArgs.ExternalName, eventArgs.Json, eventArgs.IsComplex, _communicationManager.GetStructDefinitions()));
+        });
+    }
+
+    internal void RefreshExistingStructTypes(ComplexMessageReview review)
+    {
+        if (PendingComplexValues.Contains(review)) review.RefreshExistingTypes(_communicationManager.GetStructDefinitions());
+    }
+
+    [RelayCommand]
+    private void AcceptComplexValue(ComplexMessageReview? review) => CompleteReview(review, false);
+
+    [RelayCommand]
+    private void AcceptComplexValueAsText(ComplexMessageReview? review) => CompleteReview(review, true);
+
+    private void CompleteReview(ComplexMessageReview? review, bool asText)
+    {
+        if (review is null || !PendingComplexValues.Contains(review)) return;
+        try
+        {
+            if (!asText && review.UseExistingStructType)
+            {
+                var selected = review.SelectedExistingStructType;
+                if (selected is null || !_communicationManager.GetStructDefinitions().Any(item => item.Name == selected))
+                    throw new InvalidOperationException("Select an available existing struct type.");
+                var suffix = review.TypeName.StartsWith(selected, StringComparison.Ordinal) ? review.TypeName[selected.Length..] : "invalid";
+                if (suffix.Length % 2 != 0 || suffix.Replace("[]", "", StringComparison.Ordinal).Length != 0)
+                    throw new InvalidOperationException("The property type must be the selected struct type or an array of it.");
+            }
+            var definitions = asText || review.UseExistingStructType ? [] : review.Structs.Select(item => item.ToDefinition()).ToArray();
+            var arrayMapping = !asText && review.UseExistingStructType && review.MapArrayToStruct
+                ? review.ArrayMapping?.ToMapping() ?? throw new InvalidDataException("Select an existing struct type for the array mapping.") : null;
+            _communicationManager.AcceptComplexValue(review.ExternalName, review.TypeName, definitions, asText, arrayMapping);
+            PendingComplexValues.Remove(review);
+            Status = $"Created property '{review.ExternalName}' from the reviewed message.";
+        }
+        catch (Exception exception) when (exception is ArgumentException or InvalidDataException or InvalidOperationException or System.Text.Json.JsonException)
+        {
+            review.Error = exception.Message;
+        }
+    }
+
+    [RelayCommand]
+    private void DismissComplexValue(ComplexMessageReview? review)
+    {
+        if (review is null || !PendingComplexValues.Contains(review)) return;
+        try
+        {
+            _communicationManager.DismissComplexValue(review.ExternalName);
+            PendingComplexValues.Remove(review);
+            Status = $"Ignored '{review.ExternalName}' until reconnecting.";
+        }
+        catch (InvalidOperationException exception) { review.Error = exception.Message; }
+    }
+
+    private void OnPropertyDiscovered(object? sender, CommunicationPropertyDiscoveredEventArgs eventArgs)
+    {
+        DispatchToUi(() =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _knownActiveMappings.Add(eventArgs.ExternalName);
+            if (!Mappings.Any(mapping =>
+                string.Equals(mapping.ExternalName, eventArgs.ExternalName, StringComparison.Ordinal)))
+            {
+                Mappings.Add(new CommunicationMappingViewModel(
+                    eventArgs.PropertyName,
+                    eventArgs.ExternalName)
+                {
+                    ArrayMapping = eventArgs.ArrayMapping is null ? null : new ArrayStructMappingViewModel(eventArgs.ArrayMapping.Fields, eventArgs.ArrayMapping.SendAsArray)
+                });
+            }
+            RefreshProperties();
+        });
+    }
+
+    private void OnVariableChanged(object? sender, VariableChanged change)
+    {
+        if (change.OldValue is not null && change.NewValue is not null)
+        {
+            return;
+        }
+
+        DispatchToUi(() =>
+        {
+            if (!_disposed)
+            {
+                RefreshProperties();
+            }
+        });
     }
 
     private bool CanStart() => !IsRunning;
@@ -374,7 +565,11 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
     }
 
     private void OnCommunicationErrorOccurred(object? sender, CommunicationErrorEventArgs eventArgs) =>
-        DispatchToUi(() => Status = eventArgs.Message);
+        DispatchToUi(() =>
+        {
+            if (!_disposed && (eventArgs.PendingReview is null || _communicationManager.IsComplexValuePending(eventArgs.PendingReview)))
+                Status = eventArgs.Message;
+        });
 
     private void OnMessageReceived(object? sender, CommunicationMessageEventArgs eventArgs) =>
         _logMessage(new CommunicationLogEntry(DateTime.Now, PortName, "Incoming", eventArgs.Message));

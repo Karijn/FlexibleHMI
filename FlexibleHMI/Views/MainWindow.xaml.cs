@@ -60,10 +60,13 @@ public partial class MainWindow : Window
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainWindowViewModel.SelectedTreeItem) &&
-            sender is MainWindowViewModel { SelectedTreeItem: { } selectedItem })
+            sender is MainWindowViewModel { SelectedTreeItem: { } selectedItem } viewModel)
         {
             Dispatcher.BeginInvoke(
-                new Action(() => RevealTreeItem(selectedItem)),
+                new Action(() =>
+                {
+                    if (ReferenceEquals(viewModel.SelectedTreeItem, selectedItem)) RevealTreeItem(selectedItem);
+                }),
                 System.Windows.Threading.DispatcherPriority.Loaded);
         }
     }
@@ -76,6 +79,7 @@ public partial class MainWindow : Window
             ancestors.Push(current);
         }
 
+        ItemTree.UpdateLayout();
         ItemsControl itemsControl = ItemTree;
         TreeViewItem? container = null;
         while (ancestors.Count > 0)
@@ -90,12 +94,17 @@ public partial class MainWindow : Window
             if (ancestors.Count > 0)
             {
                 current.IsExpanded = true;
+                container.SetCurrentValue(TreeViewItem.IsExpandedProperty, true);
                 container.UpdateLayout();
                 itemsControl = container;
             }
         }
 
-        container?.BringIntoView();
+        if (container is not null)
+        {
+            container.SetCurrentValue(TreeViewItem.IsSelectedProperty, true);
+            container.BringIntoView();
+        }
     }
 
     private void Window_Closing(object? sender, CancelEventArgs e)

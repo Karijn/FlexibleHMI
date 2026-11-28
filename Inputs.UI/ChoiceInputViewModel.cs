@@ -29,9 +29,9 @@ internal abstract partial class ChoiceInputViewModel : InputViewModelBase
         {
             if (!IsAvailable || value is null || !Options.Contains(value))
                 return;
-            if (Variables.TryGet<string>(PropertyName, out var current) && current is not null && current != value)
-                Variables.Set(PropertyName, value);
+            var failed = PropertyBinding.TryGet<string>(Variables, PropertyName, out var current) && current is not null && current != value && !PropertyBinding.TrySet(Variables, PropertyName, value);
             RefreshValue();
+            if (failed) Status = "The selected String property is no longer available.";
             OnPropertyChanged(nameof(SelectedOption));
         }
     }
@@ -44,7 +44,7 @@ internal abstract partial class ChoiceInputViewModel : InputViewModelBase
         foreach (var value in values.Distinct(StringComparer.Ordinal))
             Options.Add(value);
     }
-    protected override IEnumerable<string> GetNames() => Variables.GetVariableNames<string>();
+    protected override IEnumerable<string> GetNames() => PropertyBinding.GetNames<string>(Variables);
     protected override void SettingsLoaded()
     {
         OnPropertyChanged(nameof(OptionsText));
@@ -55,10 +55,10 @@ internal abstract partial class ChoiceInputViewModel : InputViewModelBase
     protected override void RefreshValue()
     {
         var errors = new List<string>();
-        var available = !string.IsNullOrEmpty(PropertyName) && Variables.TryGet<string>(PropertyName, out var value) && value is not null;
+        var available = !string.IsNullOrEmpty(PropertyName) && PropertyBinding.TryGet<string>(Variables, PropertyName, out var value) && value is not null;
         if (available)
         {
-            Variables.TryGet<string>(PropertyName, out var current);
+            PropertyBinding.TryGet<string>(Variables, PropertyName, out var current);
             SetProperty(ref _selectedOption, Options.Contains(current!) ? current : null, nameof(SelectedOption));
             if (!Options.Contains(current!))
                 errors.Add("The property value is not in the options; select an option to change it.");
