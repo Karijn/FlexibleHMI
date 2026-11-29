@@ -6,6 +6,93 @@ namespace Inputs.UI;
 internal abstract class NumericInputViewModel(IVariableHandler variables, string title) : InputViewModelBase(variables, title)
 {
     private double _numericValue;
+    private double _effectiveCenter;
+    private bool _effectiveShowScale;
+    private int _effectiveScaleSteps = 10;
+    public bool ShowScale { get => SavedShowScale; set { if (SetProperty(ref SavedShowScale, value)) SettingsChanged(); } }
+    public int ScaleSteps
+    {
+        get => SavedScaleSteps;
+        set
+        {
+            if (value is < 1 or > 50) throw new ArgumentOutOfRangeException(nameof(value), "Scale steps must be between 1 and 50.");
+            if (SetProperty(ref SavedScaleSteps, value)) SettingsChanged();
+        }
+    }
+    public string ShowScaleProperty { get => SavedShowScaleProperty; set { if (SetProperty(ref SavedShowScaleProperty, value?.Trim() ?? "")) SettingsChanged(); } }
+    public string ScaleStepsProperty { get => SavedScaleStepsProperty; set { if (SetProperty(ref SavedScaleStepsProperty, value?.Trim() ?? "")) SettingsChanged(); } }
+    public bool EffectiveShowScale => _effectiveShowScale;
+    public int EffectiveScaleSteps => _effectiveScaleSteps;
+    public IEnumerable<string> BooleanPropertyNames => PropertyBinding.GetNames<bool>(Variables).OrderBy(name => name, StringComparer.Ordinal);
+    protected bool ResolveScaleSteps(int fixedSteps, string property, string label, out int steps, List<string> errors)
+    {
+        steps = fixedSteps;
+        if (property.Length == 0) return true;
+        if (!ReadNumber(property, out var value) || value < 1 || value > 50 || value != Math.Truncate(value))
+        {
+            errors.Add($"{label} must be a whole number between 1 and 50.");
+            return false;
+        }
+        steps = (int)value;
+        return true;
+    }
+    public double? Center
+    {
+        get => SavedCenter;
+        set
+        {
+            if (value is double number && !double.IsFinite(number))
+                throw new ArgumentOutOfRangeException(nameof(value), "Center must be finite.");
+            if (SetProperty(ref SavedCenter, value)) SettingsChanged();
+        }
+    }
+    public string CenterProperty
+    {
+        get => SavedCenterProperty;
+        set { if (SetProperty(ref SavedCenterProperty, value?.Trim() ?? "")) SettingsChanged(); }
+    }
+    public double EffectiveCenter => _effectiveCenter;
+    public DoubleCollection CenterTicks => new() { EffectiveCenter };
+    protected bool ResolveCenter(double? fixedCenter, string property, string label, out double center, List<string> errors)
+    {
+        center = Minimum + (Maximum - Minimum) / 2;
+        if (!string.IsNullOrEmpty(property))
+        {
+            if (!ReadNumber(property, out center))
+            {
+                errors.Add($"{label} property must be an available finite numeric property.");
+                return false;
+            }
+        }
+        else if (fixedCenter.HasValue) center = fixedCenter.Value;
+        if (center < Minimum || center > Maximum)
+        {
+            errors.Add($"{label} must be within the configured range.");
+            return false;
+        }
+        return true;
+    }
+    protected override bool IsRelevantVariable(string name) => base.IsRelevantVariable(name) || PropertyBinding.IsAffected(CenterProperty, name) || PropertyBinding.IsAffected(ShowScaleProperty, name) || PropertyBinding.IsAffected(ScaleStepsProperty, name);
+    public bool ReturnToCenter
+    {
+        get => SavedReturnToCenter;
+        set
+        {
+            if (SetProperty(ref SavedReturnToCenter, value))
+                SettingsChanged();
+        }
+    }
+    public double ReturnSpeed
+    {
+        get => SavedReturnSpeed;
+        set
+        {
+            if (!double.IsFinite(value) || value <= 0)
+                throw new ArgumentOutOfRangeException(nameof(value), "Return speed must be finite and greater than zero.");
+            if (SetProperty(ref SavedReturnSpeed, value))
+                SettingsChanged();
+        }
+    }
     public double Minimum
     {
         get => SavedMinimum;
@@ -92,6 +179,14 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
     {
         OnPropertyChanged(nameof(Minimum));
         OnPropertyChanged(nameof(Maximum));
+        OnPropertyChanged(nameof(ReturnToCenter));
+        OnPropertyChanged(nameof(ReturnSpeed));
+        OnPropertyChanged(nameof(Center));
+        OnPropertyChanged(nameof(CenterProperty));
+        OnPropertyChanged(nameof(ShowScale));
+        OnPropertyChanged(nameof(ScaleSteps));
+        OnPropertyChanged(nameof(ShowScaleProperty));
+        OnPropertyChanged(nameof(ScaleStepsProperty));
     }
     protected virtual bool RefreshAdditionalValues(List<string> errors) => true;
     protected override void RefreshValue()
@@ -112,6 +207,20 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
             available = false;
             errors.Add("The range contains no valid integer for the property.");
         }
+        var centerValid = ResolveCenter(Center, CenterProperty, "Center", out var center, errors);
+        if (centerValid && SetProperty(ref _effectiveCenter, center, nameof(EffectiveCenter)))
+            OnPropertyChanged(nameof(CenterTicks));
+        available &= centerValid;
+        var showScale = ShowScale;
+        if (ShowScaleProperty.Length != 0 && !PropertyBinding.TryGet<bool>(Variables, ShowScaleProperty, out showScale))
+        {
+            errors.Add("Scale visibility property must be an available Boolean property.");
+            available = false;
+        }
+        else SetProperty(ref _effectiveShowScale, showScale, nameof(EffectiveShowScale));
+        var stepsValid = ResolveScaleSteps(ScaleSteps, ScaleStepsProperty, "Scale steps", out var steps, errors);
+        if (stepsValid) SetProperty(ref _effectiveScaleSteps, steps, nameof(EffectiveScaleSteps));
+        available &= stepsValid;
         available &= RefreshAdditionalValues(errors);
         OnPropertyChanged(nameof(NumericStep));
         IsAvailable = available;

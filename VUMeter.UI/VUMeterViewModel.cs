@@ -8,7 +8,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
+internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider, IPlotSizeSettings
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -17,6 +17,9 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
     private bool _showLegend;
     private string _showLegendProperty = "";
     private bool _autoSelect = true;
+    private double _plotWidth = 500;
+    private double _plotHeight = 300;
+    private bool _keepAspectRatio = true;
     /// <summary>
     /// Initializes a new instance of VUMeterViewModel.
     /// </summary>
@@ -54,6 +57,31 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
     /// Gets the supported colors offered for meter inputs.
     /// </summary>
     public IReadOnlyList<string> Colors => XYPointViewModel.Colors;
+    public double PlotWidth
+    {
+        get => _plotWidth;
+        set => SetPlotSize(value, KeepAspectRatio ? _plotHeight * (value / _plotWidth) : _plotHeight);
+    }
+    public double PlotHeight
+    {
+        get => _plotHeight;
+        set => SetPlotSize(KeepAspectRatio ? _plotWidth * (value / _plotHeight) : _plotWidth, value);
+    }
+    public bool KeepAspectRatio
+    {
+        get => _keepAspectRatio;
+        set { if (SetProperty(ref _keepAspectRatio, value)) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
+    }
+    private static bool ValidPlotSize(double value) => double.IsFinite(value) && value >= 1 && value <= 10000;
+    void IPlotSizeSettings.SetPlotSize(double width, double height) => SetPlotSize(width, height);
+    private void SetPlotSize(double width, double height)
+    {
+        if (!ValidPlotSize(width) || !ValidPlotSize(height))
+            throw new ArgumentOutOfRangeException(nameof(width), "Meter size must be between 1 and 10000 device-independent pixels.");
+        var changed = SetProperty(ref _plotWidth, width, nameof(PlotWidth));
+        changed |= SetProperty(ref _plotHeight, height, nameof(PlotHeight));
+        if (changed) DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
     /// <summary>
     /// Gets the maximum needle angle, in degrees.
     /// </summary>
@@ -131,15 +159,17 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
     /// Saves document data.
     /// </summary>
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(null,
-        Inputs.Select(i => new InputSettings(i.PropertyName, i.Color)).ToList(), ShowLegend, ShowLegendProperty));
+        Inputs.Select(i => new InputSettings(i.PropertyName, i.Color)).ToList(), ShowLegend, ShowLegendProperty, PlotWidth, PlotHeight, KeepAspectRatio));
     /// <summary>
     /// Loads document data.
     /// </summary>
     public void LoadDocumentData(JsonElement data)
     {
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid VU meter settings.");
-        if (settings.ShowLegendProperty is null || (settings.Inputs is not null && settings.Inputs.Any(i => i is null || i.PropertyName is null || !Colors.Contains(i.Color, StringComparer.Ordinal))))
-            throw new InvalidDataException("Invalid VU meter input settings.");
+        if (!ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) || settings.ShowLegendProperty is null || (settings.Inputs is not null && settings.Inputs.Any(i => i is null || i.PropertyName is null || !Colors.Contains(i.Color, StringComparer.Ordinal))))
+            throw new InvalidDataException("Invalid VU meter input or size settings.");
+        SetPlotSize(settings.PlotWidth, settings.PlotHeight);
+        KeepAspectRatio = settings.KeepAspectRatio;
         _autoSelect = false;
         Inputs.Clear();
         foreach (var saved in settings.Inputs ?? [new InputSettings(settings.PropertyName ?? string.Empty, "Black")])
@@ -224,6 +254,6 @@ internal sealed partial class VUMeterViewModel : TreeItemNode, ITreeItemDocument
         input.Update(value, MaximumAngle);
     }
 
-    private sealed record Settings(string? PropertyName = null, List<InputSettings>? Inputs = null, bool ShowLegend = false, string ShowLegendProperty = "");
+    private sealed record Settings(string? PropertyName = null, List<InputSettings>? Inputs = null, bool ShowLegend = false, string ShowLegendProperty = "", double PlotWidth = 500, double PlotHeight = 300, bool KeepAspectRatio = true);
     private sealed record InputSettings(string PropertyName, string Color);
 }

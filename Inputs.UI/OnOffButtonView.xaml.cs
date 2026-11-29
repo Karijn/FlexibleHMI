@@ -6,5 +6,9 @@ namespace Inputs.UI;
 public partial class OnOffButtonView : UserControl
 {
     /// <summary>Creates the on-off button input editor.</summary>
-    public OnOffButtonView() => InitializeComponent();
+    public OnOffButtonView()
+    {
+        InitializeComponent();
+        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+    }
 }

@@ -41,4 +41,5 @@
   <Folder Name="/VUMeter/">
     <Project Path="VUMeter.UI/VUMeter.UI.csproj" Id="50866dfb-2e69-4950-84e7-892f77169a74" />
   </Folder>
+  <Project Path="Controls.UI/Controls.UI.csproj" Id="c88ee2a5-2927-49b7-8734-2ad0096b9f1b" />
 </Solution>

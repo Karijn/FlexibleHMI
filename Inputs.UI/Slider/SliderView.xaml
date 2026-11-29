@@ -1,18 +1,73 @@
 <UserControl x:Class="Inputs.UI.Slider.SliderView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:Inputs.UI">
-    <!--<local:InputView>
-        <local:InputView.InputTemplate>
-            <DataTemplate>-->
-                <Slider Width="240" 
-                        HorizontalAlignment="Left" 
-                        Minimum="{Binding Minimum}" 
-                        Maximum="{Binding Maximum}" 
-                        SmallChange="{Binding NumericStep}" 
-                        Value="{Binding NumericValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
-                        IsEnabled="{Binding IsAvailable}" />
-            <!--</DataTemplate>
-        </local:InputView.InputTemplate>
-    </local:InputView>-->
+             xmlns:local="clr-namespace:Inputs.UI"
+             xmlns:slider="clr-namespace:Inputs.UI.Slider">
+    <slider:SliderLayout x:Name="ControlLayout" PreferredWidth="{Binding SliderWidth}" PreferredHeight="{Binding SliderHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+        <Grid x:Name="SliderContent" ClipToBounds="True">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition MaxWidth="70">
+                    <ColumnDefinition.Style>
+                        <Style TargetType="ColumnDefinition">
+                            <Setter Property="Width" Value="Auto" />
+                            <Style.Triggers>
+                                <MultiDataTrigger>
+                                    <MultiDataTrigger.Conditions>
+                                        <Condition Binding="{Binding IsVertical}" Value="True" />
+                                        <Condition Binding="{Binding EffectiveShowScale}" Value="True" />
+                                    </MultiDataTrigger.Conditions>
+                                    <Setter Property="Width" Value="*" />
+                                </MultiDataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ColumnDefinition.Style>
+                </ColumnDefinition>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+            <Slider x:Name="InputSlider" Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" SmallChange="{Binding NumericStep}"
+                    local:ReturnToCenterBehavior.IsEnabled="{Binding ReturnToCenter}" local:ReturnToCenterBehavior.Speed="{Binding ReturnSpeed}"
+                    local:ReturnToCenterBehavior.Center="{Binding EffectiveCenter}" TickPlacement="BottomRight" Ticks="{Binding CenterTicks}"
+                    Value="{Binding NumericValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsAvailable}">
+                <Slider.Style>
+                    <Style TargetType="Slider">
+                        <Setter Property="Orientation" Value="Horizontal" />
+                        <Style.Triggers><DataTrigger Binding="{Binding IsVertical}" Value="True"><Setter Property="Orientation" Value="Vertical" /></DataTrigger></Style.Triggers>
+                    </Style>
+                </Slider.Style>
+            </Slider>
+            <slider:SliderScale Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Steps="{Binding EffectiveScaleSteps}" IsHitTestVisible="False">
+                <slider:SliderScale.Style>
+                    <Style TargetType="slider:SliderScale">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Setter Property="Grid.Row" Value="1" />
+                        <Setter Property="Height" Value="24" />
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding EffectiveShowScale}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger>
+                            <DataTrigger Binding="{Binding IsVertical}" Value="True">
+                                <Setter Property="Grid.Row" Value="0" /><Setter Property="Grid.Column" Value="1" />
+                                <Setter Property="Height" Value="Auto" /><Setter Property="Orientation" Value="Vertical" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </slider:SliderScale.Style>
+            </slider:SliderScale>
+            <Thumb x:Name="ResizeGrip" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Grid.ColumnSpan="2" Grid.RowSpan="2" Cursor="SizeNWSE" ToolTip="Resize slider">
+                <Thumb.Style>
+                    <Style TargetType="Thumb">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                                    <Condition Binding="{Binding FitCell, ElementName=ControlLayout}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Thumb.Style>
+            </Thumb>
+        </Grid>
+    </slider:SliderLayout>
 </UserControl>

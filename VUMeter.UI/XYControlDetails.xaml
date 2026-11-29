@@ -13,6 +13,11 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8">
             <TextBlock Text="XY Control" FontSize="20" Margin="0,0,0,8" />
+            <TextBlock Text="Plot width (1-10000)" />
+            <TextBox x:Name="PlotWidthEditor" Text="{Binding PlotWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+            <TextBlock Text="Plot height (1-10000)" />
+            <TextBox x:Name="PlotHeightEditor" Text="{Binding PlotHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+            <CheckBox x:Name="KeepAspectRatioEditor" Content="Keep plot aspect ratio" IsChecked="{Binding KeepAspectRatio}" Margin="0,4,0,8" />
             <TextBlock Text="X/Y axis limits" />
             <WrapPanel Margin="0,4,0,4">
                 <StackPanel Width="75" Margin="0,0,8,4"><TextBlock Text="X min" /><TextBox x:Name="MinimumXEditor" Text="{Binding MinimumX, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" /></StackPanel>

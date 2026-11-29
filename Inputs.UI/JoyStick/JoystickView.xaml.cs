@@ -6,5 +6,9 @@ namespace Inputs.UI.JoyStick;
 public partial class JoystickView : UserControl
 {
     /// <summary>Creates the joystick input editor.</summary>
-    public JoystickView() => InitializeComponent();
+    public JoystickView()
+    {
+        InitializeComponent();
+        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+    }
 }

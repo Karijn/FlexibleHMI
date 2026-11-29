@@ -2,6 +2,18 @@
 
 Flexible HMI is a plugin-based application for building documents with live properties, calculations, signal generators, and visual controls. The Property Manager, Calculator, and Function Generator are available on the properties/calculator/function-generator tab.
 
+## Message popups
+
+Manual saves show a temporary confirmation. Developers can call `MainWindow.ShowMessage(message, borderColor, displayDuration)` on the UI thread to show other messages, for example:
+
+```csharp
+mainWindow.ShowMessage("Connection established", Colors.Green, TimeSpan.FromSeconds(3));
+```
+
+Main-window document and settings errors, and file-dialog errors and validation failures, also show a red-bordered popup for six seconds while retaining their existing status text. Add-in errors remain in their respective inline status displays.
+
+Messages stack vertically and fade in and out independently. The duration specifies the time fully visible; each fade takes an additional 250 ms. The duration must be nonnegative.
+
 ## Properties
 
 Properties are named values shared by the calculator, function generator, communication manager, and controls. In **Property Manager**, select **New property**, enter a name, choose a type and value, and select **Save property**. Select an existing property to edit or delete it. Property names are case-sensitive and must be unique. Values and struct definitions are saved with the document. For detailed instructions and add-in integration, see the [Property Manager README](PropertyManager/README.md).

@@ -6,5 +6,9 @@ namespace Inputs.UI.Slider;
 public partial class SliderView : UserControl
 {
     /// <summary>Creates the slider input editor.</summary>
-    public SliderView() => InitializeComponent();
+    public SliderView()
+    {
+        InitializeComponent();
+        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+    }
 }

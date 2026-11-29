@@ -9,7 +9,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
+internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider, IPlotSizeSettings
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -29,6 +29,9 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     private int _litSegments;
     private string _status = "Select a numeric property.";
     private int _columnCount = 1;
+    private double _plotWidth = 180;
+    private double _plotHeight = 300;
+    private bool _keepAspectRatio = true;
     private Color _baseColor = Colors.LimeGreen;
     private bool _useGradient;
     private LedBarHeightUnit _heightUnit;
@@ -178,6 +181,31 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         }
     }
 
+    public double PlotWidth
+    {
+        get => _plotWidth;
+        set => SetPlotSize(value, KeepAspectRatio ? _plotHeight * (value / _plotWidth) : _plotHeight);
+    }
+    public double PlotHeight
+    {
+        get => _plotHeight;
+        set => SetPlotSize(KeepAspectRatio ? _plotWidth * (value / _plotHeight) : _plotWidth, value);
+    }
+    public bool KeepAspectRatio
+    {
+        get => _keepAspectRatio;
+        set { if (SetProperty(ref _keepAspectRatio, value)) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
+    }
+    private static bool ValidPlotSize(double value) => double.IsFinite(value) && value >= 1 && value <= 10000;
+    void IPlotSizeSettings.SetPlotSize(double width, double height) => SetPlotSize(width, height);
+    private void SetPlotSize(double width, double height)
+    {
+        if (!ValidPlotSize(width) || !ValidPlotSize(height))
+            throw new ArgumentOutOfRangeException(nameof(width), "LED bar size must be between 1 and 10000 device-independent pixels.");
+        var changed = SetProperty(ref _plotWidth, width, nameof(PlotWidth));
+        changed |= SetProperty(ref _plotHeight, height, nameof(PlotHeight));
+        if (changed) DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
     public int LitSegments { get => _litSegments; private set => SetProperty(ref _litSegments, value); }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     private bool HasValidRange => Minimum < Maximum && double.IsFinite(Maximum - Minimum);
@@ -347,12 +375,13 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
 
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(_legacyPropertyName, SegmentCount, Minimum, Maximum,
         ColumnCount, BaseColor.ToString(), UseGradient, HeightUnit, ColorStops.Select(stop => new StopSettings(stop.Height, stop.Color.ToString())).ToList(),
-        _columnProperties.OrderBy(entry => entry.Key).Select(entry => new ColumnSettings(entry.Key, entry.Value)).ToList(), _legacyColumnCount, VisibleRows, FadeMilliseconds));
+        _columnProperties.OrderBy(entry => entry.Key).Select(entry => new ColumnSettings(entry.Key, entry.Value)).ToList(), _legacyColumnCount, VisibleRows, FadeMilliseconds, PlotWidth, PlotHeight, KeepAspectRatio));
 
     public void LoadDocumentData(JsonElement data)
     {
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid LED bar settings.");
         if (settings.PropertyName is null || settings.SegmentCount < 1 || settings.ColumnCount < 1 || settings.VisibleRows < 0 ||
+            !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) ||
             !double.IsFinite(settings.FadeMilliseconds) || settings.FadeMilliseconds < 0 || settings.LegacyColumnCount < 0 ||
             !double.IsFinite(settings.Minimum) || !double.IsFinite(settings.Maximum) || !Enum.IsDefined(settings.HeightUnit) ||
             settings.Stops?.Any(stop => stop is null || !double.IsFinite(stop.Height) || stop.Color is null) == true ||
@@ -370,6 +399,8 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         {
             throw new InvalidDataException("Invalid LED bar color.", ex);
         }
+        SetPlotSize(settings.PlotWidth, settings.PlotHeight);
+        KeepAspectRatio = settings.KeepAspectRatio;
         ColorStops.Clear();
         _columnProperties.Clear();
         _legacyPropertyName = settings.PropertyName;
@@ -398,7 +429,8 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
 
     private sealed record Settings(string PropertyName, int SegmentCount, double Minimum, double Maximum,
         int ColumnCount = 1, string? BaseColor = null, bool UseGradient = false, LedBarHeightUnit HeightUnit = LedBarHeightUnit.Percentage, List<StopSettings>? Stops = null,
-        List<ColumnSettings>? Columns = null, int LegacyColumnCount = 0, int VisibleRows = 0, double FadeMilliseconds = 200);
+        List<ColumnSettings>? Columns = null, int LegacyColumnCount = 0, int VisibleRows = 0, double FadeMilliseconds = 200,
+        double PlotWidth = 180, double PlotHeight = 300, bool KeepAspectRatio = true);
     private sealed record StopSettings(double Height, string Color);
     private sealed record ColumnSettings(int Column, string PropertyName);
 }

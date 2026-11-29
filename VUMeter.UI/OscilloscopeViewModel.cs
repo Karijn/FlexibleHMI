@@ -9,7 +9,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
+internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider, IPlotSizeSettings
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -28,6 +28,9 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     private string _status = "";
     private bool _showLegend;
     private string _showLegendProperty = "";
+    private double _plotWidth = 500;
+    private double _plotHeight = 320;
+    private bool _keepAspectRatio = true;
     private SweepSettings? _sweepSettings;
     private double? _previousTrigger;
     private bool _capturing;
@@ -95,6 +98,35 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     /// Gets the current oscilloscope configuration or input status.
     /// </summary>
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
+    public double PlotWidth
+    {
+        get => _plotWidth;
+        set => SetPlotSize(value, KeepAspectRatio ? _plotHeight * (value / _plotWidth) : _plotHeight);
+    }
+    public double PlotHeight
+    {
+        get => _plotHeight;
+        set => SetPlotSize(KeepAspectRatio ? _plotWidth * (value / _plotHeight) : _plotWidth, value);
+    }
+    public bool KeepAspectRatio
+    {
+        get => _keepAspectRatio;
+        set { if (SetProperty(ref _keepAspectRatio, value)) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
+    }
+    void IPlotSizeSettings.SetPlotSize(double width, double height) => SetPlotSize(width, height);
+    internal void SetPlotSize(double width, double height)
+    {
+        ValidatePlotSize(width);
+        ValidatePlotSize(height);
+        var changed = SetProperty(ref _plotWidth, width, nameof(PlotWidth));
+        changed |= SetProperty(ref _plotHeight, height, nameof(PlotHeight));
+        if (changed) DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
+    private static bool ValidPlotSize(double value) => double.IsFinite(value) && value >= 1 && value <= 10000;
+    private static void ValidatePlotSize(double value)
+    {
+        if (!ValidPlotSize(value)) throw new ArgumentOutOfRangeException(nameof(value), "Plot size must be between 1 and 10000 device-independent pixels.");
+    }
     /// <summary>
     /// Gets or sets the manual legend visibility used when no visibility variable is selected.
     /// </summary>
@@ -219,19 +251,21 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(
         Speed, SpeedProperty, TriggerEnabled, TriggerEnabledProperty, TriggerSource, TriggerLevel, TriggerLevelProperty,
         RisingEdge, RisingEdgeProperty, Channels.Select(c => new ChannelSettings(c.InputProperty, c.Color, c.ColorProperty,
-            c.Amplitude, c.AmplitudeProperty, c.Offset, c.OffsetProperty)).ToList(), ShowLegend, ShowLegendProperty));
+            c.Amplitude, c.AmplitudeProperty, c.Offset, c.OffsetProperty)).ToList(), ShowLegend, ShowLegendProperty, PlotWidth, PlotHeight, KeepAspectRatio));
     /// <summary>
     /// Loads document data.
     /// </summary>
     public void LoadDocumentData(JsonElement data)
     {
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid oscilloscope settings.");
-        if (!ValidSpeed(settings.Speed) || !ValidLevel(settings.TriggerLevel) || settings.SpeedProperty is null ||
+        if (!ValidSpeed(settings.Speed) || !ValidLevel(settings.TriggerLevel) || !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) || settings.SpeedProperty is null ||
             settings.TriggerEnabledProperty is null || settings.TriggerSource is null || settings.TriggerLevelProperty is null ||
             settings.RisingEdgeProperty is null || settings.ShowLegendProperty is null || settings.Channels is null || settings.Channels.Any(c => c is null ||
                 c.InputProperty is null || c.ColorProperty is null || c.AmplitudeProperty is null || c.OffsetProperty is null ||
                 !XYPointViewModel.Colors.Contains(c.Color, StringComparer.Ordinal) || !ValidAmplitude(c.Amplitude) || !ValidLevel(c.Offset)))
             throw new InvalidDataException("Invalid oscilloscope settings.");
+        SetPlotSize(settings.PlotWidth, settings.PlotHeight);
+        KeepAspectRatio = settings.KeepAspectRatio;
         ShowLegend = settings.ShowLegend;
         ShowLegendProperty = settings.ShowLegendProperty;
         Speed = settings.Speed;
@@ -433,7 +467,7 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
 
     private readonly record struct SweepSettings(double Speed, bool Enabled, string Source, double Level, bool Rising);
     private sealed record Settings(double Speed, string SpeedProperty, bool TriggerEnabled, string TriggerEnabledProperty,
-        string TriggerSource, double TriggerLevel, string TriggerLevelProperty, bool RisingEdge, string RisingEdgeProperty, List<ChannelSettings>? Channels, bool ShowLegend = false, string ShowLegendProperty = "");
+        string TriggerSource, double TriggerLevel, string TriggerLevelProperty, bool RisingEdge, string RisingEdgeProperty, List<ChannelSettings>? Channels, bool ShowLegend = false, string ShowLegendProperty = "", double PlotWidth = 500, double PlotHeight = 320, bool KeepAspectRatio = true);
     private sealed record ChannelSettings(string InputProperty, string Color, string ColorProperty, double Amplitude,
         string AmplitudeProperty, double Offset, string OffsetProperty);
 }

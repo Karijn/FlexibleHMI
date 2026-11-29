@@ -28,7 +28,7 @@ public class AddinRegistrator : IAddInRegistrator
         services.AddMainAndDetail<OscilloscopeViewModel>("OscilloscopeDetails", "DefaultDetailsTemplate");
         services.AddKeyedTransient<TreeItemOption, LedBarCreator>(LedBarCreator.KindName);
         services.AddKeyedTransient<TreeItemNode, LedBarViewModel>(LedBarCreator.KindName);
-        services.AddMainAndDetail<LedBarViewModel>("LedBarDetails", "DefaultDetailsTemplate");
+        services.AddMainAndDetail<LedBarViewModel>("LedBarMain", "LedBarDetails");
     }
 
     /// <summary>

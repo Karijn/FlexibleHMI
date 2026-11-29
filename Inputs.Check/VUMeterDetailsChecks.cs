@@ -45,7 +45,7 @@ internal static class VUMeterDetailsChecks
         variables.Set("legend", true);
         var services = new ServiceCollection();
         services.AddSingleton<IVariableHandler>(variables);
-        var resources = new ResourceDictionary();
+        var resources = new ResourceDictionary { ["DefaultDetailsTemplate"] = new DataTemplate() };
         services.AddSingleton(resources);
         var registrator = new AddinRegistrator();
         registrator.RegisterAddIn(services);
@@ -54,8 +54,8 @@ internal static class VUMeterDetailsChecks
         var type = typeof(VUMeterView).Assembly.GetType("VUMeter.UI.VUMeterViewModel", true)!;
         var model = (TreeItemNode)Activator.CreateInstance(type, variables)!;
         var registrations = provider.GetServices<ViewTemplateRegistration>().Where(item => item.ViewModelType == type).ToArray();
-        Check(registrations.Length == 2 && registrations.Any(item => item.View == ViewKind.MainView && item.Template.LoadContent() is VUMeterView)
-            && registrations.Any(item => item.View == ViewKind.DetailsView && item.Template.LoadContent() is VUMeterDetails), "meter main and details template registration");
+        Check(registrations.Length == 2 && registrations.Any(item => item.View == ViewKind.MainView && item.Template.LoadContent() is VUMeterDetails)
+            && registrations.Any(item => item.View == ViewKind.DetailsView && ReferenceEquals(item.Template, resources["DefaultDetailsTemplate"])), "meter panel template registration");
         Check(Application.Current.Resources.Contains(new DataTemplateKey(type)), "meter implicit template remains registered for containers");
         ((IDocumentItemDetached)model).OnDocumentItemReattached();
         var view = new VUMeterView { DataContext = model, Width = 500, Height = 300 };

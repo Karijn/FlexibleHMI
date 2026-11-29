@@ -22,6 +22,44 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     protected string SavedOptionsText = "Option 1\nOption 2";
     protected double SavedMinimum;
     protected double SavedMaximum = 100;
+    protected bool SavedReturnToCenter;
+    protected double SavedReturnSpeed = 1;
+    protected bool SavedSliderVertical;
+    protected double SavedSliderLength = 240;
+    protected double SavedSliderThickness = 48;
+    protected bool SavedSliderKeepAspectRatio = true;
+    protected double SavedJoystickWidth = 160;
+    protected double SavedJoystickHeight = 160;
+    protected bool SavedJoystickKeepAspectRatio = true;
+    protected double SavedPotentiometerWidth = 120;
+    protected double SavedPotentiometerHeight = 120;
+    protected bool SavedPotentiometerKeepAspectRatio = true;
+    protected double SavedCheckBoxWidth = 120;
+    protected double SavedCheckBoxHeight = 24;
+    protected bool SavedCheckBoxKeepAspectRatio = true;
+    protected double SavedComboBoxWidth = 200;
+    protected double SavedComboBoxHeight = 24;
+    protected bool SavedComboBoxKeepAspectRatio = true;
+    protected bool SavedComboBoxKeepDefaultHeight;
+    protected double SavedRadioButtonSetWidth = 160;
+    protected double SavedRadioButtonSetHeight = 100;
+    protected bool SavedRadioButtonSetKeepAspectRatio = true;
+    protected double SavedOnOffButtonWidth = 100;
+    protected double SavedOnOffButtonHeight = 40;
+    protected bool SavedOnOffButtonKeepAspectRatio = true;
+    protected double SavedMinimumAngle = -135;
+    protected double SavedMaximumAngle = 135;
+    protected double? SavedCenter;
+    protected double? SavedYCenter;
+    protected string SavedCenterProperty = "";
+    protected string SavedYCenterProperty = "";
+    protected bool SavedShowScale;
+    protected int SavedScaleSteps = 10;
+    protected int SavedYScaleSteps = 10;
+    protected string SavedShowScaleProperty = "";
+    protected string SavedScaleStepsProperty = "";
+    protected string SavedYScaleStepsProperty = "";
+    protected JoystickGuideLineMode SavedGuideLineMode;
 
     protected Color _foreColor = Colors.Red;
     public Color ForeColor
@@ -87,8 +125,10 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
 
     public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
         this is JoystickViewModel
-            ? PropertyReference.From((PropertyName, "Input"), (SavedYPropertyName, "Y input"))
-            : PropertyReference.From((PropertyName, "Input")),
+            ? PropertyReference.From((PropertyName, "Input"), (SavedYPropertyName, "Y input"), (SavedCenterProperty, "X center"), (SavedYCenterProperty, "Y center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "X scale steps"), (SavedYScaleStepsProperty, "Y scale steps"))
+            : this is NumericInputViewModel
+                ? PropertyReference.From((PropertyName, "Input"), (SavedCenterProperty, "Center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "Scale steps"))
+                : PropertyReference.From((PropertyName, "Input")),
         name => PropertyBinding.GetRootName(Variables, name));
 
     public string PropertyName
@@ -113,6 +153,10 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     [Browsable(false)] public ChoiceInputViewModel? ChoiceSettings => this as ChoiceInputViewModel;
     [Browsable(false)] public NumericInputViewModel? NumericSettings => this as NumericInputViewModel;
     [Browsable(false)] public JoystickViewModel? JoystickSettings => this as JoystickViewModel;
+    [Browsable(false)] public CheckBoxViewModel? CheckBoxSettings => this as CheckBoxViewModel;
+    [Browsable(false)] public ComboBoxViewModel? ComboBoxSettings => this as ComboBoxViewModel;
+    [Browsable(false)] public RadioButtonSetViewModel? RadioButtonSetSettings => this as RadioButtonSetViewModel;
+    [Browsable(false)] public OnOffButtonViewModel? OnOffButtonSettings => this as OnOffButtonViewModel;
 
     protected void InitializeInput()
     {
@@ -142,6 +186,8 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
         foreach (var name in ordered)
             if (!PropertyNames.Contains(name, StringComparer.Ordinal))
                 PropertyNames.Add(name);
+        if (this is NumericInputViewModel)
+            OnPropertyChanged(nameof(NumericInputViewModel.BooleanPropertyNames));
     }
 
     private void OnVariableChanged(object? sender, VariableChanged change)
@@ -181,7 +227,15 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     }
 
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(
-        new Settings(PropertyName, SavedYPropertyName, SavedOptionsText, SavedMinimum, SavedMaximum, BackColor, BackColorDisabled, ForeColor, BorderColor));
+        new Settings(PropertyName, SavedYPropertyName, SavedOptionsText, SavedMinimum, SavedMaximum, BackColor, BackColorDisabled, ForeColor, BorderColor, SavedReturnToCenter, SavedReturnSpeed, SavedSliderVertical, SavedMinimumAngle, SavedMaximumAngle, SavedCenter, SavedYCenter, SavedCenterProperty, SavedYCenterProperty, SavedShowScale, SavedScaleSteps, SavedYScaleSteps, SavedShowScaleProperty, SavedScaleStepsProperty, SavedYScaleStepsProperty, SavedGuideLineMode,
+            this is Slider.SliderViewModel ? SavedSliderLength : null, this is Slider.SliderViewModel ? SavedSliderThickness : null, this is Slider.SliderViewModel ? SavedSliderKeepAspectRatio : null,
+            this is JoystickViewModel ? SavedJoystickWidth : null, this is JoystickViewModel ? SavedJoystickHeight : null, this is JoystickViewModel ? SavedJoystickKeepAspectRatio : null,
+            this is Potmeter.PotentiometerViewModel ? SavedPotentiometerWidth : null, this is Potmeter.PotentiometerViewModel ? SavedPotentiometerHeight : null, this is Potmeter.PotentiometerViewModel ? SavedPotentiometerKeepAspectRatio : null,
+            this is CheckBoxViewModel ? SavedCheckBoxWidth : null, this is CheckBoxViewModel ? SavedCheckBoxHeight : null, this is CheckBoxViewModel ? SavedCheckBoxKeepAspectRatio : null,
+            this is ComboBoxViewModel ? SavedComboBoxWidth : null, this is ComboBoxViewModel ? SavedComboBoxHeight : null, this is ComboBoxViewModel ? SavedComboBoxKeepAspectRatio : null,
+            this is RadioButtonSetViewModel ? SavedRadioButtonSetWidth : null, this is RadioButtonSetViewModel ? SavedRadioButtonSetHeight : null, this is RadioButtonSetViewModel ? SavedRadioButtonSetKeepAspectRatio : null,
+            this is OnOffButtonViewModel ? SavedOnOffButtonWidth : null, this is OnOffButtonViewModel ? SavedOnOffButtonHeight : null, this is OnOffButtonViewModel ? SavedOnOffButtonKeepAspectRatio : null,
+            this is ComboBoxViewModel ? SavedComboBoxKeepDefaultHeight : null));
 
     public void LoadDocumentData(JsonElement data)
     {
@@ -192,14 +246,99 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
             !double.IsFinite(settings.Minimum) ||
             !double.IsFinite(settings.Maximum) ||
             settings.Minimum >= settings.Maximum ||
-            !double.IsFinite(settings.Maximum - settings.Minimum))
-            throw new InvalidDataException("Invalid input settings or range.");
+            !double.IsFinite(settings.Maximum - settings.Minimum) ||
+            !double.IsFinite(settings.ReturnSpeed) || settings.ReturnSpeed <= 0 ||
+            !Potmeter.PotentiometerControl.IsValidAngleRange(settings.MinimumAngle, settings.MaximumAngle) ||
+            (settings.Center is double center && !double.IsFinite(center)) ||
+            (settings.YCenter is double yCenter && !double.IsFinite(yCenter)) ||
+            settings.CenterProperty is null || settings.YCenterProperty is null ||
+            settings.ScaleSteps is < 1 or > 50 || settings.YScaleSteps is < 1 or > 50 ||
+            settings.ShowScaleProperty is null || settings.ScaleStepsProperty is null || settings.YScaleStepsProperty is null ||
+            (settings.SliderLength is double length && (!double.IsFinite(length) || length < 1 || length > 10000)) ||
+            (settings.SliderThickness is double thickness && (!double.IsFinite(thickness) || thickness < 1 || thickness > 10000)) ||
+            (settings.JoystickWidth is double width && (!double.IsFinite(width) || width < 1 || width > 10000)) ||
+            (settings.JoystickHeight is double height && (!double.IsFinite(height) || height < 1 || height > 10000)) ||
+            (settings.PotentiometerWidth is double potWidth && (!double.IsFinite(potWidth) || potWidth < 1 || potWidth > 10000)) ||
+            (settings.PotentiometerHeight is double potHeight && (!double.IsFinite(potHeight) || potHeight < 1 || potHeight > 10000)) ||
+            (settings.CheckBoxWidth is double checkWidth && (!double.IsFinite(checkWidth) || checkWidth < 1 || checkWidth > 10000)) ||
+            (settings.CheckBoxHeight is double checkHeight && (!double.IsFinite(checkHeight) || checkHeight < 1 || checkHeight > 10000)) ||
+            (settings.ComboBoxWidth is double comboWidth && (!double.IsFinite(comboWidth) || comboWidth < 1 || comboWidth > 10000)) ||
+            (settings.ComboBoxHeight is double comboHeight && (!double.IsFinite(comboHeight) || comboHeight < 1 || comboHeight > 10000)) ||
+            (settings.RadioButtonSetWidth is double radioWidth && (!double.IsFinite(radioWidth) || radioWidth < 1 || radioWidth > 10000)) ||
+            (settings.RadioButtonSetHeight is double radioHeight && (!double.IsFinite(radioHeight) || radioHeight < 1 || radioHeight > 10000)) ||
+            (settings.OnOffButtonWidth is double onOffWidth && (!double.IsFinite(onOffWidth) || onOffWidth < 1 || onOffWidth > 10000)) ||
+            (settings.OnOffButtonHeight is double onOffHeight && (!double.IsFinite(onOffHeight) || onOffHeight < 1 || onOffHeight > 10000)) ||
+            !Enum.IsDefined(settings.GuideLineMode))
+            throw new InvalidDataException("Invalid input settings, range, center, or scale settings.");
 
         var yPropertyName = settings.YPropertyName.Trim();
         var additionalSettingsChanged = SavedYPropertyName != yPropertyName ||
-                                        SavedOptionsText != settings.OptionsText;
+                                        SavedOptionsText != settings.OptionsText ||
+                                        SavedReturnToCenter != settings.ReturnToCenter ||
+                                        SavedReturnSpeed != settings.ReturnSpeed ||
+                                        SavedSliderVertical != settings.SliderVertical ||
+                                        SavedMinimumAngle != settings.MinimumAngle ||
+                                        SavedMaximumAngle != settings.MaximumAngle ||
+                                        SavedCenter != settings.Center || SavedYCenter != settings.YCenter ||
+                                        SavedCenterProperty != settings.CenterProperty.Trim() || SavedYCenterProperty != settings.YCenterProperty.Trim() ||
+                                        SavedShowScale != settings.ShowScale || SavedScaleSteps != settings.ScaleSteps || SavedYScaleSteps != settings.YScaleSteps ||
+                                        SavedShowScaleProperty != settings.ShowScaleProperty.Trim() || SavedScaleStepsProperty != settings.ScaleStepsProperty.Trim() || SavedYScaleStepsProperty != settings.YScaleStepsProperty.Trim() ||
+                                        SavedGuideLineMode != settings.GuideLineMode ||
+                                        SavedSliderLength != (settings.SliderLength ?? 240) || SavedSliderThickness != (settings.SliderThickness ?? 48) ||
+                                        SavedSliderKeepAspectRatio != (settings.SliderKeepAspectRatio ?? true) ||
+                                        SavedJoystickWidth != (settings.JoystickWidth ?? 160) || SavedJoystickHeight != (settings.JoystickHeight ?? 160) ||
+                                        SavedJoystickKeepAspectRatio != (settings.JoystickKeepAspectRatio ?? true) ||
+                                        SavedPotentiometerWidth != (settings.PotentiometerWidth ?? 120) || SavedPotentiometerHeight != (settings.PotentiometerHeight ?? 120) ||
+                                        SavedPotentiometerKeepAspectRatio != (settings.PotentiometerKeepAspectRatio ?? true) ||
+                                        SavedCheckBoxWidth != (settings.CheckBoxWidth ?? 120) || SavedCheckBoxHeight != (settings.CheckBoxHeight ?? 24) ||
+                                        SavedCheckBoxKeepAspectRatio != (settings.CheckBoxKeepAspectRatio ?? true) ||
+                                        SavedComboBoxWidth != (settings.ComboBoxWidth ?? 200) || SavedComboBoxHeight != (settings.ComboBoxHeight ?? 24) ||
+                                        SavedComboBoxKeepAspectRatio != (settings.ComboBoxKeepAspectRatio ?? true) ||
+                                        SavedComboBoxKeepDefaultHeight != (settings.ComboBoxKeepDefaultHeight ?? false) ||
+                                        SavedRadioButtonSetWidth != (settings.RadioButtonSetWidth ?? 160) || SavedRadioButtonSetHeight != (settings.RadioButtonSetHeight ?? 100) ||
+                                        SavedRadioButtonSetKeepAspectRatio != (settings.RadioButtonSetKeepAspectRatio ?? true) ||
+                                        SavedOnOffButtonWidth != (settings.OnOffButtonWidth ?? 100) || SavedOnOffButtonHeight != (settings.OnOffButtonHeight ?? 40) ||
+                                        SavedOnOffButtonKeepAspectRatio != (settings.OnOffButtonKeepAspectRatio ?? true);
+        SavedOnOffButtonWidth = settings.OnOffButtonWidth ?? 100;
+        SavedOnOffButtonHeight = settings.OnOffButtonHeight ?? 40;
+        SavedOnOffButtonKeepAspectRatio = settings.OnOffButtonKeepAspectRatio ?? true;
+        SavedRadioButtonSetWidth = settings.RadioButtonSetWidth ?? 160;
+        SavedRadioButtonSetHeight = settings.RadioButtonSetHeight ?? 100;
+        SavedRadioButtonSetKeepAspectRatio = settings.RadioButtonSetKeepAspectRatio ?? true;
+        SavedComboBoxWidth = settings.ComboBoxWidth ?? 200;
+        SavedComboBoxHeight = settings.ComboBoxHeight ?? 24;
+        SavedComboBoxKeepAspectRatio = settings.ComboBoxKeepAspectRatio ?? true;
+        SavedComboBoxKeepDefaultHeight = settings.ComboBoxKeepDefaultHeight ?? false;
+        SavedCheckBoxWidth = settings.CheckBoxWidth ?? 120;
+        SavedCheckBoxHeight = settings.CheckBoxHeight ?? 24;
+        SavedCheckBoxKeepAspectRatio = settings.CheckBoxKeepAspectRatio ?? true;
+        SavedPotentiometerWidth = settings.PotentiometerWidth ?? 120;
+        SavedPotentiometerHeight = settings.PotentiometerHeight ?? 120;
+        SavedPotentiometerKeepAspectRatio = settings.PotentiometerKeepAspectRatio ?? true;
+        SavedJoystickWidth = settings.JoystickWidth ?? 160;
+        SavedJoystickHeight = settings.JoystickHeight ?? 160;
+        SavedJoystickKeepAspectRatio = settings.JoystickKeepAspectRatio ?? true;
+        SavedSliderLength = settings.SliderLength ?? 240;
+        SavedSliderThickness = settings.SliderThickness ?? 48;
+        SavedSliderKeepAspectRatio = settings.SliderKeepAspectRatio ?? true;
+        SavedGuideLineMode = settings.GuideLineMode;
+        SavedShowScale = settings.ShowScale;
+        SavedScaleSteps = settings.ScaleSteps;
+        SavedYScaleSteps = settings.YScaleSteps;
+        SavedShowScaleProperty = settings.ShowScaleProperty.Trim();
+        SavedScaleStepsProperty = settings.ScaleStepsProperty.Trim();
+        SavedYScaleStepsProperty = settings.YScaleStepsProperty.Trim();
+        SavedCenter = settings.Center;
+        SavedYCenter = settings.YCenter;
+        SavedCenterProperty = settings.CenterProperty.Trim();
+        SavedYCenterProperty = settings.YCenterProperty.Trim();
         SavedMinimum = settings.Minimum;
         SavedMaximum = settings.Maximum;
+        SavedReturnToCenter = settings.ReturnToCenter;
+        SavedReturnSpeed = settings.ReturnSpeed;
+        SavedSliderVertical = settings.SliderVertical;
+        SavedMinimumAngle = settings.MinimumAngle;
+        SavedMaximumAngle = settings.MaximumAngle;
         BackColor = settings.BackColor;
         BackColorDisabled = settings.BackColorDisabled;
         ForeColor = settings.ForeColor;
@@ -219,5 +358,27 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
         copy.LoadDocumentData(SaveDocumentData());
         return copy;
     }
-    private sealed record Settings(string PropertyName, string YPropertyName, string OptionsText, double Minimum, double Maximum, Color BackColor, Color BackColorDisabled, Color ForeColor, Color BorderColor);
+    private sealed record Settings(string PropertyName, string YPropertyName, string OptionsText, double Minimum, double Maximum, Color BackColor, Color BackColorDisabled, Color ForeColor, Color BorderColor, bool ReturnToCenter = false, double ReturnSpeed = 1, bool SliderVertical = false, double MinimumAngle = -135, double MaximumAngle = 135, double? Center = null, double? YCenter = null, string CenterProperty = "", string YCenterProperty = "", bool ShowScale = false, int ScaleSteps = 10, int YScaleSteps = 10, string ShowScaleProperty = "", string ScaleStepsProperty = "", string YScaleStepsProperty = "", JoystickGuideLineMode GuideLineMode = JoystickGuideLineMode.None,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? SliderLength = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? SliderThickness = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? SliderKeepAspectRatio = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? JoystickWidth = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? JoystickHeight = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? JoystickKeepAspectRatio = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? PotentiometerWidth = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? PotentiometerHeight = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? PotentiometerKeepAspectRatio = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? CheckBoxWidth = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? CheckBoxHeight = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? CheckBoxKeepAspectRatio = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? ComboBoxWidth = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? ComboBoxHeight = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? ComboBoxKeepAspectRatio = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? RadioButtonSetWidth = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? RadioButtonSetHeight = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? RadioButtonSetKeepAspectRatio = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? OnOffButtonWidth = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? OnOffButtonHeight = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? OnOffButtonKeepAspectRatio = null,
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? ComboBoxKeepDefaultHeight = null);
 }

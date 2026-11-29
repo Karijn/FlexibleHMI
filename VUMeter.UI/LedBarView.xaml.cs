@@ -6,5 +6,9 @@ namespace VUMeter.UI;
 public partial class LedBarView : UserControl
 {
     /// <summary>Creates the LED bar view.</summary>
-    public LedBarView() => InitializeComponent();
+    public LedBarView()
+    {
+        InitializeComponent();
+        _ = new PlotResizeController(this, MeterLayout, ResizeGrip);
+    }
 }

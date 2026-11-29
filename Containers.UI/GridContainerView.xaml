@@ -58,5 +58,7 @@
                 </Style>
             </TextBlock.Style>
         </TextBlock>
+        <Canvas x:Name="TrackGrippers" ClipToBounds="True"
+                Visibility="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanVisibility}, FallbackValue=Collapsed}" />
     </Grid>
 </UserControl>

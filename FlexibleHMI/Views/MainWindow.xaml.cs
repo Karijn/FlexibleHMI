@@ -26,6 +26,8 @@ public partial class MainWindow : Window
     private UIElement? _dropAdornedElement;
     private DropPosition _dropPosition;
     private readonly IUserSettingsService _userSettingsService;
+    private GridLength _leftEditWidth;
+    private GridLength _rightEditWidth;
 
     private MainWindowViewModel ViewModel { get => (MainWindowViewModel)DataContext; }
 
@@ -49,6 +51,14 @@ public partial class MainWindow : Window
         viewModel.PropertyChanged += ViewModel_PropertyChanged;
         viewModel.TreeItemRevealRequested += RevealTreeItem;
         viewModel.AboutRequested += ShowAboutDialog;
+        viewModel.MessagePopupRequested += ShowMessage;
+    }
+
+    /// <summary>Shows a stacked message for the specified fully visible duration.</summary>
+    /// <remarks>Call on the UI thread. The fade-in and fade-out are additional to the display duration.</remarks>
+    public void ShowMessage(string message, Color borderColor, TimeSpan displayDuration)
+    {
+        MessagePopups.ShowMessage(message, borderColor, displayDuration);
     }
 
     private void ShowAboutDialog()
@@ -59,6 +69,21 @@ public partial class MainWindow : Window
 
     private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
+        if (e.PropertyName == nameof(MainWindowViewModel.IsEditMode) && sender is MainWindowViewModel editViewModel)
+        {
+            if (editViewModel.IsEditMode)
+            {
+                LeftPanelColumn.Width = _leftEditWidth;
+                RightPanelColumn.Width = _rightEditWidth;
+            }
+            else
+            {
+                _leftEditWidth = LeftPanelColumn.Width;
+                _rightEditWidth = RightPanelColumn.Width;
+                LeftPanelColumn.Width = GridLength.Auto;
+                RightPanelColumn.Width = GridLength.Auto;
+            }
+        }
         if (e.PropertyName == nameof(MainWindowViewModel.SelectedTreeItem) &&
             sender is MainWindowViewModel { SelectedTreeItem: { } selectedItem } viewModel)
         {
@@ -127,7 +152,9 @@ public partial class MainWindow : Window
             e.Cancel = true;
             if (DataContext is MainWindowViewModel viewModel)
             {
-                viewModel.ReportStatus($"Could not save window size: {exception.Message}");
+                var message = $"Could not save window size: {exception.Message}";
+                viewModel.ReportError(message);
+                viewModel.SetDropStatus(message);
             }
 
             return;

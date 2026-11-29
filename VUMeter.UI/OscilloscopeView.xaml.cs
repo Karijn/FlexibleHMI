@@ -6,8 +6,10 @@ namespace VUMeter.UI;
 /// </summary>
 public partial class OscilloscopeView : UserControl
 {
-    /// <summary>
-    /// Initializes a new instance of the oscilloscope view.
-    /// </summary>
-    public OscilloscopeView() => InitializeComponent();
+    /// <summary>Initializes a new instance of the oscilloscope view.</summary>
+    public OscilloscopeView()
+    {
+        InitializeComponent();
+        _ = new PlotResizeController(this, PlotLayout, ResizeGrip);
+    }
 }

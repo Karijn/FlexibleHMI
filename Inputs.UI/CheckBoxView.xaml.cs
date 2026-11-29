@@ -6,5 +6,9 @@ namespace Inputs.UI;
 public partial class CheckBoxView : UserControl
 {
     /// <summary>Creates the check box input editor.</summary>
-    public CheckBoxView() => InitializeComponent();
+    public CheckBoxView()
+    {
+        InitializeComponent();
+        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+    }
 }

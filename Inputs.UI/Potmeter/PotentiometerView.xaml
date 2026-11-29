@@ -2,25 +2,46 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Inputs.UI"
-             xmlns:potmeter="clr-namespace:Inputs.UI.Potmeter">
-    <!--<local:InputView>
-        <local:InputView.InputTemplate>
-            <DataTemplate>-->
-                <potmeter:PotentiometerControl Width="120" Height="120"
-                                            HorizontalAlignment="Left"
-                                            Minimum="{Binding Minimum, Mode=TwoWay}" 
-                                            Maximum="{Binding Maximum, Mode=TwoWay}" 
+             xmlns:potmeter="clr-namespace:Inputs.UI.Potmeter"
+             xmlns:slider="clr-namespace:Inputs.UI.Slider">
+    <slider:SliderLayout x:Name="ControlLayout" PreferredWidth="{Binding PotentiometerWidth}" PreferredHeight="{Binding PotentiometerHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+        <Grid ClipToBounds="True">
+                <potmeter:PotentiometerControl x:Name="InputPotentiometer"
+                                            Minimum="{Binding Minimum, Mode=TwoWay}"
+                                            Maximum="{Binding Maximum, Mode=TwoWay}"
+                                            MinimumAngle="{Binding MinimumAngle}"
+                                            MaximumAngle="{Binding MaximumAngle}"
+                                            ShowScale="{Binding EffectiveShowScale}"
+                                            ScaleSteps="{Binding EffectiveScaleSteps}"
                                             BackColor="{Binding BackColor, Mode=TwoWay}"
                                             BackColorDisabled="{Binding BackColorDisabled, Mode=TwoWay}"
                                             ForeColor="{Binding ForeColor, Mode=TwoWay}"
                                             BorderColor="{Binding BorderColor, Mode=TwoWay}"
-                                            Step="{Binding NumericStep}" 
-                                            Value="{Binding NumericValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" 
+                                            Step="{Binding NumericStep}"
+                                            local:ReturnToCenterBehavior.IsEnabled="{Binding ReturnToCenter}"
+                                            local:ReturnToCenterBehavior.Speed="{Binding ReturnSpeed}"
+                                            local:ReturnToCenterBehavior.Center="{Binding EffectiveCenter}"
+                                            Value="{Binding NumericValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                             IsEnabled="{Binding IsAvailable}" 
                                             AutomationProperties.Name="Potentiometer" 
                                             ToolTip="Drag around the dial or use the arrow keys." 
                                             />
-            <!--</DataTemplate>
-        </local:InputView.InputTemplate>
-    </local:InputView>-->
+            <Thumb x:Name="ResizeGrip" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" ToolTip="Resize potentiometer">
+                <Thumb.Style>
+                    <Style TargetType="Thumb">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                                    <Condition Binding="{Binding FitCell, ElementName=ControlLayout}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Thumb.Style>
+            </Thumb>
+        </Grid>
+    </slider:SliderLayout>
 </UserControl>

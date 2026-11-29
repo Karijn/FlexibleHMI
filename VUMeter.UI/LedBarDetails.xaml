@@ -2,9 +2,23 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker">
+    <UserControl.Resources>
+        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="8">
         <TextBlock Text="LED Bar VU Meter" FontSize="20" Margin="0,0,0,8" />
+        <TextBlock Text="Meter width (1-10000)" />
+        <TextBox x:Name="PlotWidthEditor" Text="{Binding PlotWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+        <TextBlock Text="Meter height (1-10000)" />
+        <TextBox x:Name="PlotHeightEditor" Text="{Binding PlotHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+        <CheckBox x:Name="KeepAspectRatioEditor" Content="Keep meter aspect ratio" IsChecked="{Binding KeepAspectRatio}" Margin="0,4,0,8" />
         <TextBlock Text="Column to configure (1-based)" />
         <TextBox x:Name="SelectedColumnEditor" Text="{Binding SelectedColumn, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
         <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"

@@ -9,5 +9,9 @@ public partial class XYControlView : UserControl
     /// <summary>
     /// Initializes a new instance of the XY control view.
     /// </summary>
-    public XYControlView() => InitializeComponent();
+    public XYControlView()
+    {
+        InitializeComponent();
+        _ = new PlotResizeController(this, PlotLayout, ResizeGrip);
+    }
 }

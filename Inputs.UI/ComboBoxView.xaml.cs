@@ -6,5 +6,9 @@ namespace Inputs.UI;
 public partial class ComboBoxView : UserControl
 {
     /// <summary>Creates the combo box input editor.</summary>
-    public ComboBoxView() => InitializeComponent();
+    public ComboBoxView()
+    {
+        InitializeComponent();
+        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+    }
 }

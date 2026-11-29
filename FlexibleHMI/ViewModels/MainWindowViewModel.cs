@@ -85,6 +85,15 @@ public partial class MainWindowViewModel : ObservableObject
         }
     }
 
+    private bool _isEditMode = true;
+
+    /// <summary>Gets or sets whether document editing panels are available.</summary>
+    public bool IsEditMode
+    {
+        get => _isEditMode;
+        set => SetProperty(ref _isEditMode, value);
+    }
+
     private bool _isMainContentFullScreen;
 
     /// <summary>Gets or sets whether the main content is full screen; setting it true collapses both side panels.</summary>
@@ -180,6 +189,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Raised when the user requests the About window.</summary>
     public event Action? AboutRequested;
+
+    /// <summary>Raised when a transient message should be displayed.</summary>
+    public event Action<string, Color, TimeSpan>? MessagePopupRequested;
 
     /// <summary>Gets the window title, prefixed with an asterisk while the document has unsaved changes.</summary>
     public string WindowTitle => IsDirty ? "*Flexible HMI" : "Flexible HMI";
@@ -367,7 +379,7 @@ public partial class MainWindowViewModel : ObservableObject
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                StatusMessage = $"Could not save toolbar setting: {exception.Message}";
+                ReportError($"Could not save toolbar setting: {exception.Message}");
             }
         }
     }
@@ -398,7 +410,7 @@ public partial class MainWindowViewModel : ObservableObject
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                StatusMessage = $"Could not save auto-save setting: {exception.Message}";
+                ReportError($"Could not save auto-save setting: {exception.Message}");
                 OnPropertyChanged();
                 if (AutoSave && IsDirty)
                 {
@@ -430,7 +442,7 @@ public partial class MainWindowViewModel : ObservableObject
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                StatusMessage = $"Could not save auto-save-on-close setting: {exception.Message}";
+                ReportError($"Could not save auto-save-on-close setting: {exception.Message}");
                 OnPropertyChanged();
             }
         }
@@ -454,7 +466,7 @@ public partial class MainWindowViewModel : ObservableObject
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                StatusMessage = $"Could not save startup setting: {exception.Message}";
+                ReportError($"Could not save startup setting: {exception.Message}");
             }
         }
     }
@@ -538,7 +550,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            StatusMessage = $"Could not save theme setting: {exception.Message}";
+            ReportError($"Could not save theme setting: {exception.Message}");
         }
     }
 
@@ -587,7 +599,7 @@ public partial class MainWindowViewModel : ObservableObject
 
         if (!File.Exists(_userSettingsService.LastDocumentPath))
         {
-            StatusMessage = "The last document could not be found.";
+            ReportError("The last document could not be found.");
             DropStatus = StatusMessage;
             return;
         }
@@ -682,7 +694,7 @@ public partial class MainWindowViewModel : ObservableObject
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or JsonException)
         {
-            StatusMessage = $"Could not open document: {exception.Message}";
+            ReportError($"Could not open document: {exception.Message}");
             DropStatus = StatusMessage;
         }
         finally
@@ -775,7 +787,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            StatusMessage = $"Could not save last document setting: {exception.Message}";
+            ReportError($"Could not save last document setting: {exception.Message}");
         }
     }
 
@@ -803,12 +815,16 @@ public partial class MainWindowViewModel : ObservableObject
                 ? $"Auto-saved {Path.GetFileName(path)}."
                 : $"Saved {Path.GetFileName(path)}.";
             DropStatus = StatusMessage;
+            if (!isAutoSave)
+            {
+                MessagePopupRequested?.Invoke(StatusMessage, Colors.ForestGreen, TimeSpan.FromSeconds(3));
+            }
             return true;
         }
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or JsonException)
         {
-            StatusMessage = $"Could not save document: {exception.Message}";
+            ReportError($"Could not save document: {exception.Message}");
             DropStatus = StatusMessage;
             return false;
         }
@@ -853,7 +869,7 @@ public partial class MainWindowViewModel : ObservableObject
             return true;
         }
 
-        StatusMessage = $"Could not stop document activity: {string.Join("; ", errors.Select(error => error.Message))}";
+        ReportError($"Could not stop document activity: {string.Join("; ", errors.Select(error => error.Message))}");
         DropStatus = StatusMessage;
         return false;
     }
@@ -1599,6 +1615,14 @@ public partial class MainWindowViewModel : ObservableObject
     {
         StatusMessage = message;
         DropStatus = message;
+    }
+
+    /// <summary>Reports an error in the status bar and shows a transient error message.</summary>
+    public void ReportError(string message)
+    {
+        ArgumentNullException.ThrowIfNull(message);
+        StatusMessage = message;
+        MessagePopupRequested?.Invoke(message, Colors.IndianRed, TimeSpan.FromSeconds(6));
     }
 
 }

@@ -3,22 +3,47 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Inputs.UI"
              xmlns:joystick="clr-namespace:Inputs.UI.JoyStick"
-             >
-    <!--<local:InputView>
-        <local:InputView.InputTemplate>
-            <DataTemplate>-->
-                <joystick:JoystickControl Width="160" Height="160"
-                                       HorizontalAlignment="Left"
-                                       Minimum="{Binding Minimum}"
-                                       Maximum="{Binding Maximum}"
-                                       XStep="{Binding NumericStep}"
-                                       YStep="{Binding YStep}"
-                                       XValue="{Binding NumericValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       YValue="{Binding YValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                       IsEnabled="{Binding IsAvailable}"
-                                       AutomationProperties.Name="Joystick"
-                                       ToolTip="Drag the handle or use the arrow keys." />
-            <!--</DataTemplate>
-        </local:InputView.InputTemplate>
-    </local:InputView>-->
+             xmlns:slider="clr-namespace:Inputs.UI.Slider">
+    <slider:SliderLayout x:Name="ControlLayout" PreferredWidth="{Binding JoystickWidth}" PreferredHeight="{Binding JoystickHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+        <Grid x:Name="JoystickContent" ClipToBounds="True">
+                <joystick:JoystickControl x:Name="InputJoystick"
+                                          Minimum="{Binding Minimum}"
+                                          Maximum="{Binding Maximum}"
+                                          XStep="{Binding NumericStep}"
+                                          YStep="{Binding YStep}"
+                                          ReturnToCenter="{Binding ReturnToCenter}"
+                                          ReturnSpeed="{Binding ReturnSpeed}"
+                                          CenterX="{Binding EffectiveCenter}"
+                                          CenterY="{Binding EffectiveYCenter}"
+                                          ShowScale="{Binding EffectiveShowScale}"
+                                          ScaleSteps="{Binding EffectiveScaleSteps}"
+                                          YScaleSteps="{Binding EffectiveYScaleSteps}"
+                                          GuideLineMode="{Binding GuideLineMode}"
+                                          XValue="{Binding NumericValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          YValue="{Binding YValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                          BackColor="{Binding BackColor, Mode=TwoWay}"
+                                          BackColorDisabled="{Binding BackColorDisabled, Mode=TwoWay}"
+                                          ForeColor="{Binding ForeColor, Mode=TwoWay}"
+                                          BorderColor="{Binding BorderColor, Mode=TwoWay}"
+                                          IsEnabled="{Binding IsAvailable}"
+                                          AutomationProperties.Name="Joystick"
+                                          ToolTip="Drag the handle or use the arrow keys." />
+            <Thumb x:Name="ResizeGrip" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" ToolTip="Resize joystick">
+                <Thumb.Style>
+                    <Style TargetType="Thumb">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                                    <Condition Binding="{Binding FitCell, ElementName=ControlLayout}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Thumb.Style>
+            </Thumb>
+        </Grid>
+    </slider:SliderLayout>
 </UserControl>

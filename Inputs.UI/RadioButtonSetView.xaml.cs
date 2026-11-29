@@ -8,7 +8,11 @@ namespace Inputs.UI;
 public partial class RadioButtonSetView : UserControl
 {
     /// <summary>Creates the radio button set input editor.</summary>
-    public RadioButtonSetView() => InitializeComponent();
+    public RadioButtonSetView()
+    {
+        InitializeComponent();
+        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+    }
 }
 
 /// <summary>Converts a radio-option and selected-option pair to a checked state.</summary>

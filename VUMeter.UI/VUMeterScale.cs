@@ -21,6 +21,7 @@ public partial class VUMeterView
     private void DrawScale()
     {
         MeterCanvas.Children.Clear();
+        ScaleLabels.Children.Clear();
         DrawArc();
 
         for (var angle = -SweepAngle; angle <= SweepAngle; angle += 5)
@@ -49,35 +50,53 @@ public partial class VUMeterView
                     FontWeight = FontWeights.SemiBold,
                     Foreground = redZone ? Brushes.Firebrick : Brushes.Black
                 };
-                label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-                var point = GetPoint(angle, ScaleRadius - 43);
-                Canvas.SetLeft(label, point.X - label.DesiredSize.Width / 2);
-                Canvas.SetTop(label, point.Y - label.DesiredSize.Height / 2);
-                MeterCanvas.Children.Add(label);
+                AddLabel(label, GetPoint(angle, ScaleRadius - 43));
             }
         }
 
-        MeterCanvas.Children.Add(new TextBlock
+        AddLabelAtTopLeft(new TextBlock
         {
             Text = "VU",
             FontSize = 26,
             FontWeight = FontWeights.Bold,
             FontFamily = new FontFamily("Times New Roman")
-        });
-        Canvas.SetLeft(MeterCanvas.Children[^1], 230);
-        Canvas.SetTop(MeterCanvas.Children[^1], 185);
+        }, new Point(230, 185));
 
-        MeterCanvas.Children.Add(new TextBlock
+        AddLabelAtTopLeft(new TextBlock
         {
             Text = "NEEDLE ANGLE",
             FontSize = 10,
             FontWeight = FontWeights.SemiBold
-        });
-        Canvas.SetLeft(MeterCanvas.Children[^1], 211);
-        Canvas.SetTop(MeterCanvas.Children[^1], 218);
+        }, new Point(211, 218));
 
         MeterCanvas.Children.Add(Needles);
         MeterCanvas.Children.Add(PivotCover);
+        PositionLabels();
+    }
+
+    private void AddLabelAtTopLeft(TextBlock label, Point position)
+    {
+        label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        AddLabel(label, new Point(position.X + label.DesiredSize.Width / 2, position.Y + label.DesiredSize.Height / 2));
+    }
+
+    private void AddLabel(TextBlock label, Point center)
+    {
+        label.Tag = center;
+        label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        ScaleLabels.Children.Add(label);
+    }
+
+    private void ScaleLabels_SizeChanged(object sender, SizeChangedEventArgs e) => PositionLabels();
+
+    private void PositionLabels()
+    {
+        foreach (TextBlock label in ScaleLabels.Children)
+        {
+            var center = (Point)label.Tag;
+            Canvas.SetLeft(label, center.X * ScaleLabels.ActualWidth / 480 - label.DesiredSize.Width / 2);
+            Canvas.SetTop(label, center.Y * ScaleLabels.ActualHeight / 280 - label.DesiredSize.Height / 2);
+        }
     }
 
     private void DrawArc()

@@ -27,6 +27,95 @@
                     </DataTemplate>
                 </ContentControl.ContentTemplate>
             </ContentControl>
+            <ContentControl Content="{Binding CheckBoxSettings}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <Trigger Property="Content" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+                <ContentControl.ContentTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="Check box width (1-10000)" />
+                            <TextBox x:Name="CheckBoxWidthEditor" Text="{Binding CheckBoxWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=CheckBoxWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <TextBlock Text="Check box height (1-10000)" />
+                            <TextBox x:Name="CheckBoxHeightEditor" Text="{Binding CheckBoxHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=CheckBoxHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <CheckBox x:Name="KeepAspectRatioEditor" Content="Keep check box aspect ratio" IsChecked="{Binding KeepAspectRatio}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+            <ContentControl Content="{Binding ComboBoxSettings}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <Trigger Property="Content" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+                <ContentControl.ContentTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="Combo box width (1-10000)" />
+                            <TextBox x:Name="ComboBoxWidthEditor" Text="{Binding ComboBoxWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=ComboBoxWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <TextBlock Text="Combo box height (1-10000)" />
+                            <TextBox x:Name="ComboBoxHeightEditor" IsEnabled="{Binding CanResizeHeight}" Text="{Binding ComboBoxHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=ComboBoxHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <CheckBox x:Name="ComboBoxKeepAspectRatioEditor" Content="Keep combo box aspect ratio" IsChecked="{Binding KeepAspectRatio}" IsEnabled="{Binding CanResizeHeight}" />
+                            <CheckBox x:Name="ComboBoxKeepDefaultHeightEditor" Content="Keep default combo box height" IsChecked="{Binding KeepDefaultHeight}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+            <ContentControl Content="{Binding RadioButtonSetSettings}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <Trigger Property="Content" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+                <ContentControl.ContentTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="Radio button set width (1-10000)" />
+                            <TextBox x:Name="RadioButtonSetWidthEditor" Text="{Binding RadioButtonSetWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=RadioButtonSetWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <TextBlock Text="Radio button set height (1-10000)" />
+                            <TextBox x:Name="RadioButtonSetHeightEditor" Text="{Binding RadioButtonSetHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=RadioButtonSetHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <CheckBox x:Name="RadioButtonSetKeepAspectRatioEditor" Content="Keep radio button set aspect ratio" IsChecked="{Binding KeepAspectRatio}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
+            <ContentControl Content="{Binding OnOffButtonSettings}">
+                <ContentControl.Style>
+                    <Style TargetType="ContentControl">
+                        <Style.Triggers>
+                            <Trigger Property="Content" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </ContentControl.Style>
+                <ContentControl.ContentTemplate>
+                    <DataTemplate>
+                        <StackPanel>
+                            <TextBlock Text="On-off button width (1-10000)" />
+                            <TextBox x:Name="OnOffButtonWidthEditor" Text="{Binding OnOffButtonWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=OnOffButtonWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <TextBlock Text="On-off button height (1-10000)" />
+                            <TextBox x:Name="OnOffButtonHeightEditor" Text="{Binding OnOffButtonHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=OnOffButtonHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                            <CheckBox x:Name="OnOffButtonKeepAspectRatioEditor" Content="Keep on-off button aspect ratio" IsChecked="{Binding KeepAspectRatio}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ContentControl.ContentTemplate>
+            </ContentControl>
             <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
         </StackPanel>
     </ScrollViewer>

@@ -332,6 +332,8 @@
                 </MenuItem>
             </MenuItem>
             <MenuItem Header="_View">
+                <MenuItem Header="Document _edit mode" IsCheckable="True" IsChecked="{Binding IsEditMode, Mode=TwoWay}" />
+                <Separator />
                 <MenuItem Header="_Theme">
                     <MenuItem Header="Light" IsCheckable="True" IsChecked="{Binding IsLightTheme, Mode=OneWay}"
                               Command="{Binding UseLightThemeCommand}" />
@@ -546,6 +548,9 @@
                                          Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding IsEditMode}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </Expander.Style>
@@ -704,7 +709,8 @@
                           ResizeBehavior="PreviousAndNext"
                           VerticalAlignment="Stretch"
                           DragDelta="LeftPanelSplitter_DragDelta"
-                          DragCompleted="LeftPanelSplitter_DragCompleted"                          />
+                          DragCompleted="LeftPanelSplitter_DragCompleted"
+                          Visibility="{Binding IsEditMode, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
             <TabControl Grid.Column="2">
 
@@ -781,6 +787,9 @@
                             <DataTrigger Binding="{Binding IsMainContentFullScreen}" Value="True">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
+                            <DataTrigger Binding="{Binding IsEditMode}" Value="False">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </GridSplitter.Style>
@@ -796,6 +805,9 @@
                     <Style TargetType="{x:Type Expander}">
                         <Style.Triggers>
                             <DataTrigger Binding="{Binding DataContext.IsMainContentFullScreen, RelativeSource={RelativeSource AncestorType={x:Type Window}}}" Value="True">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding IsEditMode}" Value="False">
                                 <Setter Property="Visibility" Value="Collapsed" />
                             </DataTrigger>
                         </Style.Triggers>
@@ -869,5 +881,10 @@
                            ToolTip="" />
             </StatusBarItem>
         </StatusBar>
+
+        <Controls:MessagePopupStack x:Name="MessagePopups" Grid.RowSpan="4"
+                                    HorizontalAlignment="Right" VerticalAlignment="Stretch"
+                                    MaxWidth="360" Margin="0,64,0,0"
+                                    ClipToBounds="True" IsHitTestVisible="False" />
     </Grid>
 </Window>

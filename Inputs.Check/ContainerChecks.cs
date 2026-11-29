@@ -55,6 +55,7 @@ internal static class ContainerChecks
 
     public static void CheckGrid()
     {
+        GridGripperChecks.Run();
         CheckTrackSizing();
         var services = new ServiceCollection();
         var resources = new ResourceDictionary { ["DefaultDetailsTemplate"] = new DataTemplate() };
@@ -458,9 +459,9 @@ internal static class ContainerChecks
         Set(input, "PropertyName", "choice");
         var gridControl = Descendants(view).OfType<ComboBox>().Single();
         var directControl = Descendants(direct).OfType<ComboBox>().Single();
-        Check(gridControl.ActualHeight > 0 && Math.Abs(gridControl.ActualHeight - gridControl.DesiredSize.Height) < 0.1, "combo box stays at its natural height in a tall grid cell");
-        Check(directControl.ActualHeight > 0 && Math.Abs(directControl.ActualHeight - directControl.DesiredSize.Height) < 0.1, "combo box stays at its natural height in a tall direct view");
-        Check(gridControl.ActualWidth == 200 && gridControl.IsEnabled, "combo box retains width and availability");
+        Check(gridControl.ActualWidth > 0 && gridControl.ActualHeight > 0 && Math.Abs(gridControl.ActualWidth / gridControl.ActualHeight - 200d / 24) < 0.01, "combo box maintains its default aspect ratio in a tall grid cell");
+        Check(directControl.ActualWidth > 0 && directControl.ActualHeight > 0 && Math.Abs(directControl.ActualWidth / directControl.ActualHeight - 200d / 24) < 0.01, "combo box maintains its default aspect ratio in a tall direct view");
+        Check(gridControl.IsEnabled, "combo box retains availability");
         gridControl.SelectedItem = "Two";
         Pump();
         Check(variables.TryGet<string>("choice", out var value) && value == "Two", "combo box selection still updates its property");

@@ -6,5 +6,9 @@ namespace Inputs.UI.Potmeter;
 public partial class PotentiometerView : UserControl
 {
     /// <summary>Creates the potentiometer input editor.</summary>
-    public PotentiometerView() => InitializeComponent();
+    public PotentiometerView()
+    {
+        InitializeComponent();
+        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+    }
 }

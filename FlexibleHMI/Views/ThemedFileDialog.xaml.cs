@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 
 namespace FlexibleHMI.Views;
 
@@ -77,7 +78,7 @@ public partial class ThemedFileDialog : Window
             var fullPath = Path.GetFullPath(directory);
             if (!Directory.Exists(fullPath))
             {
-                StatusTextBlock.Text = $"Folder does not exist: {fullPath}";
+                ReportError($"Folder does not exist: {fullPath}");
                 return;
             }
 
@@ -100,8 +101,14 @@ public partial class ThemedFileDialog : Window
         catch (Exception exception) when (
             exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
         {
-            StatusTextBlock.Text = $"Could not list folder: {exception.Message}";
+            ReportError($"Could not list folder: {exception.Message}");
         }
+    }
+
+    private void ReportError(string message)
+    {
+        StatusTextBlock.Text = message;
+        MessagePopups.ShowMessage(message, Colors.IndianRed, TimeSpan.FromSeconds(6));
     }
 
     private static string GetEntryName(string path)
@@ -159,7 +166,7 @@ public partial class ThemedFileDialog : Window
             !string.Equals(Path.GetFileName(fileName), fileName, StringComparison.Ordinal) ||
             fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
         {
-            StatusTextBlock.Text = "Enter a valid file name without a folder path.";
+            ReportError("Enter a valid file name without a folder path.");
             return;
         }
 
@@ -168,13 +175,13 @@ public partial class ThemedFileDialog : Window
         {
             if (!string.Equals(Path.GetExtension(path), ".hmi", StringComparison.OrdinalIgnoreCase))
             {
-                StatusTextBlock.Text = "Select an HMI document (*.hmi).";
+                ReportError("Select an HMI document (*.hmi).");
                 return;
             }
 
             if (!File.Exists(path))
             {
-                StatusTextBlock.Text = "The selected file does not exist.";
+                ReportError("The selected file does not exist.");
                 return;
             }
         }

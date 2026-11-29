@@ -13,6 +13,7 @@ namespace VUMeter.UI
         public VUMeterView()
         {
             InitializeComponent();
+            _ = new PlotResizeController(this, MeterLayout, ResizeGrip);
         }
     }
 }

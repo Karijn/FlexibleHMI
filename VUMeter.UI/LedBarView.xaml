@@ -2,13 +2,35 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:VUMeter.UI">
-    <DockPanel Margin="8">
-        <TextBlock DockPanel.Dock="Bottom" Text="{Binding Status}" TextWrapping="Wrap" HorizontalAlignment="Center" />
-        <Border Background="#202020" Padding="6" CornerRadius="4" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" MinHeight="80" MinWidth="64">
-            <local:LedBarDisplay SegmentCount="{Binding SegmentCount}" LitSegments="{Binding LitSegments}"
-                                 ColumnCount="{Binding ColumnCount}" ColorStops="{Binding DisplayColorStops}" UseGradient="{Binding UseGradient}"
-                                 Source="{Binding}" Revision="{Binding DisplayRevision}" VisibleRows="{Binding VisibleRows}" FadeMilliseconds="{Binding FadeMilliseconds}"
-                                 AutomationProperties.Name="LED bar VU meter" />
-        </Border>
-    </DockPanel>
+    <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <local:OscilloscopeLayout x:Name="MeterLayout" Margin="8" PreferredWidth="{Binding PlotWidth}" PreferredHeight="{Binding PlotHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+        <Grid>
+            <Border x:Name="MeterBorder" Background="#202020" Padding="6" CornerRadius="4">
+                <local:LedBarDisplay SegmentCount="{Binding SegmentCount}" LitSegments="{Binding LitSegments}"
+                                     ColumnCount="{Binding ColumnCount}" ColorStops="{Binding DisplayColorStops}" UseGradient="{Binding UseGradient}"
+                                     Source="{Binding}" Revision="{Binding DisplayRevision}" VisibleRows="{Binding VisibleRows}" FadeMilliseconds="{Binding FadeMilliseconds}"
+                                     AutomationProperties.Name="LED bar VU meter" />
+            </Border>
+            <Thumb x:Name="ResizeGrip" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                   Cursor="SizeNWSE" ToolTip="Resize LED bar">
+                <Thumb.Style>
+                    <Style TargetType="Thumb">
+                        <Setter Property="Visibility" Value="Collapsed" />
+                        <Style.Triggers>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
+                                    <Condition Binding="{Binding FitCell, ElementName=MeterLayout}" Value="False" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Visible" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Thumb.Style>
+            </Thumb>
+        </Grid>
+        </local:OscilloscopeLayout>
+        <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" HorizontalAlignment="Center" />
+    </Grid>
 </UserControl>

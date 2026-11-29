@@ -10,6 +10,7 @@
     <ProjectReference Include="..\Containers.UI\Containers.UI.csproj" />
     <ProjectReference Include="..\CommunicationManager.UI\CommunicationManager.UI.csproj" />
     <ProjectReference Include="..\Calculator.UI\Calculator.UI.csproj" />
+    <ProjectReference Include="..\Controls.UI\Controls.UI.csproj" />
     <ProjectReference Include="..\FlexibleHMI\FlexibleHMI.csproj" />
     <ProjectReference Include="..\FunctionGenerator.UI\FunctionGenerator.UI.csproj" />
     <ProjectReference Include="..\Inputs.UI\Inputs.UI.csproj" />

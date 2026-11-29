@@ -97,7 +97,7 @@ internal static class Program
         vars.Set("level", 0d);
         var services = new ServiceCollection();
         services.AddSingleton<PropertyManager.Interfaces.IVariableHandler>(vars);
-        var resources = new ResourceDictionary();
+        var resources = new ResourceDictionary { ["DefaultDetailsTemplate"] = new DataTemplate() };
         services.AddSingleton(resources);
         var registrator = new AddinRegistrator();
         registrator.RegisterAddIn(services);
@@ -335,6 +335,18 @@ internal static class Program
         vars.Set("left", -25);
         vars.Set("right", 35d);
         vars.Set("shade", System.Drawing.Color.Blue);
+        if (args.Length == 1 && args[0] == "joystick-return")
+        {
+            JoystickReturnChecks.Run();
+            Console.WriteLine("Joystick return verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "numeric-return")
+        {
+            NumericReturnChecks.Run();
+            Console.WriteLine("Numeric return verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "struct-bindings")
         {
             StructBindingChecks.Run();
@@ -383,10 +395,76 @@ internal static class Program
             Console.WriteLine("VU meter details verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "vu-sizing")
+        {
+            VUMeterSizingChecks.Run();
+            Console.WriteLine("VU meter sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "ledbar-sizing")
+        {
+            LedBarSizingChecks.Run();
+            Console.WriteLine("LED bar sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "slider-sizing")
+        {
+            SliderSizingChecks.Run();
+            Console.WriteLine("Slider sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "joystick-sizing")
+        {
+            JoystickSizingChecks.Run();
+            Console.WriteLine("Joystick sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "potentiometer-sizing")
+        {
+            PotentiometerSizingChecks.Run();
+            Console.WriteLine("Potentiometer sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "checkbox-sizing")
+        {
+            CheckBoxSizingChecks.Run();
+            Console.WriteLine("Check box sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "combobox-sizing")
+        {
+            ComboBoxSizingChecks.Run();
+            Console.WriteLine("Combo box sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "radiobuttonset-sizing")
+        {
+            RadioButtonSetSizingChecks.Run();
+            Console.WriteLine("Radio button set sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "onoff-sizing")
+        {
+            OnOffButtonSizingChecks.Run();
+            Console.WriteLine("On-off button sizing verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "input-details")
         {
             InputDetailsChecks.Run();
             Console.WriteLine("Input details verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "scope-sizing")
+        {
+            OscilloscopeSizingChecks.Run();
+            Console.WriteLine("Oscilloscope sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "xy-sizing")
+        {
+            XYControlSizingChecks.Run();
+            Console.WriteLine("XY control sizing verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "plot-details")

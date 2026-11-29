@@ -13,6 +13,11 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8">
             <TextBlock Text="Oscilloscope" FontSize="20" Margin="0,0,0,8" />
+            <TextBlock Text="Plot width (1-10000)" />
+            <TextBox x:Name="PlotWidthEditor" Text="{Binding PlotWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+            <TextBlock Text="Plot height (1-10000)" />
+            <TextBox x:Name="PlotHeightEditor" Text="{Binding PlotHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+            <CheckBox x:Name="KeepAspectRatioEditor" Content="Keep plot aspect ratio" IsChecked="{Binding KeepAspectRatio}" Margin="0,4,0,8" />
             <CheckBox x:Name="ShowLegendEditor" Content="Show legend (manual)" IsChecked="{Binding ShowLegend}" Margin="0,0,0,8" />
             <TextBlock Text="Legend property" />
             <ComboBox x:Name="LegendPropertyEditor" IsEditable="True" ItemsSource="{Binding BooleanPropertyNames}" Text="{Binding ShowLegendProperty, UpdateSourceTrigger=LostFocus}" ToolTip="Leave blank to use the manual setting. An unavailable or non-Boolean property hides the legend." />
