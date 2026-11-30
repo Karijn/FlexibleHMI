@@ -46,7 +46,7 @@ internal static class GridGripperChecks
     {
         Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         var type = typeof(GridContainerView).Assembly.GetType("Containers.UI.GridContainerViewModel", true)!;
-        var model = (TreeItemNode)Activator.CreateInstance(type)!;
+        var model = (TreeItemNode)Activator.CreateInstance(type, new PropertyManager.VariableHandler())!;
         type.GetProperty("Width")!.SetValue(model, 300d);
         type.GetProperty("Height")!.SetValue(model, 200d);
         var state = new EditState();
@@ -108,7 +108,7 @@ internal static class GridGripperChecks
                   "left and top grippers resize the same tracks");
             var saved = ((ITreeItemDocumentData)model).SaveDocumentData();
             Check(((ITreeItemDocumentData)model.Copy()).SaveDocumentData().GetRawText() == saved.GetRawText(), "track sizes survive copy");
-            var restored = (TreeItemNode)Activator.CreateInstance(type)!;
+            var restored = (TreeItemNode)Activator.CreateInstance(type, new PropertyManager.VariableHandler())!;
             ((ITreeItemDocumentData)restored).LoadDocumentData(saved);
             Check(((ITreeItemDocumentData)restored).SaveDocumentData().GetRawText() == saved.GetRawText(), "track sizes survive save and load");
             row.RaiseEvent(new DragStartedEventArgs(0, 0) { RoutedEvent = Thumb.DragStartedEvent });

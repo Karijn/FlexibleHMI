@@ -175,6 +175,7 @@
             <TextBox x:Name="JoystickHeightEditor" Text="{Binding JoystickHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
             <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=JoystickHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
             <CheckBox x:Name="KeepAspectRatioEditor" Content="Keep joystick aspect ratio" IsChecked="{Binding KeepAspectRatio}" />
+            <inputs:InputCaptionEditors />
         </StackPanel>
     </Grid>
     </ScrollViewer>

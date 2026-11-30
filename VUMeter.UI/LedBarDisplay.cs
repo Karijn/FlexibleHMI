@@ -47,6 +47,9 @@ public sealed class LedBarDisplay : FrameworkElement
     /// <summary>Identifies the fade duration in milliseconds.</summary>
     public static readonly DependencyProperty FadeMillisecondsProperty = DependencyProperty.Register(
         nameof(FadeMilliseconds), typeof(double), typeof(LedBarDisplay), new FrameworkPropertyMetadata(200d, FrameworkPropertyMetadataOptions.AffectsRender));
+    /// <summary>Identifies the color of unlit segments.</summary>
+    public static readonly DependencyProperty OffColorProperty = DependencyProperty.Register(
+        nameof(OffColor), typeof(Color), typeof(LedBarDisplay), new FrameworkPropertyMetadata(Colors.DarkGreen, FrameworkPropertyMetadataOptions.AffectsRender));
 
     /// <summary>Gets or sets the number of segments.</summary>
     public int SegmentCount { get => (int)GetValue(SegmentCountProperty); set => SetValue(SegmentCountProperty, value); }
@@ -66,6 +69,8 @@ public sealed class LedBarDisplay : FrameworkElement
     public int VisibleRows { get => (int)GetValue(VisibleRowsProperty); set => SetValue(VisibleRowsProperty, value); }
     /// <summary>Gets or sets fade duration in milliseconds.</summary>
     public double FadeMilliseconds { get => (double)GetValue(FadeMillisecondsProperty); set => SetValue(FadeMillisecondsProperty, value); }
+    /// <summary>Gets or sets the color of unlit segments.</summary>
+    public Color OffColor { get => (Color)GetValue(OffColorProperty); set => SetValue(OffColorProperty, value); }
 
     /// <inheritdoc />
     protected override void OnRender(DrawingContext dc)
@@ -130,12 +135,12 @@ public sealed class LedBarDisplay : FrameworkElement
         _renderingSubscribed = false;
     }
 
-    private static Brush BlendBrush(Brush litBrush, double brightness)
+    private Brush BlendBrush(Brush litBrush, double brightness)
     {
-        if (brightness <= 0) return Brushes.DarkGreen;
+        if (brightness <= 0) return OffColor == Colors.DarkGreen ? Brushes.DarkGreen : new SolidColorBrush(OffColor);
         if (brightness >= 1) return litBrush;
         var color = ((SolidColorBrush)litBrush).Color;
-        var dark = Colors.DarkGreen;
+        var dark = OffColor;
         byte Blend(byte a, byte b) => (byte)Math.Round(a + (b - a) * brightness);
         return new SolidColorBrush(Color.FromArgb(Blend(dark.A, color.A), Blend(dark.R, color.R), Blend(dark.G, color.G), Blend(dark.B, color.B)));
     }

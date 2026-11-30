@@ -1,8 +1,19 @@
 <UserControl x:Class="VUMeter.UI.LedBarDetails"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker">
+             xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:local="clr-namespace:VUMeter.UI">
     <UserControl.Resources>
+        <local:ColorTextConverter x:Key="ColorTextConverter" />
+        <local:BooleanTextConverter x:Key="BooleanTextConverter" />
+        <Style x:Key="CompactStatus" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Style.Triggers>
+                <Trigger Property="Text" Value="">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
         <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Style.Triggers>
                 <Trigger Property="Validation.HasError" Value="True">
@@ -12,76 +23,212 @@
         </Style>
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-    <StackPanel Margin="8">
-        <TextBlock Text="LED Bar VU Meter" FontSize="20" Margin="0,0,0,8" />
-        <TextBlock Text="Meter width (1-10000)" />
-        <TextBox x:Name="PlotWidthEditor" Text="{Binding PlotWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Text="Meter height (1-10000)" />
-        <TextBox x:Name="PlotHeightEditor" Text="{Binding PlotHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <CheckBox x:Name="KeepAspectRatioEditor" Content="Keep meter aspect ratio" IsChecked="{Binding KeepAspectRatio}" Margin="0,4,0,8" />
-        <TextBlock Text="Column to configure (1-based)" />
-        <TextBox x:Name="SelectedColumnEditor" Text="{Binding SelectedColumn, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="{Binding ElementName=SelectedColumnEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="Selected column numeric property" />
-        <ComboBox x:Name="PropertySelector" IsEditable="True" ItemsSource="{Binding NumericPropertyNames}"
-                  Text="{Binding PropertyName, UpdateSourceTrigger=LostFocus}" Margin="0,0,0,8" />
-        <TextBlock Text="Columns" />
-        <TextBox x:Name="ColumnCountEditor" Text="{Binding ColumnCount, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="{Binding ElementName=ColumnCountEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="Bars per column" />
-        <TextBox x:Name="SegmentCountEditor" Text="{Binding SegmentCount, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="{Binding ElementName=SegmentCountEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="Lit rows around level (0 = all below)" />
-        <TextBox x:Name="VisibleRowsEditor" Text="{Binding VisibleRows, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="{Binding ElementName=VisibleRowsEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="Fade duration (milliseconds; 0 = instant)" />
-        <TextBox x:Name="FadeEditor" Text="{Binding FadeMilliseconds, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="{Binding ElementName=FadeEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="Minimum" />
-        <TextBox x:Name="MinimumEditor" Text="{Binding Minimum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="{Binding ElementName=MinimumEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="Maximum" />
-        <TextBox x:Name="MaximumEditor" Text="{Binding Maximum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="{Binding ElementName=MaximumEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="{Binding Status}" TextWrapping="Wrap" Margin="0,0,0,8" />
-        <TextBlock Text="Base color" />
-        <colorpicker:PortableColorPicker x:Name="BaseColorPicker" SelectedColor="{Binding BaseColor, Mode=TwoWay}" HorizontalAlignment="Left" Margin="0,0,0,8" />
-        <CheckBox Content="Interpolate colors (gradient)" IsChecked="{Binding UseGradient}" Margin="0,0,0,8" />
-        <TextBlock Text="Color stop height unit" />
-        <ComboBox x:Name="HeightUnitEditor" ItemsSource="{Binding HeightUnits}"
+        <StackPanel Margin="8">
+            <TextBlock Text="LED Bar VU Meter" FontSize="20" Margin="0,0,0,8" />
+            <Expander x:Name="SizeGroup" Header="Size and aspect ratio" IsExpanded="True" Margin="0,0,0,4">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Meter width (1-10000)" />
+                    <controls:PropertyValueSelector x:Name="WidthSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding WidthSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding WidthSource.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding WidthSource.Status}" />
+                    <TextBlock Text="Meter height (1-10000)" />
+                    <controls:PropertyValueSelector x:Name="HeightSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding HeightSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding HeightSource.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding HeightSource.Status}" />
+                    <TextBlock Text="Keep meter aspect ratio" />
+                    <controls:PropertyValueSelector x:Name="AspectSelector" Kind="Boolean" Variables="{Binding Variables}" PropertyName="{Binding AspectProperty, Mode=TwoWay}" LiteralValue="{Binding KeepAspectRatio, Mode=TwoWay, Converter={StaticResource BooleanTextConverter}}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding AspectStatus}" />
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="TitleGroup" Header="Title and legend" IsExpanded="True" Margin="0,0,0,4">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Title" />
+                    <controls:PropertyValueSelector x:Name="TitleSelector" Kind="String" Variables="{Binding Variables}" PropertyName="{Binding Title.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Title.Value, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Title.Status}" />
+                    <local:CaptionPlacementEditor x:Name="TitlePlacementEditor" DataContext="{Binding TitlePlacement}" />
+                    <TextBlock Text="Title font" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition>
+                                <ColumnDefinition.Style>
+                                    <Style TargetType="ColumnDefinition">
+                                        <Setter Property="Width" Value="0" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Title.FontProperty}" Value="">
+                                                <Setter Property="Width" Value="2*" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ColumnDefinition.Style>
+                            </ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="TitleFontSourceSelector" Kind="String" HideDirectEditor="True" Variables="{Binding Variables}" PropertyName="{Binding Title.FontProperty, Mode=TwoWay}" LiteralValue="{Binding Title.Font}" />
+                        <ComboBox x:Name="TitleFontSelector" Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Title.FontChoices}" SelectedItem="{Binding Title.Font, Mode=TwoWay}">
+                            <ComboBox.Style>
+                                <Style TargetType="ComboBox">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Title.FontProperty}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ComboBox.Style>
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Title.FontStatus}" />
+                    <TextBlock Text="Title font size (1-200)" />
+                    <controls:PropertyValueSelector x:Name="TitleSizeSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding Title.SizeProperty, Mode=TwoWay}" LiteralValue="{Binding Title.SizeText, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Title.SizeStatus}" />
+                    <CheckBox Content="Use title color" IsChecked="{Binding Title.Color.Configured, Mode=TwoWay}" />
+                    <TextBlock Text="Title color" />
+                    <controls:PropertyValueSelector x:Name="TitleColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding Title.Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Title.Color.Value, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Title.Color.Status}" />
+                    <TextBlock Text="Show legend" />
+                    <controls:PropertyValueSelector x:Name="LegendSelector" Kind="Boolean" Variables="{Binding Variables}" PropertyName="{Binding ShowLegendProperty, Mode=TwoWay}" LiteralValue="{Binding ShowLegend, Mode=TwoWay, Converter={StaticResource BooleanTextConverter}}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="SubtitleGroup" Header="Subtitle" IsExpanded="True" Margin="0,0,0,4">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Subtitle" />
+                    <controls:PropertyValueSelector x:Name="SubtitleSelector" Kind="String" Variables="{Binding Variables}" PropertyName="{Binding Subtitle.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Subtitle.Value, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Subtitle.Status}" />
+                    <local:CaptionPlacementEditor x:Name="SubtitlePlacementEditor" DataContext="{Binding SubtitlePlacement}" />
+                    <TextBlock Text="Subtitle font" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="3*" />
+                            <ColumnDefinition>
+                                <ColumnDefinition.Style>
+                                    <Style TargetType="ColumnDefinition">
+                                        <Setter Property="Width" Value="0" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Subtitle.FontProperty}" Value="">
+                                                <Setter Property="Width" Value="2*" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </ColumnDefinition.Style>
+                            </ColumnDefinition>
+                        </Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="SubtitleFontSourceSelector" Kind="String" HideDirectEditor="True" Variables="{Binding Variables}" PropertyName="{Binding Subtitle.FontProperty, Mode=TwoWay}" LiteralValue="{Binding Subtitle.Font}" />
+                        <ComboBox x:Name="SubtitleFontSelector" Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Subtitle.FontChoices}" SelectedItem="{Binding Subtitle.Font, Mode=TwoWay}">
+                            <ComboBox.Style>
+                                <Style TargetType="ComboBox">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Subtitle.FontProperty}" Value="">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ComboBox.Style>
+                        </ComboBox>
+                    </Grid>
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Subtitle.FontStatus}" />
+                    <TextBlock Text="Subtitle font size (1-200)" />
+                    <controls:PropertyValueSelector x:Name="SubtitleSizeSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding Subtitle.SizeProperty, Mode=TwoWay}" LiteralValue="{Binding Subtitle.SizeText, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Subtitle.SizeStatus}" />
+                    <CheckBox Content="Use subtitle color" IsChecked="{Binding Subtitle.Color.Configured, Mode=TwoWay}" />
+                    <TextBlock Text="Subtitle color" />
+                    <controls:PropertyValueSelector x:Name="SubtitleColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding Subtitle.Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Subtitle.Color.Value, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Subtitle.Color.Status}" />
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="ColumnsGroup" Header="Columns" IsExpanded="True" Margin="0,0,0,4">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Number of columns (1-15)" />
+                    <TextBox x:Name="ColumnCountEditor" Text="{Binding ColumnCount, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=ColumnCountEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                    <TextBlock Text="Numeric property for each column" Margin="0,4,0,0" />
+                    <ListBox x:Name="ColumnSettingsList" ItemsSource="{Binding Columns}" MaxHeight="250"
+                         ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Focusable" Value="False" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,2">
+                                    <TextBlock Text="{Binding Number, StringFormat=Column {0}}" />
+                                    <ComboBox x:Name="PropertySelector" IsEditable="True"
+                                          ItemsSource="{Binding DataContext.NumericPropertyNames, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}"
+                                          Text="{Binding PropertyName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="ScaleGroup" Header="Scale and display" IsExpanded="True" Margin="0,0,0,4">
+              <StackPanel Margin="8,2,0,4">
+            <TextBlock Text="Bars per column" />
+            <controls:PropertyValueSelector x:Name="SegmentSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding SegmentSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding SegmentSource.Text, Mode=TwoWay}" />
+            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding SegmentSource.Status}" />
+            <TextBlock Text="Lit rows around level (0 = all below)" />
+            <controls:PropertyValueSelector x:Name="RowsSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding RowsSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding RowsSource.Text, Mode=TwoWay}" />
+            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding RowsSource.Status}" />
+            <TextBlock Text="Fade duration (milliseconds; 0 = instant)" />
+            <controls:PropertyValueSelector x:Name="FadeSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding FadeSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding FadeSource.Text, Mode=TwoWay}" />
+            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding FadeSource.Status}" />
+            <TextBlock Text="Minimum" />
+            <controls:PropertyValueSelector x:Name="MinimumSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding MinimumSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding MinimumSource.Text, Mode=TwoWay}" />
+            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding MinimumSource.Status}" />
+            <TextBlock Text="Maximum" />
+            <controls:PropertyValueSelector x:Name="MaximumSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding MaximumSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding MaximumSource.Text, Mode=TwoWay}" />
+            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding MaximumSource.Status}" />
+            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding RangeStatus}" />
+              </StackPanel>
+            </Expander>
+            <Expander x:Name="ColorGroup" Header="Colors" IsExpanded="True" Margin="0,0,0,4">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Border color" />
+                    <controls:PropertyValueSelector x:Name="BorderColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding BorderColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BorderColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BorderColor.Status}" />
+                    <TextBlock Text="Border width (0-1000)" />
+                    <controls:PropertyValueSelector x:Name="BorderWidthSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding BorderWidth.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BorderWidth.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BorderWidth.Status}" />
+                    <TextBlock Text="Foreground color (lit bars)" />
+                    <controls:PropertyValueSelector x:Name="ForegroundColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding ForegroundColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ForegroundColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ForegroundColor.Status}" />
+                    <TextBlock Text="Background color (unlit bars)" />
+                    <controls:PropertyValueSelector x:Name="BackgroundColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding BackgroundColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BackgroundColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
+                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BackgroundColor.Status}" />
+            <CheckBox Content="Interpolate colors (gradient)" IsChecked="{Binding UseGradient}" Margin="0,0,0,8" />
+            <TextBlock Text="Color stop height unit" />
+            <ComboBox x:Name="HeightUnitEditor" ItemsSource="{Binding HeightUnits}"
                   SelectedItem="{Binding HeightUnit, Mode=TwoWay, ValidatesOnExceptions=True}" />
-        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
+            <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8"
                    Text="{Binding ElementName=HeightUnitEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-        <TextBlock Text="Color stops (height from bottom)" />
-        <ItemsControl ItemsSource="{Binding ColorStops}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate>
-                    <StackPanel Margin="0,4">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBox x:Name="HeightEditor" Width="90" VerticalAlignment="Center"
-                                     Text="{Binding Height, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-                            <colorpicker:PortableColorPicker SelectedColor="{Binding Color, Mode=TwoWay}" Margin="8,0" />
-                            <TextBox x:Name="ColorEditor" Width="90" VerticalAlignment="Center" Margin="0,0,8,0"
-                                     Text="{Binding ColorText, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-                            <Button Content="Remove" Command="{Binding DataContext.RemoveColorStopCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                    CommandParameter="{Binding}" />
-                        </StackPanel>
-                        <TextBlock Foreground="Firebrick" TextWrapping="Wrap"
-                                   Text="{Binding ElementName=HeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-                        <TextBlock Foreground="Firebrick" TextWrapping="Wrap"
-                                   Text="{Binding ElementName=ColorEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-                    </StackPanel>
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <Button Content="Add color stop" Command="{Binding AddColorStopCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" />
-    </StackPanel>
+            <TextBlock Text="Color stops (height from bottom)" />
+            <ItemsControl ItemsSource="{Binding ColorStops}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <GroupBox Header="Color stop" Margin="0,4" Padding="4">
+                            <StackPanel>
+                                <TextBlock Text="Height" />
+                                <controls:PropertyValueSelector x:Name="StopHeightSelector" Kind="Number" CommitTextOnLostFocus="True"
+                                    Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}"
+                                    PropertyName="{Binding HeightProperty, Mode=TwoWay}" LiteralValue="{Binding HeightText, Mode=TwoWay}" />
+                                <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding HeightStatus}" />
+                                <TextBlock Text="Color" />
+                                <controls:PropertyValueSelector x:Name="StopColorSelector" Kind="Color"
+                                    Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}"
+                                    PropertyName="{Binding ColorProperty, Mode=TwoWay}" LiteralValue="{Binding ColorText, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
+                                <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ColorStatus}" />
+                                <Button Content="Remove" HorizontalAlignment="Left" Command="{Binding DataContext.RemoveColorStopCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" />
+                            </StackPanel>
+                        </GroupBox>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Add color stop" Command="{Binding AddColorStopCommand}" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                </StackPanel>
+            </Expander>
+        </StackPanel>
     </ScrollViewer>
 </UserControl>

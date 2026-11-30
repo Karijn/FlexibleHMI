@@ -14,12 +14,33 @@
         </Style>
     </UserControl.Resources>
     <Grid Margin="12">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" />
-        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="1" Margin="0,4,0,8" PreferredWidth="{Binding PlotWidth}" PreferredHeight="{Binding PlotHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
-        <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Grid Grid.Row="{Binding TitlePlacement.TitleRow}" Width="{Binding ActualWidth, ElementName=PlotBackground}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" Visibility="{Binding TitlePlacement.IsExternal, Converter={StaticResource BooleanVisibility}}" IsHitTestVisible="False">
+            <TextBlock x:Name="ExternalTitleText" Text="{Binding EffectiveTitle}" FontFamily="{Binding EffectiveTitleFont}" FontSize="16" FontWeight="SemiBold" Foreground="{Binding TitleColor.Effective}" TextTrimming="CharacterEllipsis" HorizontalAlignment="{Binding TitlePlacement.Alignment}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        </Grid>
+        <Grid Grid.Row="{Binding SubtitlePlacement.SubtitleRow}" Width="{Binding ActualWidth, ElementName=PlotBackground}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" Visibility="{Binding SubtitlePlacement.IsExternal, Converter={StaticResource BooleanVisibility}}" IsHitTestVisible="False">
+            <TextBlock x:Name="ExternalSubtitleText" Text="{Binding EffectiveSubtitle}" FontFamily="{Binding EffectiveSubtitleFont}" Foreground="{Binding SubtitleColor.Effective}" TextTrimming="CharacterEllipsis" HorizontalAlignment="{Binding SubtitlePlacement.Alignment}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        </Grid>
+        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="2" Margin="0,4,0,8" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding EffectiveAspectRatio}">
+        <Grid ClipToBounds="True">
+            <Border x:Name="PlotBackground" BorderBrush="{Binding BorderColor.Effective}" BorderThickness="{Binding BorderWidth.Thickness}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{Binding BackColor.Effective}" />
+                        <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="{Binding DisabledBackColor.Effective}" /></Trigger></Style.Triggers>
+                    </Style>
+                </Border.Style>
+            </Border>
             <local:OscilloscopePlot Model="{Binding}" />
-            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="4" Background="#EAF5F5F5" CornerRadius="3"
+            <Grid VerticalAlignment="Top" Margin="5">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                <StackPanel IsHitTestVisible="False">
+                    <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding EffectiveTitle}" FontFamily="{Binding EffectiveTitleFont}" Foreground="{Binding TitleColor.Effective}" Visibility="{Binding TitlePlacement.IsOriginal, Converter={StaticResource BooleanVisibility}}" />
+                    <TextBlock x:Name="SubtitleText" TextTrimming="CharacterEllipsis" Text="{Binding EffectiveSubtitle}" FontFamily="{Binding EffectiveSubtitleFont}" Foreground="{Binding SubtitleColor.Effective}">
+                        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding SubtitlePlacement.IsOriginal}" Value="False"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                    </TextBlock>
+                </StackPanel>
+            <Border Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="4" Background="#EAF5F5F5" CornerRadius="3"
                     Visibility="{Binding EffectiveShowLegend, Converter={StaticResource BooleanVisibility}}">
                 <ScrollViewer MaxWidth="200" MaxHeight="120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <ItemsControl ItemsSource="{Binding Channels}">
@@ -27,13 +48,14 @@
                             <DataTemplate>
                                 <DockPanel>
                                     <Border Width="12" Height="12" Margin="0,0,6,0" Background="{Binding EffectiveColor, Converter={StaticResource LegendColor}}" BorderBrush="Gray" BorderThickness="1" />
-                                    <TextBlock Text="{Binding InputProperty}" TextTrimming="CharacterEllipsis" ToolTip="{Binding InputProperty}" />
+                                    <TextBlock Text="{Binding DisplayName}" TextTrimming="CharacterEllipsis" ToolTip="{Binding DisplayName}" />
                                 </DockPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </ScrollViewer>
             </Border>
+            </Grid>
             <Thumb x:Name="ResizeGrip" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                    Cursor="SizeNWSE" ToolTip="Resize oscilloscope plot">
                 <Thumb.Style>
@@ -44,6 +66,7 @@
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
                                     <Condition Binding="{Binding FitCell, ElementName=PlotLayout}" Value="False" />
+                                    <Condition Binding="{Binding CanResize}" Value="True" />
                                 </MultiDataTrigger.Conditions>
                                 <Setter Property="Visibility" Value="Visible" />
                             </MultiDataTrigger>
@@ -53,6 +76,6 @@
             </Thumb>
         </Grid>
         </local:OscilloscopeLayout>
-        <TextBlock Grid.Row="2" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
+        <TextBlock Grid.Row="5" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
     </Grid>
 </UserControl>

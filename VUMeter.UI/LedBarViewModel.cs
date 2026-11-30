@@ -9,7 +9,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider, IPlotSizeSettings
+internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider, IPlotSizeSettings
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -29,10 +29,14 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     private int _litSegments;
     private string _status = "Select a numeric property.";
     private int _columnCount = 1;
+    private const int MaximumColumns = 15;
     private double _plotWidth = 180;
     private double _plotHeight = 300;
     private bool _keepAspectRatio = true;
-    private Color _baseColor = Colors.LimeGreen;
+    private string _aspectProperty = "";
+    private bool _showLegend;
+    private string _showLegendProperty = "";
+    private IReadOnlyList<string> _legendEntries = [];
     private bool _useGradient;
     private LedBarHeightUnit _heightUnit;
     private GradientStopCollection _colorStops = new();
@@ -41,6 +45,21 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     {
         _variables = variables ?? throw new ArgumentNullException(nameof(variables));
         _dispatcher = Dispatcher.CurrentDispatcher;
+        InitializePlacement();
+        Columns = new(this);
+        WidthSource = new(_variables, () => PlotWidth, value => PlotWidth = value, ValidPlotSize, "a size between 1 and 10000", SourceChanged);
+        HeightSource = new(_variables, () => PlotHeight, value => PlotHeight = value, ValidPlotSize, "a size between 1 and 10000", SourceChanged);
+        SegmentSource = new(_variables, () => SegmentCount, value => SegmentCount = (int)value, value => ValidWhole(value, 1), "a whole number from 1 to 2147483647", SourceChanged);
+        RowsSource = new(_variables, () => VisibleRows, value => VisibleRows = (int)value, value => ValidWhole(value, 0), "a whole number from 0 to 2147483647", SourceChanged);
+        FadeSource = new(_variables, () => FadeMilliseconds, value => FadeMilliseconds = value, value => double.IsFinite(value) && value >= 0, "a non-negative finite duration", SourceChanged);
+        MinimumSource = new(_variables, () => Minimum, value => Minimum = value, double.IsFinite, "a finite number", SourceChanged);
+        MaximumSource = new(_variables, () => Maximum, value => Maximum = value, double.IsFinite, "a finite number", SourceChanged);
+        BorderColor = new(_variables, "#202020", BorderChanged);
+        BorderWidth = new(_variables, 6, BorderChanged);
+        ForegroundColor = new(_variables, "LimeGreen", SettingsChanged);
+        BackgroundColor = new(_variables, "DarkGreen", SettingsChanged);
+        Title = new(_variables, 16, BorderChanged);
+        Subtitle = new(_variables, 12, BorderChanged);
         Name = "LED Bar VU Meter";
         Description = "Display a numeric property as an LED bar.";
         Image = TreeItemOption.CreateDiamondImage(Colors.LimeGreen);
@@ -51,7 +70,38 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     }
 
     public event EventHandler? DocumentDataChanged;
+    public IVariableHandler Variables => _variables;
+    public LedBarNumberSource WidthSource { get; }
+    public LedBarNumberSource HeightSource { get; }
+    public LedBarNumberSource SegmentSource { get; }
+    public LedBarNumberSource RowsSource { get; }
+    public LedBarNumberSource FadeSource { get; }
+    public LedBarNumberSource MinimumSource { get; }
+    public LedBarNumberSource MaximumSource { get; }
+    private IEnumerable<LedBarNumberSource> NumberSources => [WidthSource, HeightSource, SegmentSource, RowsSource, FadeSource, MinimumSource, MaximumSource];
+    private static bool ValidWhole(double value, int minimum) => double.IsFinite(value) && value >= minimum && value <= int.MaxValue && Math.Truncate(value) == value;
+    public string AspectProperty { get => _aspectProperty; set { if (SetProperty(ref _aspectProperty, value?.Trim() ?? "")) { NotifyAspect(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public bool EffectiveAspectRatio => AspectProperty.Length == 0 ? KeepAspectRatio : PropertyBinding.TryGet<bool>(_variables, AspectProperty, out var value) && value;
+    public string AspectStatus => AspectProperty.Length != 0 && !PropertyBinding.TryGet<bool>(_variables, AspectProperty, out _) ? $"Property '{AspectProperty}' must be an available Boolean; aspect ratio is unlocked." : "";
+    public bool CanResize => WidthSource.PropertyName.Length == 0 && HeightSource.PropertyName.Length == 0;
+    private void NotifyAspect() { OnPropertyChanged(nameof(EffectiveAspectRatio)); OnPropertyChanged(nameof(AspectStatus)); }
+    private void SourceChanged() { OnPropertyChanged(nameof(CanResize)); SettingsChanged(); }
+    private void RefreshNumericSources() { foreach (var source in NumberSources) source.NotifyResolved(); OnPropertyChanged(nameof(CanResize)); NotifyAspect(); }
+    public MeterColorSource BorderColor { get; }
+    public BorderWidthSource BorderWidth { get; }
+    public MeterColorSource ForegroundColor { get; }
+    public MeterColorSource BackgroundColor { get; }
+    public LedBarCaptionSource Title { get; }
+    public LedBarCaptionSource Subtitle { get; }
+    public bool ShowLegend { get => _showLegend; set { if (SetProperty(ref _showLegend, value)) { NotifyLegend(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public string ShowLegendProperty { get => _showLegendProperty; set { if (SetProperty(ref _showLegendProperty, value?.Trim() ?? "")) { NotifyLegend(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public bool EffectiveShowLegend => LegendVisibility.Evaluate(_variables, ShowLegendProperty, ShowLegend).Visible;
+    public string LegendStatus => LegendVisibility.Evaluate(_variables, ShowLegendProperty, ShowLegend).Status;
+    public IReadOnlyList<string> LegendEntries { get => _legendEntries; private set => SetProperty(ref _legendEntries, value); }
+    private void NotifyLegend() { OnPropertyChanged(nameof(EffectiveShowLegend)); OnPropertyChanged(nameof(LegendStatus)); }
+    private void BorderChanged() => DocumentDataChanged?.Invoke(this, EventArgs.Empty);
     public ObservableCollection<string> NumericPropertyNames { get; } = [];
+    public LedBarColumns Columns { get; }
     public ObservableCollection<LedBarColorStop> ColorStops { get; } = [];
     public IReadOnlyList<LedBarHeightUnit> HeightUnits { get; } = Enum.GetValues<LedBarHeightUnit>();
     public IRelayCommand AddColorStopCommand { get; }
@@ -78,22 +128,36 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     public string PropertyName
     {
         get => GetColumnProperty(SelectedColumn);
-        set
-        {
-            value = value?.Trim() ?? "";
-            if (value == PropertyName) return;
-            _columnProperties[SelectedColumn] = value;
-            OnPropertyChanged();
-            SettingsChanged();
-        }
+        set => SetColumnProperty(SelectedColumn, value);
     }
 
     internal string GetColumnProperty(int column) => _columnProperties.TryGetValue(column, out var value)
         ? value : column <= _legacyColumnCount ? _legacyPropertyName : "";
 
+    internal void SetColumnProperty(int column, string? value)
+    {
+        if (column < 1 || column > ColumnCount) throw new ArgumentOutOfRangeException(nameof(column));
+        value = value?.Trim() ?? "";
+        if (value == GetColumnProperty(column)) return;
+        _columnProperties[column] = value;
+        if (column == SelectedColumn) OnPropertyChanged(nameof(PropertyName));
+        Columns.Refresh(column);
+        SettingsChanged();
+    }
+
+    internal string GetColumnStatus(int column) => ResolveValue(GetColumnProperty(column)).Status;
+
     public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
         Enumerable.Range(1, Math.Max(ColumnCount, _legacyColumnCount)).Union(_columnProperties.Keys).Order()
-            .SelectMany(column => PropertyReference.From((GetColumnProperty(column), $"Column {column}"))),
+            .SelectMany(column => PropertyReference.From((GetColumnProperty(column), $"Column {column}")))
+            .Concat(PropertyReference.From((BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"),
+                (Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.Color.PropertyName, "Title color"),
+                (Subtitle.PropertyName, "Subtitle"), (Subtitle.FontProperty, "Subtitle font"), (Subtitle.SizeProperty, "Subtitle font size"), (Subtitle.Color.PropertyName, "Subtitle color"), (TitlePlacement.PropertyName, "Title placement"), (SubtitlePlacement.PropertyName, "Subtitle placement"), (ShowLegendProperty, "Legend visibility"),
+                (ForegroundColor.PropertyName, "Foreground color"), (BackgroundColor.PropertyName, "Background color"),
+                (WidthSource.PropertyName, "Meter width"), (HeightSource.PropertyName, "Meter height"), (AspectProperty, "Meter aspect ratio"),
+                (SegmentSource.PropertyName, "Bars per column"), (RowsSource.PropertyName, "Lit rows"), (FadeSource.PropertyName, "Fade duration"),
+                (MinimumSource.PropertyName, "Minimum"), (MaximumSource.PropertyName, "Maximum")))
+            .Concat(ColorStops.SelectMany((stop, index) => PropertyReference.From((stop.HeightProperty, $"Color stop {index + 1} height"), (stop.ColorProperty, $"Color stop {index + 1} color")))),
         name => PropertyBinding.GetRootName(_variables, name));
 
     public int VisibleRows
@@ -102,7 +166,7 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         set
         {
             if (value < 0) throw new ArgumentOutOfRangeException(nameof(value), "The number of visible rows cannot be negative.");
-            if (SetProperty(ref _visibleRows, value)) SettingsChanged();
+            if (SetProperty(ref _visibleRows, value)) { RowsSource.NotifyText(); SettingsChanged(); }
         }
     }
 
@@ -112,7 +176,7 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         set
         {
             if (!double.IsFinite(value) || value < 0) throw new ArgumentOutOfRangeException(nameof(value), "Fade duration must be a non-negative finite number of milliseconds.");
-            if (SetProperty(ref _fadeMilliseconds, value)) SettingsChanged();
+            if (SetProperty(ref _fadeMilliseconds, value)) { FadeSource.NotifyText(); SettingsChanged(); }
         }
     }
 
@@ -124,7 +188,7 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         set
         {
             if (value < 1) throw new ArgumentOutOfRangeException(nameof(value), "The segment count must be at least 1.");
-            if (SetProperty(ref _segmentCount, value)) SettingsChanged();
+            if (SetProperty(ref _segmentCount, value)) { SegmentSource.NotifyText(); SettingsChanged(); }
         }
     }
 
@@ -134,7 +198,7 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         set
         {
             if (!double.IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(value), "The minimum must be finite.");
-            if (SetProperty(ref _minimum, value)) SettingsChanged();
+            if (SetProperty(ref _minimum, value)) { MinimumSource.NotifyText(); SettingsChanged(); }
         }
     }
 
@@ -144,7 +208,7 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         set
         {
             if (!double.IsFinite(value)) throw new ArgumentOutOfRangeException(nameof(value), "The maximum must be finite.");
-            if (SetProperty(ref _maximum, value)) SettingsChanged();
+            if (SetProperty(ref _maximum, value)) { MaximumSource.NotifyText(); SettingsChanged(); }
         }
     }
 
@@ -153,16 +217,17 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         get => _columnCount;
         set
         {
-            if (value < 1) throw new ArgumentOutOfRangeException(nameof(value), "The column count must be at least 1.");
+            if (value is < 1 or > MaximumColumns) throw new ArgumentOutOfRangeException(nameof(value), $"The column count must be between 1 and {MaximumColumns}.");
             if (SetProperty(ref _columnCount, value))
             {
                 if (SelectedColumn > value) SelectedColumn = value;
+                Columns.Reset();
                 SettingsChanged();
             }
         }
     }
 
-    public Color BaseColor { get => _baseColor; set { if (SetProperty(ref _baseColor, value)) SettingsChanged(); } }
+    public Color BaseColor { get => (Color)ColorConverter.ConvertFromString(ForegroundColor.Value)!; set => ForegroundColor.Value = value.ToString(); }
     public bool UseGradient { get => _useGradient; set { if (SetProperty(ref _useGradient, value)) SettingsChanged(); } }
     public GradientStopCollection DisplayColorStops { get => _colorStops; private set => SetProperty(ref _colorStops, value); }
     public LedBarHeightUnit HeightUnit
@@ -184,18 +249,19 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     public double PlotWidth
     {
         get => _plotWidth;
-        set => SetPlotSize(value, KeepAspectRatio ? _plotHeight * (value / _plotWidth) : _plotHeight);
+        set => SetPlotSize(value, CanResize && EffectiveAspectRatio ? _plotHeight * (value / _plotWidth) : _plotHeight);
     }
     public double PlotHeight
     {
         get => _plotHeight;
-        set => SetPlotSize(KeepAspectRatio ? _plotWidth * (value / _plotHeight) : _plotWidth, value);
+        set => SetPlotSize(CanResize && EffectiveAspectRatio ? _plotWidth * (value / _plotHeight) : _plotWidth, value);
     }
     public bool KeepAspectRatio
     {
         get => _keepAspectRatio;
-        set { if (SetProperty(ref _keepAspectRatio, value)) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
+        set { if (SetProperty(ref _keepAspectRatio, value)) { NotifyAspect(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } }
     }
+    bool IPlotSizeSettings.KeepAspectRatio => EffectiveAspectRatio;
     private static bool ValidPlotSize(double value) => double.IsFinite(value) && value >= 1 && value <= 10000;
     void IPlotSizeSettings.SetPlotSize(double width, double height) => SetPlotSize(width, height);
     private void SetPlotSize(double width, double height)
@@ -204,33 +270,34 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
             throw new ArgumentOutOfRangeException(nameof(width), "LED bar size must be between 1 and 10000 device-independent pixels.");
         var changed = SetProperty(ref _plotWidth, width, nameof(PlotWidth));
         changed |= SetProperty(ref _plotHeight, height, nameof(PlotHeight));
-        if (changed) DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+        if (changed) { WidthSource.NotifyText(); HeightSource.NotifyText(); WidthSource.NotifyResolved(); HeightSource.NotifyResolved(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
     }
     public int LitSegments { get => _litSegments; private set => SetProperty(ref _litSegments, value); }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
-    private bool HasValidRange => Minimum < Maximum && double.IsFinite(Maximum - Minimum);
+    private bool HasValidRange => MinimumSource.Effective < MaximumSource.Effective && double.IsFinite(MaximumSource.Effective - MinimumSource.Effective);
+    public string RangeStatus => HasValidRange ? "" : "Minimum must be less than maximum and the range must be finite.";
 
     private double ToFraction(double height, LedBarHeightUnit unit) => unit switch
     {
         LedBarHeightUnit.Percentage => Math.Clamp(height / 100, 0, 1),
-        LedBarHeightUnit.Segment => Math.Clamp(height / SegmentCount, 0, 1),
-        LedBarHeightUnit.PropertyValue => HasValidRange ? (Math.Clamp(height, Minimum, Maximum) - Minimum) / (Maximum - Minimum) : 0,
+        LedBarHeightUnit.Segment => Math.Clamp(height / SegmentSource.Effective, 0, 1),
+        LedBarHeightUnit.PropertyValue => HasValidRange ? (Math.Clamp(height, MinimumSource.Effective, MaximumSource.Effective) - MinimumSource.Effective) / (MaximumSource.Effective - MinimumSource.Effective) : 0,
         _ => throw new ArgumentOutOfRangeException(nameof(unit))
     };
 
     private double FromFraction(double fraction, LedBarHeightUnit unit) => unit switch
     {
         LedBarHeightUnit.Percentage => fraction * 100,
-        LedBarHeightUnit.Segment => fraction * SegmentCount,
-        LedBarHeightUnit.PropertyValue => Minimum + fraction * (Maximum - Minimum),
+        LedBarHeightUnit.Segment => fraction * SegmentSource.Effective,
+        LedBarHeightUnit.PropertyValue => MinimumSource.Effective + fraction * (MaximumSource.Effective - MinimumSource.Effective),
         _ => throw new ArgumentOutOfRangeException(nameof(unit))
     };
 
     private bool IsValidHeight(double value) => double.IsFinite(value) && HeightUnit switch
     {
         LedBarHeightUnit.Percentage => value is >= 0 and <= 100,
-        LedBarHeightUnit.Segment => value >= 0 && value <= SegmentCount,
-        LedBarHeightUnit.PropertyValue => HasValidRange && value >= Minimum && value <= Maximum,
+        LedBarHeightUnit.Segment => value >= 0 && value <= SegmentSource.Effective,
+        LedBarHeightUnit.PropertyValue => HasValidRange && value >= MinimumSource.Effective && value <= MaximumSource.Effective,
         _ => false
     };
 
@@ -238,7 +305,7 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     {
         if (HeightUnit == LedBarHeightUnit.PropertyValue && !HasValidRange)
             throw new InvalidOperationException("Set a valid range before adding a color stop.");
-        ColorStops.Add(new LedBarColorStop(FromFraction(1, HeightUnit), Colors.Red, SettingsChanged, IsValidHeight));
+        ColorStops.Add(new LedBarColorStop(FromFraction(1, HeightUnit), Colors.Red, SettingsChanged, IsValidHeight, _variables));
         SettingsChanged();
     }
 
@@ -249,24 +316,55 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
 
     private void RefreshColors()
     {
-        var stops = new GradientStopCollection { new GradientStop(BaseColor, 0) };
-        foreach (var stop in ColorStops.OrderBy(stop => stop.Height))
-            stops.Add(new GradientStop(stop.Color, Math.Clamp(ToFraction(stop.Height, HeightUnit), 0, 1)));
+        var stops = new GradientStopCollection { new GradientStop((Color)ColorConverter.ConvertFromString(ForegroundColor.Effective)!, 0) };
+        foreach (var stop in ColorStops.OrderBy(stop => stop.EffectiveHeight))
+            stops.Add(new GradientStop(stop.EffectiveColor, Math.Clamp(ToFraction(stop.EffectiveHeight, HeightUnit), 0, 1)));
         stops.Freeze();
         DisplayColorStops = stops;
     }
 
     private void SettingsChanged()
     {
+        RefreshSettings();
+        DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void RefreshSettings()
+    {
+        RefreshNumericSources();
+        OnPropertyChanged(nameof(RangeStatus));
         UpdateValue();
+        Columns.RefreshStatuses();
+        foreach (var stop in ColorStops) stop.NotifyResolved();
+        RefreshLegendEntries();
         RefreshLevels();
         RefreshColors();
         DisplayRevision = unchecked(DisplayRevision + 1);
         AddColorStopCommand.NotifyCanExecuteChanged();
-        DocumentDataChanged?.Invoke(this, EventArgs.Empty);
     }
 
     internal int GetColumnLevel(int column) => _levels.TryGetValue(GetColumnProperty(column), out var level) ? level : 0;
+
+    private void RefreshLegendEntries()
+    {
+        var entries = new List<string>();
+        var previous = 0;
+        void AddLegacy(int first, int last)
+        {
+            last = Math.Min(last, Math.Min(ColumnCount, _legacyColumnCount));
+            if (first > last || string.IsNullOrEmpty(_legacyPropertyName)) return;
+            entries.Add(first == last ? $"Column {first}: {_legacyPropertyName}" : $"Columns {first}-{last}: {_legacyPropertyName}");
+        }
+        foreach (var column in _columnProperties.Keys.Where(column => column <= ColumnCount).Order())
+        {
+            AddLegacy(previous + 1, column - 1);
+            var name = _columnProperties[column];
+            if (!string.IsNullOrEmpty(name)) entries.Add($"Column {column}: {name}");
+            previous = column;
+        }
+        if (previous < ColumnCount) AddLegacy(previous + 1, ColumnCount);
+        LegendEntries = entries;
+    }
 
     private void RefreshLevels()
     {
@@ -282,49 +380,42 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) value = number;
         else if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) value = integer;
         else return 0;
-        var fraction = (Math.Clamp(value, Minimum, Maximum) - Minimum) / (Maximum - Minimum);
-        return (int)Math.Floor(fraction * SegmentCount);
+        var min = MinimumSource.Effective; var max = MaximumSource.Effective;
+        var fraction = (Math.Clamp(value, min, max) - min) / (max - min);
+        return (int)Math.Floor(fraction * SegmentSource.Effective);
     }
 
     private void UpdateValue()
     {
-        if (Minimum >= Maximum || !double.IsFinite(Maximum - Minimum))
-        {
-            LitSegments = 0;
-            Status = "Minimum must be less than maximum and the range must be finite.";
-            return;
-        }
-
-        if (string.IsNullOrEmpty(PropertyName))
-        {
-            LitSegments = 0;
-            Status = "Select a numeric property.";
-            return;
-        }
-
-        double value;
-        if (PropertyBinding.TryGet<double>(_variables, PropertyName, out var number) && double.IsFinite(number)) value = number;
-        else if (PropertyBinding.TryGet<int>(_variables, PropertyName, out var integer)) value = integer;
-        else
-        {
-            LitSegments = 0;
-            Status = $"Property '{PropertyName}' is unavailable or not a finite number.";
-            return;
-        }
-
-        var fraction = (Math.Clamp(value, Minimum, Maximum) - Minimum) / (Maximum - Minimum);
-        LitSegments = (int)Math.Floor(fraction * SegmentCount);
-        Status = value < Minimum || value > Maximum ? $"{PropertyName}: {value:0.##} (outside range; display clamped)." : $"{PropertyName}: {value:0.##}";
+        var result = ResolveValue(PropertyName);
+        LitSegments = result.Level;
+        Status = result.Status;
     }
 
-    private void RefreshNames()
+    private (int Level, string Status) ResolveValue(string propertyName)
+    {
+        if (!HasValidRange) return (0, "Minimum must be less than maximum and the range must be finite.");
+        if (string.IsNullOrEmpty(propertyName)) return (0, "Select a numeric property.");
+        double value;
+        if (PropertyBinding.TryGet<double>(_variables, propertyName, out var number) && double.IsFinite(number)) value = number;
+        else if (PropertyBinding.TryGet<int>(_variables, propertyName, out var integer)) value = integer;
+        else return (0, $"Property '{propertyName}' is unavailable or not a finite number.");
+        var min = MinimumSource.Effective; var max = MaximumSource.Effective;
+        var fraction = (Math.Clamp(value, min, max) - min) / (max - min);
+        var status = value < min || value > max ? $"{propertyName}: {value:0.##} (outside range; display clamped)." : $"{propertyName}: {value:0.##}";
+        return ((int)Math.Floor(fraction * SegmentSource.Effective), status);
+    }
+
+    private bool RefreshNames()
     {
         var names = PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables))
             .Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
+        var changed = false;
         for (var index = NumericPropertyNames.Count - 1; index >= 0; index--)
-            if (!names.Contains(NumericPropertyNames[index], StringComparer.Ordinal)) NumericPropertyNames.RemoveAt(index);
+            if (!names.Contains(NumericPropertyNames[index], StringComparer.Ordinal)) { NumericPropertyNames.RemoveAt(index); changed = true; }
         foreach (var name in names)
-            if (!NumericPropertyNames.Contains(name, StringComparer.Ordinal)) NumericPropertyNames.Add(name);
+            if (!NumericPropertyNames.Contains(name, StringComparer.Ordinal)) { NumericPropertyNames.Add(name); changed = true; }
+        return changed;
     }
 
     private void OnVariableChanged(object? sender, VariableChanged change)
@@ -333,8 +424,23 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
-            if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue) RefreshNames();
+            var namesChanged = (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue) && RefreshNames();
+            if (NumberSources.Any(source => PropertyBinding.IsAffected(source.PropertyName, change.Name)) || PropertyBinding.IsAffected(AspectProperty, change.Name)) RefreshSettings();
             if (PropertyBinding.IsAffected(PropertyName, change.Name)) UpdateValue();
+            if (PropertyBinding.IsAffected(BorderColor.PropertyName, change.Name)) BorderColor.NotifyResolved();
+            if (PropertyBinding.IsAffected(BorderWidth.PropertyName, change.Name)) BorderWidth.NotifyResolved();
+            var colorsChanged = false;
+            if (PropertyBinding.IsAffected(ForegroundColor.PropertyName, change.Name)) { ForegroundColor.NotifyResolved(); colorsChanged = true; }
+            if (PropertyBinding.IsAffected(BackgroundColor.PropertyName, change.Name)) BackgroundColor.NotifyResolved();
+            foreach (var stop in ColorStops)
+                if (PropertyBinding.IsAffected(stop.HeightProperty, change.Name) || PropertyBinding.IsAffected(stop.ColorProperty, change.Name)) { stop.NotifyResolved(); colorsChanged = true; }
+            if (colorsChanged) RefreshColors();
+            foreach (var caption in new[] { Title, Subtitle })
+                if (PropertyBinding.IsAffected(caption.PropertyName, change.Name) || PropertyBinding.IsAffected(caption.FontProperty, change.Name) || PropertyBinding.IsAffected(caption.SizeProperty, change.Name) || PropertyBinding.IsAffected(caption.Color.PropertyName, change.Name)) caption.NotifyResolved();
+            if (TitlePlacement.IsAffected(change.Name)) TitlePlacement.NotifyResolved();
+            if (SubtitlePlacement.IsAffected(change.Name)) SubtitlePlacement.NotifyResolved();
+            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegend();
+            Columns.RefreshStatuses(namesChanged);
             foreach (var name in _levels.Keys.Where(name => PropertyBinding.IsAffected(name, change.Name)).ToArray())
             {
                 _levels[name] = ResolveLevel(name);
@@ -359,9 +465,15 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         _detached = false;
         Interlocked.Increment(ref _version);
         _variables.VariableChanged += OnVariableChanged;
-        RefreshNames();
-        UpdateValue();
-        RefreshLevels();
+        var namesChanged = RefreshNames();
+        RefreshSettings();
+        BorderColor.NotifyResolved();
+        BorderWidth.NotifyResolved();
+        ForegroundColor.NotifyResolved(); BackgroundColor.NotifyResolved();
+        foreach (var stop in ColorStops) stop.NotifyResolved();
+        RefreshColors();
+        Title.NotifyResolved(); Subtitle.NotifyResolved(); TitlePlacement.NotifyResolved(); SubtitlePlacement.NotifyResolved(); NotifyLegend(); RefreshLegendEntries();
+        Columns.RefreshStatuses(namesChanged);
         DisplayRevision = unchecked(DisplayRevision + 1);
     }
 
@@ -374,20 +486,25 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
     }
 
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(_legacyPropertyName, SegmentCount, Minimum, Maximum,
-        ColumnCount, BaseColor.ToString(), UseGradient, HeightUnit, ColorStops.Select(stop => new StopSettings(stop.Height, stop.Color.ToString())).ToList(),
-        _columnProperties.OrderBy(entry => entry.Key).Select(entry => new ColumnSettings(entry.Key, entry.Value)).ToList(), _legacyColumnCount, VisibleRows, FadeMilliseconds, PlotWidth, PlotHeight, KeepAspectRatio));
+        ColumnCount, BaseColor.ToString(), UseGradient, HeightUnit, ColorStops.Select(stop => new StopSettings(stop.Height, stop.Color.ToString(), stop.HeightProperty, stop.ColorProperty)).ToList(),
+        _columnProperties.OrderBy(entry => entry.Key).Select(entry => new ColumnSettings(entry.Key, entry.Value)).ToList(), _legacyColumnCount, VisibleRows, FadeMilliseconds, PlotWidth, PlotHeight, KeepAspectRatio, BorderColor.Save(), BorderWidth.Save(), Title.Save(), Subtitle.Save(), ShowLegend, ShowLegendProperty, ForegroundColor.PropertyName, BackgroundColor.Save(), WidthSource.PropertyName, HeightSource.PropertyName, AspectProperty, SegmentSource.PropertyName, RowsSource.PropertyName, FadeSource.PropertyName, MinimumSource.PropertyName, MaximumSource.PropertyName, TitlePlacement.Save(), SubtitlePlacement.Save()));
 
     public void LoadDocumentData(JsonElement data)
     {
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid LED bar settings.");
-        if (settings.PropertyName is null || settings.SegmentCount < 1 || settings.ColumnCount < 1 || settings.VisibleRows < 0 ||
-            !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) ||
+        if (settings.ColumnCount is < 1 or > MaximumColumns)
+            throw new InvalidDataException($"LED bar column count must be between 1 and {MaximumColumns}.");
+        if (settings.PropertyName is null || settings.SegmentCount < 1 || settings.VisibleRows < 0 ||
+            !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) || !MeterColorSource.IsValid(settings.BorderColor) || !BorderWidthSource.IsValid(settings.BorderWidth) ||
+            settings.ForegroundColorProperty is null || !MeterColorSource.IsValid(settings.BackgroundColor) ||
+            settings.WidthProperty is null || settings.HeightProperty is null || settings.AspectProperty is null || settings.SegmentProperty is null || settings.RowsProperty is null || settings.FadeProperty is null || settings.MinimumProperty is null || settings.MaximumProperty is null ||
+            !LedBarCaptionSource.IsValid(settings.Title) || !LedBarCaptionSource.IsValid(settings.Subtitle) || !TitlePlacement.IsValid(settings.TitlePlacement) || !SubtitlePlacement.IsValid(settings.SubtitlePlacement) || settings.ShowLegendProperty is null ||
             !double.IsFinite(settings.FadeMilliseconds) || settings.FadeMilliseconds < 0 || settings.LegacyColumnCount < 0 ||
             !double.IsFinite(settings.Minimum) || !double.IsFinite(settings.Maximum) || !Enum.IsDefined(settings.HeightUnit) ||
-            settings.Stops?.Any(stop => stop is null || !double.IsFinite(stop.Height) || stop.Color is null) == true ||
+            settings.Stops?.Any(stop => stop is null || !double.IsFinite(stop.Height) || stop.Color is null || stop.HeightProperty is null || stop.ColorProperty is null) == true ||
             settings.Columns?.Any(column => column is null || column.Column < 1 || column.PropertyName is null) == true ||
             (settings.Columns is not null && settings.Columns.Select(column => column.Column).Distinct().Count() != settings.Columns.Count))
-            throw new InvalidDataException("Invalid LED bar property, column, color stops, fade, or range.");
+            throw new InvalidDataException("Invalid LED bar settings, including caption, legend, column, color, fade, size, or range.");
         Color baseColor;
         Color[] colors;
         try
@@ -401,6 +518,11 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         }
         SetPlotSize(settings.PlotWidth, settings.PlotHeight);
         KeepAspectRatio = settings.KeepAspectRatio;
+        BorderColor.Load(settings.BorderColor);
+        BorderWidth.Load(settings.BorderWidth);
+        Title.Load(settings.Title); Subtitle.Load(settings.Subtitle);
+        TitlePlacement.Load(settings.TitlePlacement); SubtitlePlacement.Load(settings.SubtitlePlacement);
+        ShowLegend = settings.ShowLegend; ShowLegendProperty = settings.ShowLegendProperty;
         ColorStops.Clear();
         _columnProperties.Clear();
         _legacyPropertyName = settings.PropertyName;
@@ -416,21 +538,28 @@ internal sealed class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDo
         ColumnCount = settings.ColumnCount;
         VisibleRows = settings.VisibleRows;
         FadeMilliseconds = settings.FadeMilliseconds;
+        WidthSource.PropertyName = settings.WidthProperty; HeightSource.PropertyName = settings.HeightProperty; AspectProperty = settings.AspectProperty;
+        SegmentSource.PropertyName = settings.SegmentProperty; RowsSource.PropertyName = settings.RowsProperty; FadeSource.PropertyName = settings.FadeProperty;
+        MinimumSource.PropertyName = settings.MinimumProperty; MaximumSource.PropertyName = settings.MaximumProperty;
         BaseColor = baseColor;
+        ForegroundColor.PropertyName = settings.ForegroundColorProperty;
+        BackgroundColor.Load(settings.BackgroundColor);
         UseGradient = settings.UseGradient;
         var savedStops = settings.Stops ?? [];
         for (var index = 0; index < savedStops.Count; index++)
-            ColorStops.Add(new LedBarColorStop(savedStops[index].Height, colors[index], SettingsChanged, IsValidHeight));
-        UpdateValue();
-        RefreshLevels();
-        RefreshColors();
-        DisplayRevision = unchecked(DisplayRevision + 1);
+            ColorStops.Add(new LedBarColorStop(savedStops[index].Height, colors[index], SettingsChanged, IsValidHeight, _variables, savedStops[index].HeightProperty, savedStops[index].ColorProperty));
+        foreach (var source in NumberSources) source.ResetInputError();
+        Columns.Reset();
+        RefreshSettings();
     }
 
     private sealed record Settings(string PropertyName, int SegmentCount, double Minimum, double Maximum,
         int ColumnCount = 1, string? BaseColor = null, bool UseGradient = false, LedBarHeightUnit HeightUnit = LedBarHeightUnit.Percentage, List<StopSettings>? Stops = null,
         List<ColumnSettings>? Columns = null, int LegacyColumnCount = 0, int VisibleRows = 0, double FadeMilliseconds = 200,
-        double PlotWidth = 180, double PlotHeight = 300, bool KeepAspectRatio = true);
-    private sealed record StopSettings(double Height, string Color);
+        double PlotWidth = 180, double PlotHeight = 300, bool KeepAspectRatio = true, MeterColorSettings? BorderColor = null, BorderWidthSettings? BorderWidth = null,
+        LedBarCaptionSettings? Title = null, LedBarCaptionSettings? Subtitle = null, bool ShowLegend = false, string ShowLegendProperty = "",
+        string ForegroundColorProperty = "", MeterColorSettings? BackgroundColor = null,
+        string WidthProperty = "", string HeightProperty = "", string AspectProperty = "", string SegmentProperty = "", string RowsProperty = "", string FadeProperty = "", string MinimumProperty = "", string MaximumProperty = "", CaptionPlacementSettings? TitlePlacement = null, CaptionPlacementSettings? SubtitlePlacement = null);
+    private sealed record StopSettings(double Height, string Color, string HeightProperty = "", string ColorProperty = "");
     private sealed record ColumnSettings(int Column, string PropertyName);
 }

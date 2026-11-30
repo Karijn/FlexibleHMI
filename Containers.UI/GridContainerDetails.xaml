@@ -1,6 +1,8 @@
 <UserControl x:Class="Containers.UI.GridContainerDetails"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Containers.UI"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI">
     <UserControl.Resources>
         <Style x:Key="PlacementEditor" TargetType="TextBox">
             <Setter Property="Width" Value="48" />
@@ -14,6 +16,49 @@
     </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="8">
+            <Expander Header="Title" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Title" />
+                    <controls:PropertyValueSelector x:Name="TitleTextSelector" Kind="String" Variables="{Binding Variables}" PropertyName="{Binding Title.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Title.Value, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Title.Status}" />
+                    <local:GridCaptionAppearanceEditor x:Name="TitleAppearanceEditor" DataContext="{Binding Title}" />
+                    <CheckBox Content="Use title color" IsChecked="{Binding Title.Color.Configured, Mode=TwoWay}" />
+                    <TextBlock Text="Title color" />
+                    <controls:PropertyValueSelector x:Name="TitleColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding Title.Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Title.Color.Value, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Title.Color.Status}" />
+                </StackPanel>
+            </Expander>
+            <Expander Header="Subtitle" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Subtitle" />
+                    <controls:PropertyValueSelector x:Name="SubtitleTextSelector" Kind="String" Variables="{Binding Variables}" PropertyName="{Binding Subtitle.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Subtitle.Value, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Subtitle.Status}" />
+                    <local:GridCaptionAppearanceEditor x:Name="SubtitleAppearanceEditor" DataContext="{Binding Subtitle}" />
+                    <CheckBox Content="Use subtitle color" IsChecked="{Binding Subtitle.Color.Configured, Mode=TwoWay}" />
+                    <TextBlock Text="Subtitle color" />
+                    <controls:PropertyValueSelector x:Name="SubtitleColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding Subtitle.Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Subtitle.Color.Value, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Subtitle.Color.Status}" />
+                </StackPanel>
+            </Expander>
+            <Expander x:Name="AppearanceGroup" Header="Appearance" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Outer color" />
+                    <controls:PropertyValueSelector x:Name="OuterColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding OuterColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding OuterColor.Value, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding OuterColor.Status}" />
+                    <TextBlock Text="Background color" />
+                    <controls:PropertyValueSelector x:Name="BackgroundColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding BackgroundColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BackgroundColor.Value, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BackgroundColor.Status}" />
+                    <TextBlock Text="Border color" />
+                    <controls:PropertyValueSelector x:Name="BorderColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding BorderColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BorderColor.Value, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BorderColor.Status}" />
+                    <TextBlock Text="Border width (0-1000)" />
+                    <controls:PropertyValueSelector x:Name="BorderWidthSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding BorderWidth.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BorderWidth.Text, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BorderWidth.Status}" />
+                    <TextBlock Text="Corner radius (0-1000)" />
+                    <controls:PropertyValueSelector x:Name="CornerRadiusSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding CornerRadius.PropertyName, Mode=TwoWay}" LiteralValue="{Binding CornerRadius.Text, Mode=TwoWay}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding CornerRadius.Status}" />
+                </StackPanel>
+            </Expander>
             <TextBlock Text="Rows" />
             <TextBox x:Name="RowsEditor" Text="{Binding RowCount, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" Margin="0,0,0,2" />
             <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=RowsEditor, Path=(Validation.Errors)[0].ErrorContent}" />

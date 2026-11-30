@@ -30,7 +30,11 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
     {
         _variables = variables ?? throw new ArgumentNullException(nameof(variables));
         _dispatcher = Dispatcher.CurrentDispatcher;
+        InitializePlacement();
+        BorderColor = new(_variables, "Gray", BorderChanged);
+        BorderWidth = new(_variables, 1, BorderChanged);
         Name = "XY Control";
+        InitializeCaptions();
         Description = "Plot colored points from numeric properties.";
         Image = XYControlCreator.Icon();
         RefreshPropertyNames();
@@ -44,6 +48,10 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
     /// Occurs when point positions or plot settings change and the plot should redraw.
     /// </summary>
     public event EventHandler<EventArgs>? PlotChanged;
+    public IVariableHandler Variables => _variables;
+    public MeterColorSource BorderColor { get; }
+    public BorderWidthSource BorderWidth { get; }
+    private void BorderChanged() { DocumentDataChanged?.Invoke(this, EventArgs.Empty); PlotChanged?.Invoke(this, EventArgs.Empty); }
     /// <summary>
     /// Gets the available numeric variable names for point coordinates.
     /// </summary>
@@ -61,7 +69,9 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
     /// </summary>
     public ObservableCollection<XYPointViewModel> Points { get; } = [];
     public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        PropertyReference.From((ShowLegendProperty, "Legend visibility"))
+        PropertyReference.From((ShowLegendProperty, "Legend visibility"), (BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"),
+            (TitleProperty, "Title"), (SubtitleProperty, "Subtitle"), (TitleFontProperty, "Title font"), (SubtitleFontProperty, "Subtitle font"),
+            (TitleColor.PropertyName, "Title color"), (SubtitleColor.PropertyName, "Subtitle color"), (TitlePlacement.PropertyName, "Title placement"), (SubtitlePlacement.PropertyName, "Subtitle placement"))
             .Concat(Points.SelectMany((point, index) => PropertyReference.From(
                 (point.XProperty, $"Point {index + 1} X"), (point.YProperty, $"Point {index + 1} Y"),
                 (point.ColorProperty, $"Point {index + 1} color"), (point.SizeProperty, $"Point {index + 1} size"),
@@ -202,7 +212,8 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(
         MinimumX, MaximumX, MinimumY, MaximumY,
         Points.Select(point => new PointSettings(point.XProperty, point.YProperty, point.Color, point.Size, point.ShowTrail,
-            point.TrailLength, point.ColorProperty, point.SizeProperty, point.TrailProperty, point.TrailLengthProperty)).ToList(), ShowLegend, ShowLegendProperty, PlotWidth, PlotHeight, KeepAspectRatio));
+            point.TrailLength, point.ColorProperty, point.SizeProperty, point.TrailProperty, point.TrailLengthProperty)).ToList(), ShowLegend, ShowLegendProperty, PlotWidth, PlotHeight, KeepAspectRatio, BorderColor.Save(), BorderWidth.Save(),
+        _title, TitleProperty, Subtitle, SubtitleProperty, TitleFont, TitleFontProperty, SubtitleFont, SubtitleFontProperty, TitleColor.Save(), SubtitleColor.Save(), TitleColorConfigured, SubtitleColorConfigured, TitlePlacement.Save(), SubtitlePlacement.Save()));
     /// <summary>
     /// Loads document data.
     /// </summary>
@@ -211,7 +222,10 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid XY control settings.");
         if (!double.IsFinite(settings.MinimumX) || !double.IsFinite(settings.MaximumX) ||
             !double.IsFinite(settings.MinimumY) || !double.IsFinite(settings.MaximumY) ||
-            !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) ||
+            !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) || !MeterColorSource.IsValid(settings.BorderColor) || !BorderWidthSource.IsValid(settings.BorderWidth) ||
+            !TitlePlacement.IsValid(settings.TitlePlacement) || !SubtitlePlacement.IsValid(settings.SubtitlePlacement) ||
+            settings.TitleProperty is null || settings.Subtitle is null || settings.SubtitleProperty is null || settings.TitleFontProperty is null || settings.SubtitleFontProperty is null ||
+            (settings.TitleFont is not null && string.IsNullOrWhiteSpace(settings.TitleFont)) || (settings.SubtitleFont is not null && string.IsNullOrWhiteSpace(settings.SubtitleFont)) || !MeterColorSource.IsValid(settings.TitleColor) || !MeterColorSource.IsValid(settings.SubtitleColor) ||
             settings.ShowLegendProperty is null || settings.Points is null || settings.Points.Any(point => point is null || point.XProperty is null || point.YProperty is null ||
                 !XYPointViewModel.Colors.Contains(point.Color, StringComparer.Ordinal) || !double.IsFinite(point.Size) || point.Size is < 1 or > 100 ||
                 point.TrailLength is < 1 or > XYPointViewModel.MaximumTrailPoints || point.ColorProperty is null || point.SizeProperty is null ||
@@ -222,6 +236,16 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
 
         SetPlotSize(settings.PlotWidth, settings.PlotHeight);
         KeepAspectRatio = settings.KeepAspectRatio;
+        BorderColor.Load(settings.BorderColor);
+        BorderWidth.Load(settings.BorderWidth);
+        _title = settings.Title; OnPropertyChanged(nameof(Title));
+        TitleProperty = settings.TitleProperty; Subtitle = settings.Subtitle; SubtitleProperty = settings.SubtitleProperty;
+        TitleFont = settings.TitleFont ?? System.Windows.SystemFonts.MessageFontFamily.Source;
+        SubtitleFont = settings.SubtitleFont ?? System.Windows.SystemFonts.MessageFontFamily.Source;
+        TitleFontProperty = settings.TitleFontProperty; SubtitleFontProperty = settings.SubtitleFontProperty;
+        LoadCaptionColors(settings.TitleColor, settings.SubtitleColor, settings.TitleColorConfigured, settings.SubtitleColorConfigured);
+        TitlePlacement.Load(settings.TitlePlacement); SubtitlePlacement.Load(settings.SubtitlePlacement);
+        NotifyCaptions(); NotifyFonts();
         ShowLegend = settings.ShowLegend;
         ShowLegendProperty = settings.ShowLegendProperty;
         MinimumX = settings.MinimumX;
@@ -271,6 +295,11 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
             _variables.VariableChanged += OnVariableChanged;
             RefreshPropertyNames();
             NotifyLegendChanged();
+            BorderColor.NotifyResolved();
+            BorderWidth.NotifyResolved();
+            TitleColor.NotifyResolved(); SubtitleColor.NotifyResolved();
+            TitlePlacement.NotifyResolved(); SubtitlePlacement.NotifyResolved();
+            NotifyCaptions(); NotifyFonts();
             foreach (var point in Points)
             {
                 UpdateAppearance(point);
@@ -313,6 +342,14 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
             if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue)
                 RefreshPropertyNames();
             if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
+            if (PropertyBinding.IsAffected(BorderColor.PropertyName, change.Name)) BorderColor.NotifyResolved();
+            if (PropertyBinding.IsAffected(BorderWidth.PropertyName, change.Name)) BorderWidth.NotifyResolved();
+            if (TitlePlacement.IsAffected(change.Name)) TitlePlacement.NotifyResolved();
+            if (SubtitlePlacement.IsAffected(change.Name)) SubtitlePlacement.NotifyResolved();
+            if (PropertyBinding.IsAffected(TitleProperty, change.Name) || PropertyBinding.IsAffected(SubtitleProperty, change.Name)) NotifyCaptions();
+            if (PropertyBinding.IsAffected(TitleFontProperty, change.Name) || PropertyBinding.IsAffected(SubtitleFontProperty, change.Name)) NotifyFonts();
+            if (PropertyBinding.IsAffected(TitleColor.PropertyName, change.Name)) TitleColor.NotifyResolved();
+            if (PropertyBinding.IsAffected(SubtitleColor.PropertyName, change.Name)) SubtitleColor.NotifyResolved();
             foreach (var point in Points)
             {
                 if (PropertyBinding.IsAffected(point.ColorProperty, change.Name) ||
@@ -418,7 +455,7 @@ internal sealed partial class XYControlViewModel : TreeItemNode, ITreeItemDocume
         _ => null
     };
 
-    private sealed record Settings(double MinimumX, double MaximumX, double MinimumY, double MaximumY, List<PointSettings>? Points, bool ShowLegend = false, string ShowLegendProperty = "", double PlotWidth = 450, double PlotHeight = 300, bool KeepAspectRatio = true);
+    private sealed record Settings(double MinimumX, double MaximumX, double MinimumY, double MaximumY, List<PointSettings>? Points, bool ShowLegend = false, string ShowLegendProperty = "", double PlotWidth = 450, double PlotHeight = 300, bool KeepAspectRatio = true, MeterColorSettings? BorderColor = null, BorderWidthSettings? BorderWidth = null, string? Title = null, string TitleProperty = "", string Subtitle = "", string SubtitleProperty = "", string? TitleFont = null, string TitleFontProperty = "", string? SubtitleFont = null, string SubtitleFontProperty = "", MeterColorSettings? TitleColor = null, MeterColorSettings? SubtitleColor = null, bool? TitleColorConfigured = null, bool? SubtitleColorConfigured = null, CaptionPlacementSettings? TitlePlacement = null, CaptionPlacementSettings? SubtitlePlacement = null);
     private sealed record PointSettings(string XProperty, string YProperty, string Color, double Size, bool ShowTrail,
         int TrailLength = 200, string ColorProperty = "", string SizeProperty = "", string TrailProperty = "", string TrailLengthProperty = "");
 }

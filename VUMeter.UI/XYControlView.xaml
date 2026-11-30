@@ -14,11 +14,22 @@
         </Style>
     </UserControl.Resources>
     <Grid Margin="12">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
-        <TextBlock FontSize="16" FontWeight="SemiBold" Text="{Binding Name}" />
-        <TextBlock Grid.Row="1" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BoundsStatus}" />
-        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="2" Margin="0,4,0,8" PreferredWidth="{Binding PlotWidth}" PreferredHeight="{Binding PlotHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
-        <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+        <Grid Grid.Row="{Binding TitlePlacement.TitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}">
+            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" Text="{Binding EffectiveTitle}" FontFamily="{Binding EffectiveTitleFont}" HorizontalAlignment="{Binding TitlePlacement.Alignment}" TextTrimming="CharacterEllipsis">
+                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding TitleColorConfigured}" Value="True"><Setter Property="Foreground" Value="{Binding TitleColor.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <Grid Grid.Row="{Binding SubtitlePlacement.SubtitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}">
+            <TextBlock x:Name="SubtitleText" Text="{Binding EffectiveSubtitle}" FontFamily="{Binding EffectiveSubtitleFont}" HorizontalAlignment="{Binding SubtitlePlacement.Alignment}" TextTrimming="CharacterEllipsis">
+                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding SubtitleColorConfigured}" Value="True"><Setter Property="Foreground" Value="{Binding SubtitleColor.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <Grid Grid.Row="2">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BoundsStatus}" />
+        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="1" Margin="0,4,0,8" PreferredWidth="{Binding PlotWidth}" PreferredHeight="{Binding PlotHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+        <Grid x:Name="PlotContent">
             <local:XYPlot Model="{Binding}" />
             <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="4" Background="#EAF5F5F5" CornerRadius="3"
                     Visibility="{Binding EffectiveShowLegend, Converter={StaticResource BooleanVisibility}}">
@@ -54,6 +65,7 @@
             </Thumb>
         </Grid>
         </local:OscilloscopeLayout>
+        </Grid>
         <!--<TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
         <Button Content="Clear trails" Command="{Binding ClearTrailsCommand}" Padding="8,4" HorizontalAlignment="Left" />-->
     </Grid>

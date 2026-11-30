@@ -50,6 +50,7 @@ internal static class GridDragChecks
     public static void Run()
     {
         var services = new ServiceCollection();
+        services.AddSingleton<PropertyManager.Interfaces.IVariableHandler>(new PropertyManager.VariableHandler());
         var containers = new Containers.UI.AddinRegistrator();
         containers.RegisterAddIn(services);
         var kinds = new[] { "propertymanager", "calculation", "functiongenerator", "communicationManager" };
@@ -82,7 +83,7 @@ internal static class GridDragChecks
         Check(Descendants(view).OfType<Border>().Any(border => Equals(border.ToolTip, "Drag to move; hold Ctrl to copy")), "visible grid child drag handle");
         var cell = Cell(grid, child);
         cell.GetType().GetProperty("RowSpan")!.SetValue(cell, 2);
-        var root = Descendants(view).OfType<Grid>().First();
+        var root = (Grid)view.FindName("GridContent");
         var panel = Descendants(view).OfType<GridContainerPanel>().Single();
         var position = panel.TranslatePoint(new Point(panel.ActualWidth * 0.75, panel.ActualHeight * 0.25), root);
         var data = new DataObject();
@@ -164,7 +165,7 @@ internal static class GridDragChecks
         var x = panel.ColumnDefinitions[0].ActualWidth + 1;
         var y = panel.RowDefinitions[0].ActualHeight + 1;
         Check(x < panel.ActualWidth / 2 && y < panel.ActualHeight / 2, "unequal tracks expose a nonuniform target");
-        var root = Descendants(view).OfType<Grid>().First();
+        var root = (Grid)view.FindName("GridContent");
         var data = new DataObject();
         data.SetData(typeof(TreeDragData), new TreeDragData(first, null));
         var constructor = typeof(DragEventArgs).GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic).Single();

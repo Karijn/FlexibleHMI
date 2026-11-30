@@ -1,0 +1,49 @@
+<UserControl x:Class="Inputs.UI.InputCaptionEditors"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:local="clr-namespace:Inputs.UI">
+    <UserControl.Resources>
+        <DataTemplate x:Key="CaptionEditor">
+            <StackPanel Margin="8,2,0,4">
+                <TextBlock Text="Text" />
+                <controls:PropertyValueSelector Kind="String" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=local:InputCaptionEditors}}" PropertyName="{Binding PropertyName, Mode=TwoWay}" LiteralValue="{Binding Value, Mode=TwoWay}" />
+                <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
+                <TextBlock Text="Font" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*" />
+                        <ColumnDefinition>
+                            <ColumnDefinition.Style><Style TargetType="ColumnDefinition"><Setter Property="Width" Value="0" /><Style.Triggers><DataTrigger Binding="{Binding FontProperty}" Value=""><Setter Property="Width" Value="2*" /></DataTrigger></Style.Triggers></Style></ColumnDefinition.Style>
+                        </ColumnDefinition>
+                    </Grid.ColumnDefinitions>
+                    <controls:PropertyValueSelector Kind="String" HideDirectEditor="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=local:InputCaptionEditors}}" PropertyName="{Binding FontProperty, Mode=TwoWay}" LiteralValue="{Binding Font}" />
+                    <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding FontChoices}" SelectedItem="{Binding Font, Mode=TwoWay}">
+                        <ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding FontProperty}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ComboBox.Style>
+                    </ComboBox>
+                </Grid>
+                <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding FontStatus}" />
+                <TextBlock Text="Font size (1-200)" />
+                <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=local:InputCaptionEditors}}" PropertyName="{Binding SizeProperty, Mode=TwoWay}" LiteralValue="{Binding SizeText, Mode=TwoWay}" />
+                <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding SizeStatus}" />
+                <CheckBox Content="Use caption color" IsChecked="{Binding Color.Configured, Mode=TwoWay}" />
+                <TextBlock Text="Color" />
+                <controls:PropertyValueSelector Kind="Color" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=local:InputCaptionEditors}}" PropertyName="{Binding Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Color.Value, Mode=TwoWay}" />
+                <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Color.Status}" />
+                <TextBlock Text="Placement" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+                    <controls:PropertyValueSelector Kind="String" HideDirectEditor="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=local:InputCaptionEditors}}" PropertyName="{Binding PlacementProperty, Mode=TwoWay}" LiteralValue="{Binding Placement}" />
+                    <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding PlacementChoices}" SelectedItem="{Binding Placement, Mode=TwoWay}">
+                        <ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding PlacementProperty}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ComboBox.Style>
+                    </ComboBox>
+                </Grid>
+                <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding PlacementStatus}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <StackPanel>
+        <Expander Header="Title" IsExpanded="True"><ContentControl Content="{Binding Title}" ContentTemplate="{StaticResource CaptionEditor}" /></Expander>
+        <Expander Header="Subtitle" IsExpanded="True"><ContentControl Content="{Binding Subtitle}" ContentTemplate="{StaticResource CaptionEditor}" /></Expander>
+    </StackPanel>
+</UserControl>

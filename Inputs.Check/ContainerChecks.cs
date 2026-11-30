@@ -58,6 +58,7 @@ internal static class ContainerChecks
         GridGripperChecks.Run();
         CheckTrackSizing();
         var services = new ServiceCollection();
+        services.AddSingleton<IVariableHandler>(new VariableHandler());
         var resources = new ResourceDictionary { ["DefaultDetailsTemplate"] = new DataTemplate() };
         services.AddSingleton(resources);
         var registrator = new Containers.UI.AddinRegistrator();
@@ -95,7 +96,7 @@ internal static class ContainerChecks
 
         var grid = Descendants(view).OfType<GridContainerPanel>().Single();
         Check(grid.RowDefinitions.Count == 3 && grid.ColumnDefinitions.Count == 2, "view grid has configured rows and columns");
-        var root = Descendants(view).OfType<Grid>().First();
+        var root = (Grid)view.FindName("GridContent");
         var width = (TextBox)details.FindName("WidthEditor");
         var height = (TextBox)details.FindName("HeightEditor");
         var grabber = (CheckBox)details.FindName("ShowGrabberEditor");

@@ -1,3 +1,4 @@
+using PropertyManager.Interfaces;
 using System.Windows;
 using System.Windows.Media;
 
@@ -38,8 +39,15 @@ public sealed class XYPlot : FrameworkElement
     {
         base.OnRender(drawingContext);
         var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
-        drawingContext.DrawRectangle(Brushes.Gainsboro, new Pen(Brushes.Gray, 1), bounds);
-        if (Model is not XYControlViewModel model || !model.HasValidBounds || ActualWidth <= 0 || ActualHeight <= 0) return;
+        if (Model is not XYControlViewModel model)
+        {
+            drawingContext.DrawRectangle(Brushes.Gainsboro, new Pen(Brushes.Gray, 1), bounds);
+            return;
+        }
+        if (!ColorValue.TryParse(model.BorderColor.Effective, out var borderColor)) throw new InvalidOperationException("Invalid XY border color.");
+        var border = new Pen(new SolidColorBrush(Color.FromArgb(borderColor.A, borderColor.R, borderColor.G, borderColor.B)), model.BorderWidth.Effective);
+        drawingContext.DrawRectangle(Brushes.Gainsboro, border, bounds);
+        if (!model.HasValidBounds || ActualWidth <= 0 || ActualHeight <= 0) return;
 
         drawingContext.PushClip(new RectangleGeometry(bounds));
         var gridPen = new Pen(Brushes.Silver, 1);

@@ -6,7 +6,10 @@
     <UserControl.Resources>
         <local:OptionSelectedConverter x:Key="OptionSelected" />
     </UserControl.Resources>
-    <slider:SliderLayout x:Name="ControlLayout" PreferredWidth="{Binding RadioButtonSetWidth}" PreferredHeight="{Binding RadioButtonSetHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <local:InputCaptionView />
+    <local:InputCaptionView Grid.Row="2" IsBelow="True" />
+    <slider:SliderLayout Grid.Row="1" x:Name="ControlLayout" PreferredWidth="{Binding RadioButtonSetWidth}" PreferredHeight="{Binding RadioButtonSetHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
         <Grid ClipToBounds="True">
             <ScrollViewer x:Name="OptionsScrollViewer" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
                 <ItemsControl x:Name="InputOptions" ItemsSource="{Binding Options}" IsEnabled="{Binding IsAvailable}">
@@ -42,4 +45,5 @@
             </Thumb>
         </Grid>
     </slider:SliderLayout>
+    </Grid>
 </UserControl>

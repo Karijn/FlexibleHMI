@@ -2,17 +2,32 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:VUMeter.UI">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="BooleanVisibility" /></UserControl.Resources>
     <Grid>
-        <Grid.RowDefinitions><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <local:OscilloscopeLayout x:Name="MeterLayout" Margin="8" PreferredWidth="{Binding PlotWidth}" PreferredHeight="{Binding PlotHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid Grid.Row="{Binding TitlePlacement.TitleRow}" Width="{Binding ActualWidth, ElementName=MeterBorder}" Margin="8,0" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=MeterLayout}" IsHitTestVisible="False">
+            <TextBlock x:Name="TitleText" Text="{Binding Title.Effective}" FontFamily="{Binding Title.EffectiveFont}" FontSize="{Binding Title.EffectiveSize}" FontWeight="SemiBold" HorizontalAlignment="{Binding TitlePlacement.Alignment}" TextTrimming="CharacterEllipsis"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding Title.Color.Configured}" Value="True"><Setter Property="Foreground" Value="{Binding Title.Color.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        </Grid>
+        <Grid Grid.Row="{Binding SubtitlePlacement.SubtitleRow}" Width="{Binding ActualWidth, ElementName=MeterBorder}" Margin="8,0" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=MeterLayout}" IsHitTestVisible="False">
+            <TextBlock x:Name="SubtitleText" Text="{Binding Subtitle.Effective}" FontFamily="{Binding Subtitle.EffectiveFont}" FontSize="{Binding Subtitle.EffectiveSize}" HorizontalAlignment="{Binding SubtitlePlacement.Alignment}" TextTrimming="CharacterEllipsis"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding Subtitle.Color.Configured}" Value="True"><Setter Property="Foreground" Value="{Binding Subtitle.Color.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        </Grid>
+        <local:OscilloscopeLayout x:Name="MeterLayout" Grid.Row="2"
+                                  Margin="8" 
+                                  PreferredWidth="{Binding WidthSource.Effective}" 
+                                  PreferredHeight="{Binding HeightSource.Effective}" 
+                                  KeepAspectRatio="{Binding EffectiveAspectRatio}">
         <Grid>
-            <Border x:Name="MeterBorder" Background="#202020" Padding="6" CornerRadius="4">
-                <local:LedBarDisplay SegmentCount="{Binding SegmentCount}" LitSegments="{Binding LitSegments}"
+            <Border x:Name="MeterBorder" Background="{Binding BorderColor.Effective}" Padding="{Binding BorderWidth.Thickness}" CornerRadius="4">
+                <local:LedBarDisplay SegmentCount="{Binding SegmentSource.Effective}" LitSegments="{Binding LitSegments}"
                                      ColumnCount="{Binding ColumnCount}" ColorStops="{Binding DisplayColorStops}" UseGradient="{Binding UseGradient}"
-                                     Source="{Binding}" Revision="{Binding DisplayRevision}" VisibleRows="{Binding VisibleRows}" FadeMilliseconds="{Binding FadeMilliseconds}"
+                                     OffColor="{Binding BackgroundColor.Effective}"
+                                     Source="{Binding}" Revision="{Binding DisplayRevision}" VisibleRows="{Binding RowsSource.Effective}" FadeMilliseconds="{Binding FadeSource.Effective}"
                                      AutomationProperties.Name="LED bar VU meter" />
             </Border>
-            <Thumb x:Name="ResizeGrip" Width="16" Height="16" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+            <Thumb x:Name="ResizeGrip" Width="16" Height="16" 
+                   HorizontalAlignment="Right" VerticalAlignment="Bottom"
                    Cursor="SizeNWSE" ToolTip="Resize LED bar">
                 <Thumb.Style>
                     <Style TargetType="Thumb">
@@ -22,6 +37,7 @@
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
                                     <Condition Binding="{Binding FitCell, ElementName=MeterLayout}" Value="False" />
+                                    <Condition Binding="{Binding CanResize}" Value="True" />
                                 </MultiDataTrigger.Conditions>
                                 <Setter Property="Visibility" Value="Visible" />
                             </MultiDataTrigger>
@@ -31,6 +47,11 @@
             </Thumb>
         </Grid>
         </local:OscilloscopeLayout>
-        <TextBlock Grid.Row="1" Text="{Binding Status}" TextWrapping="Wrap" HorizontalAlignment="Center" />
+        <ListBox x:Name="LegendList" Grid.Row="5" 
+                 ItemsSource="{Binding LegendEntries}" 
+                 Visibility="{Binding EffectiveShowLegend, Converter={StaticResource BooleanVisibility}}" 
+                 MaxHeight="120" 
+                 Margin="8,0" 
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" />
     </Grid>
 </UserControl>

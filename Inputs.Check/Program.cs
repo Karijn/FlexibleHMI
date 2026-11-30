@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using ColorPicker;
+using Controls.UI;
 using FlexibleHMI.Interfaces;
 using Inputs.UI.Potmeter;
 using Microsoft.Extensions.DependencyInjection;
@@ -106,7 +107,8 @@ internal static class Program
         var model = provider.GetRequiredKeyedService<TreeItemNode>("ledbar-vumeter");
         Check(provider.GetRequiredKeyedService<TreeItemOption>("ledbar-vumeter") is not null, "LED bar creation registered");
         var registrations = provider.GetServices<ViewTemplateRegistration>().Where(item => item.ViewModelType == model.GetType()).ToArray();
-        Check(registrations.Length == 2 && registrations.Any(item => item.View == ViewKind.MainView && item.Template.LoadContent() is LedBarView) && registrations.Any(item => item.View == ViewKind.DetailsView && item.Template.LoadContent() is LedBarDetails), "LED bar main and details registration");
+        Check(registrations.Length == 2 && registrations.Any(item => item.View == ViewKind.MainView && item.Template.LoadContent() is LedBarDetails) && registrations.Any(item => item.View == ViewKind.DetailsView && ReferenceEquals(item.Template, resources["DefaultDetailsTemplate"])), "LED bar panel contains settings without a display preview");
+        Check(Application.Current.Resources[new DataTemplateKey(model.GetType())] is DataTemplate documentTemplate && documentTemplate.LoadContent() is LedBarView, "LED bar remains available as a document view");
         var life = (IDocumentItemDetached)model;
         life.OnDocumentItemReattached();
         Set(model, "PropertyName", "level");
@@ -166,19 +168,19 @@ internal static class Program
         Check((int)Get(model, "LitSegments")! == (int)Math.Floor(0.75 * int.MaxValue) && VisualTreeHelper.GetDrawing(bar).Children.Count < 2000, "maximum segment count renders without allocating each segment");
         window.Content = details;
         Pump();
-        var editor = (TextBox)details.FindName("SegmentCountEditor");
+        var editor = (TextBox)((PropertyValueSelector)details.FindName("SegmentSelector")).FindName("LiteralEditor");
         editor.Text = "0";
         editor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(Validation.GetHasError(editor) && (int)Get(model, "SegmentCount")! == int.MaxValue, "invalid segment count is reported without changing configuration");
+        Check(((string)Get(Get(model, "SegmentSource")!, "Status")!).Length > 0 && (int)Get(model, "SegmentCount")! == int.MaxValue, "invalid segment count is reported without changing configuration");
         editor.Text = "8";
         editor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(!Validation.GetHasError(editor) && (int)Get(model, "SegmentCount")! == 8 && (int)Get(model, "LitSegments")! == 6, "settings editor changes segment count");
-        var selector = (ComboBox)details.FindName("PropertySelector");
+        Check(((string)Get(Get(model, "SegmentSource")!, "Status")!).Length == 0 && (int)Get(model, "SegmentCount")! == 8 && (int)Get(model, "LitSegments")! == 6, "settings editor changes segment count");
+        var selector = Descendants(details).OfType<ComboBox>().Single(item => item.Name == "PropertySelector");
         selector.Text = "right";
         selector.GetBindingExpression(ComboBox.TextProperty)!.UpdateSource();
         Check((string)Get(model, "PropertyName")! == "right" && (int)Get(model, "LitSegments")! == 2, "settings selector switches numeric property");
-        var minimumEditor = (TextBox)details.FindName("MinimumEditor");
-        var maximumEditor = (TextBox)details.FindName("MaximumEditor");
+        var minimumEditor = (TextBox)((PropertyValueSelector)details.FindName("MinimumSelector")).FindName("LiteralEditor");
+        var maximumEditor = (TextBox)((PropertyValueSelector)details.FindName("MaximumSelector")).FindName("LiteralEditor");
         minimumEditor.Text = "-50";
         minimumEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
         maximumEditor.Text = "50";
@@ -201,33 +203,28 @@ internal static class Program
         Set(model, "SelectedColumn", 3);
         Set(model, "PropertyName", "right");
         Set(model, "SelectedColumn", 1);
-        var basePicker = (PortableColorPicker)details.FindName("BaseColorPicker");
-        basePicker.SetCurrentValue(PortableColorPicker.SelectedColorProperty, Colors.Blue);
+        var baseSelector = (PropertyValueSelector)details.FindName("ForegroundColorSelector");
+        var basePicker = (SingleColorPicker)baseSelector.FindName("ColorEditor");
+        basePicker.SetCurrentValue(PickerControlBase.SelectedColorProperty, Colors.Blue);
         Check((Color)Get(model, "BaseColor")! == Colors.Blue, "base picker updates color");
         var stops = (IList)Get(model, "ColorStops")!;
         ((ICommand)Get(model, "AddColorStopCommand")!).Execute(null);
         var stop = stops[0]!;
         Pump();
-        var heightEditor = Descendants(details).OfType<TextBox>().Single(item => item.Name == "HeightEditor");
+        var heightSelector = Descendants(details).OfType<PropertyValueSelector>().Single(item => item.Kind == PropertyValueKind.Number && ReferenceEquals(item.DataContext, stop));
+        var heightEditor = (TextBox)heightSelector.FindName("LiteralEditor");
         heightEditor.Text = "101";
         heightEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(Validation.GetHasError(heightEditor) && (double)Get(stop, "Height")! == 100d, "invalid stop height is reported");
+        Check(((string)Get(stop, "HeightStatus")!).Length > 0 && (double)Get(stop, "Height")! == 100d, "invalid stop height is reported");
         heightEditor.Text = "50";
         heightEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(!Validation.GetHasError(heightEditor) && (double)Get(stop, "Height")! == 50d, "stop height editor updates position");
-        var stopPicker = Descendants(details).OfType<PortableColorPicker>().Single(item => ReferenceEquals(item.DataContext, stop));
-        stopPicker.SetCurrentValue(PortableColorPicker.SelectedColorProperty, Colors.Red);
-        Check((Color)Get(stop, "Color")! == Colors.Red, "stop picker updates color");
-        var colorEditor = Descendants(details).OfType<TextBox>().Single(item => item.Name == "ColorEditor" && ReferenceEquals(item.DataContext, stop));
-        colorEditor.Text = "#00FF00";
-        colorEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(!Validation.GetHasError(colorEditor) && (Color)Get(stop, "Color")! == Color.FromRgb(0, 255, 0), "stop hex editor updates color");
-        colorEditor.Text = "nonsense";
-        colorEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(Validation.GetHasError(colorEditor), "invalid stop color text is reported");
-        colorEditor.Text = "Red";
-        colorEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check((Color)Get(stop, "Color")! == Colors.Red && !Validation.GetHasError(colorEditor), "stop color name restores red");
+        Check(((string)Get(stop, "HeightStatus")!).Length == 0 && (double)Get(stop, "Height")! == 50d, "stop height editor updates position");
+        var stopSelector = Descendants(details).OfType<PropertyValueSelector>().Single(item => item.Kind == PropertyValueKind.Color && ReferenceEquals(item.DataContext, stop));
+        var stopPicker = (SingleColorPicker)stopSelector.FindName("ColorEditor");
+        stopPicker.SetCurrentValue(PickerControlBase.SelectedColorProperty, Colors.Lime);
+        Check((Color)Get(stop, "Color")! == Colors.Lime, "stop picker updates color");
+        stopPicker.SetCurrentValue(PickerControlBase.SelectedColorProperty, Colors.Red);
+        Check((Color)Get(stop, "Color")! == Colors.Red, "stop picker restores red");
 
         window.Content = view;
         Pump();
@@ -261,9 +258,9 @@ internal static class Program
         Check(stops.Count == 0, "remove color stop");
         ((ITreeItemDocumentData)model).LoadDocumentData(colorSaved);
         Check((int)Get(model, "ColumnCount")! == 3 && stops.Count == 1 && (bool)Get(model, "UseGradient")!, "columns and colors restore");
-        Set(model, "ColumnCount", int.MaxValue);
+        Set(model, "ColumnCount", 15);
         Pump();
-        Check(VisualTreeHelper.GetDrawing(bar).Children.Count < 10000, "large column count is bounded by available space");
+        Check(VisualTreeHelper.GetDrawing(bar).Children.Count == 120, "maximum column count renders all configured bars");
         using var oldSettings = JsonDocument.Parse("{\"PropertyName\":\"right\",\"SegmentCount\":8,\"Minimum\":0,\"Maximum\":100,\"ColumnCount\":3}");
         ((ITreeItemDocumentData)model).LoadDocumentData(oldSettings.RootElement);
         Check((int)Get(model, "ColumnCount")! == 3 && (Color)Get(model, "BaseColor")! == Colors.LimeGreen && stops.Count == 0, "legacy settings retain defaults");
@@ -335,6 +332,30 @@ internal static class Program
         vars.Set("left", -25);
         vars.Set("right", 35d);
         vars.Set("shade", System.Drawing.Color.Blue);
+        if (args.Length == 1 && args[0] == "grid-appearance")
+        {
+            GridAppearanceChecks.Run();
+            Console.WriteLine("Grid appearance verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "grid-caption-appearance")
+        {
+            GridCaptionAppearanceChecks.Run();
+            Console.WriteLine("Grid caption appearance verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "meter-caption-placement")
+        {
+            MeterCaptionPlacementChecks.Run();
+            Console.WriteLine("Meter caption placement verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "property-value-selector")
+        {
+            PropertyValueSelectorChecks.Run();
+            Console.WriteLine("Property value selector verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "joystick-return")
         {
             JoystickReturnChecks.Run();
@@ -407,6 +428,30 @@ internal static class Program
             Console.WriteLine("LED bar sizing verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "ledbar-captions")
+        {
+            LedBarCaptionChecks.Run();
+            Console.WriteLine("LED bar caption verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "ledbar-columns")
+        {
+            LedBarColumnChecks.Run();
+            Console.WriteLine("LED bar column verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "ledbar-appearance")
+        {
+            LedBarAppearanceChecks.Run();
+            Console.WriteLine("LED bar appearance verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "ledbar-selectors")
+        {
+            LedBarSelectorChecks.Run();
+            Console.WriteLine("LED bar selector verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "slider-sizing")
         {
             SliderSizingChecks.Run();
@@ -455,6 +500,18 @@ internal static class Program
             Console.WriteLine("Input details verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "input-captions")
+        {
+            InputCaptionChecks.Run();
+            Console.WriteLine("Input caption verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "caption-colors")
+        {
+            CaptionColorChecks.Run();
+            Console.WriteLine("Caption color verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "scope-sizing")
         {
             OscilloscopeSizingChecks.Run();
@@ -467,10 +524,52 @@ internal static class Program
             Console.WriteLine("XY control sizing verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "xy-captions")
+        {
+            XYCaptionChecks.Run();
+            Console.WriteLine("XY caption verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "plot-details")
         {
             PlotDetailsChecks.Run();
             Console.WriteLine("Plot details verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "scope-names")
+        {
+            PlotDetailsChecks.Run(scopeNamesOnly: true);
+            Console.WriteLine("Oscilloscope legend and channel name verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "scope-selectors")
+        {
+            OscilloscopeSelectorChecks.Run();
+            Console.WriteLine("Oscilloscope selector verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "scope-appearance")
+        {
+            OscilloscopeAppearanceChecks.Run();
+            Console.WriteLine("Oscilloscope appearance verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "scope-scale")
+        {
+            OscilloscopeScaleChecks.Run();
+            Console.WriteLine("Oscilloscope scale verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "right-panel")
+        {
+            RightPanelChecks.Run();
+            Console.WriteLine("Right panel sizing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "border-width")
+        {
+            BorderWidthChecks.Run();
+            Console.WriteLine("Border width verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "potentiometer-colors")

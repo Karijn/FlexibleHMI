@@ -1,0 +1,41 @@
+<UserControl x:Class="Controls.UI.PropertyValueSelector"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Controls.UI"
+             xmlns:converters="clr-namespace:Controls.UI.Converters"
+             x:Name="Control">
+    <UserControl.Resources>
+        <converters:LiteralBooleanConverter x:Key="LiteralBooleanConverter" />
+        <converters:LiteralColorConverter x:Key="LiteralColorConverter" />
+    </UserControl.Resources>
+    <StackPanel>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="3*" />
+                <ColumnDefinition x:Name="DirectColumn" Width="2*" />
+            </Grid.ColumnDefinitions>
+            <ComboBox x:Name="SourceSelector" DisplayMemberPath="DisplayName"
+                      SelectionChanged="SourceSelector_SelectionChanged"
+                      AutomationProperties.Name="Value source" />
+            <TextBox x:Name="LiteralEditor" Grid.Column="1" Margin="8,0,0,0"
+                     Text="{Binding LiteralValue, ElementName=Control, Mode=TwoWay, UpdateSourceTrigger=Explicit}"
+                     TextChanged="LiteralEditor_TextChanged" LostKeyboardFocus="LiteralEditor_LostKeyboardFocus"
+                     AutomationProperties.Name="Direct value" />
+            <CheckBox x:Name="BooleanEditor" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Content="True"
+                      IsChecked="{Binding LiteralValue, ElementName=Control, Mode=TwoWay, Converter={StaticResource LiteralBooleanConverter}}"
+                      AutomationProperties.Name="Direct Boolean value" />
+            <local:SingleColorPicker x:Name="ColorEditor" Grid.Column="1" Margin="8,0,0,0" Width="48" Height="24" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                     SelectedColor="{Binding LiteralValue, ElementName=Control, Mode=TwoWay, Converter={StaticResource LiteralColorConverter}}"
+                                     AutomationProperties.Name="Direct color value" />
+        </Grid>
+        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status, ElementName=Control}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                        <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </StackPanel>
+</UserControl>

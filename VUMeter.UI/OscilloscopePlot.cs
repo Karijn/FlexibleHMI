@@ -1,3 +1,4 @@
+using PropertyManager.Interfaces;
 using System.Windows;
 using System.Windows.Media;
 
@@ -34,12 +35,17 @@ public sealed class OscilloscopePlot : FrameworkElement
     {
         base.OnRender(dc);
         var bounds = new Rect(0, 0, ActualWidth, ActualHeight);
-        dc.DrawRectangle(Brushes.Gainsboro, new Pen(Brushes.Gray, 1), bounds);
         if (Model is not OscilloscopeViewModel model || ActualWidth <= 0 || ActualHeight <= 0) return;
         dc.PushClip(new RectangleGeometry(bounds));
-        var grid = new Pen(Brushes.Silver, 1);
-        for (var i = 1; i < 10; i++) dc.DrawLine(grid, new Point(ActualWidth * i / 10, 0), new Point(ActualWidth * i / 10, ActualHeight));
-        for (var i = 1; i < 8; i++) dc.DrawLine(grid, new Point(0, ActualHeight * i / 8), new Point(ActualWidth, ActualHeight * i / 8));
+        var horizontalDivisions = model.EffectiveHorizontalDivisions;
+        var verticalDivisions = model.EffectiveVerticalDivisions;
+        if (model.EffectiveShowScale)
+        {
+            if (!ColorValue.TryParse(model.ScaleColor.Effective, out var scaleColor)) throw new InvalidOperationException("Invalid oscilloscope scale color.");
+            var grid = new Pen(new SolidColorBrush(Color.FromArgb(scaleColor.A, scaleColor.R, scaleColor.G, scaleColor.B)), 1);
+            for (var i = 1; i < horizontalDivisions; i++) dc.DrawLine(grid, new Point(ActualWidth * i / horizontalDivisions, 0), new Point(ActualWidth * i / horizontalDivisions, ActualHeight));
+            for (var i = 1; i < verticalDivisions; i++) dc.DrawLine(grid, new Point(0, ActualHeight * i / verticalDivisions), new Point(ActualWidth, ActualHeight * i / verticalDivisions));
+        }
         foreach (var channel in model.Channels)
         {
             if (channel.EffectiveColor is not { } color || channel.EffectiveAmplitude is not { } amplitude || channel.EffectiveOffset is not { } offset) continue;
@@ -49,7 +55,7 @@ public sealed class OscilloscopePlot : FrameworkElement
             {
                 if (sample.Value is not { } value) { previous = null; continue; }
                 var x = (sample.Time - model.DisplayStart) / model.DisplayDuration * ActualWidth;
-                var y = ActualHeight * (0.5 - (value - offset) / amplitude / 8);
+                var y = ActualHeight * (0.5 - (value - offset) / amplitude / verticalDivisions);
                 if (!double.IsFinite(x) || !double.IsFinite(y)) { previous = null; continue; }
                 var current = new Point(x, y);
                 if (previous is { } start) dc.DrawLine(pen, start, current);

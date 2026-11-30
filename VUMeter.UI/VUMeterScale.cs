@@ -1,5 +1,7 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
@@ -12,65 +14,101 @@ public partial class VUMeterView
     private static readonly Point Pivot = new(250, 280);
     private const double SweepAngle = 50;
     private const double ScaleRadius = 195;
+    private VUMeterViewModel? _scaleModel;
 
-    private void VUMeterView_Loaded(object sender, RoutedEventArgs e)
+    private void VUMeterView_Loaded(object sender, RoutedEventArgs e) => AttachScaleModel();
+
+    private void AttachScaleModel()
     {
+        DetachScaleModel();
+        _scaleModel = DataContext as VUMeterViewModel;
+        if (_scaleModel is not null)
+            PropertyChangedEventManager.AddHandler(_scaleModel, ScaleModelChanged, nameof(VUMeterViewModel.EffectiveScaleSteps));
         DrawScale();
     }
 
+    private void DetachScaleModel()
+    {
+        if (_scaleModel is not null)
+            PropertyChangedEventManager.RemoveHandler(_scaleModel, ScaleModelChanged, nameof(VUMeterViewModel.EffectiveScaleSteps));
+        _scaleModel = null;
+    }
+
+    private void ScaleModelChanged(object? sender, PropertyChangedEventArgs e) => DrawScale();
+
     private void DrawScale()
     {
-        MeterCanvas.Children.Clear();
+        ScaleMarks.Children.Clear();
         ScaleLabels.Children.Clear();
         DrawArc();
-
-        for (var angle = -SweepAngle; angle <= SweepAngle; angle += 5)
+        var steps = _scaleModel?.EffectiveScaleSteps ?? 20;
+        var majorInterval = Math.Max(1, (int)Math.Ceiling(steps / 4d));
+        for (var i = 0; i <= steps; i++)
         {
-            var major = angle % 25 == 0;
+            var angle = -SweepAngle + 2 * SweepAngle * i / steps;
+            var major = i % majorInterval == 0 || i == steps;
             var redZone = angle >= 30;
             var innerRadius = ScaleRadius - (major ? 24 : 12);
             var start = GetPoint(angle, innerRadius);
             var end = GetPoint(angle, ScaleRadius);
-            MeterCanvas.Children.Add(new Line
+            var line = new Line
             {
                 X1 = start.X,
                 Y1 = start.Y,
                 X2 = end.X,
                 Y2 = end.Y,
-                Stroke = redZone ? Brushes.Firebrick : Brushes.Black,
                 StrokeThickness = major ? 2 : 1
-            });
+            };
+            if (redZone) line.Stroke = Brushes.Firebrick;
+            else line.SetBinding(Shape.StrokeProperty, new Binding("ScaleColor.Effective"));
+            ScaleMarks.Children.Add(line);
 
             if (major)
             {
                 var label = new TextBlock
                 {
-                    Text = $"{angle:+#;-#;0}°",
+                    Text = $"{angle:+0.##;-0.##;0}°",
                     FontSize = 12,
-                    FontWeight = FontWeights.SemiBold,
-                    Foreground = redZone ? Brushes.Firebrick : Brushes.Black
+                    FontWeight = FontWeights.SemiBold
                 };
+                if (redZone) label.Foreground = Brushes.Firebrick;
+                else label.SetBinding(TextBlock.ForegroundProperty, new Binding("ScaleColor.Effective"));
+                label.Style = (Style)Resources["ScaleLabelStyle"];
                 AddLabel(label, GetPoint(angle, ScaleRadius - 43));
             }
         }
 
-        AddLabelAtTopLeft(new TextBlock
+        var title = new TextBlock
         {
             Text = "VU",
             FontSize = 26,
             FontWeight = FontWeights.Bold,
             FontFamily = new FontFamily("Times New Roman")
-        }, new Point(230, 185));
+        };
+        AddLabelAtTopLeft(title, new Point(230, 185));
+        title.Name = "MeterTitle";
+        title.SizeChanged += (_, _) => PositionLabels();
+        title.SetBinding(TextBlock.TextProperty, new Binding("EffectiveTitle"));
+        title.SetBinding(TextBlock.FontFamilyProperty, new Binding("EffectiveTitleFont"));
+        title.SetBinding(TextBlock.FontSizeProperty, new Binding("EffectiveTitleFontSize"));
+        title.SetBinding(TextBlock.ForegroundProperty, new Binding("TitleColor.Effective"));
+        title.SetBinding(TextBlock.VisibilityProperty, new Binding("TitlePlacement.IsOriginal") { Converter = new BooleanToVisibilityConverter() });
 
-        AddLabelAtTopLeft(new TextBlock
+        var subtitle = new TextBlock
         {
+            Name = "MeterSubtitle",
             Text = "NEEDLE ANGLE",
             FontSize = 10,
             FontWeight = FontWeights.SemiBold
-        }, new Point(211, 218));
+        };
+        AddLabelAtTopLeft(subtitle, new Point(211, 218));
+        subtitle.SizeChanged += (_, _) => PositionLabels();
+        subtitle.SetBinding(TextBlock.TextProperty, new Binding("EffectiveSubtitle"));
+        subtitle.SetBinding(TextBlock.FontFamilyProperty, new Binding("EffectiveSubtitleFont"));
+        subtitle.SetBinding(TextBlock.FontSizeProperty, new Binding("EffectiveSubtitleFontSize"));
+        subtitle.SetBinding(TextBlock.ForegroundProperty, new Binding("SubtitleColor.Effective"));
+        subtitle.SetBinding(TextBlock.VisibilityProperty, new Binding("SubtitlePlacement.IsOriginal") { Converter = new BooleanToVisibilityConverter() });
 
-        MeterCanvas.Children.Add(Needles);
-        MeterCanvas.Children.Add(PivotCover);
         PositionLabels();
     }
 
@@ -114,12 +152,9 @@ public partial class VUMeterView
             SweepDirection.Clockwise,
             true));
         var geometry = new PathGeometry([figure]);
-        MeterCanvas.Children.Add(new Path
-        {
-            Data = geometry,
-            Stroke = Brushes.Black,
-            StrokeThickness = 2
-        });
+        var path = new Path { Data = geometry, StrokeThickness = 2 };
+        path.SetBinding(Shape.StrokeProperty, new Binding("ScaleColor.Effective"));
+        ScaleMarks.Children.Add(path);
     }
 
     private static Point GetPoint(double angle, double radius)

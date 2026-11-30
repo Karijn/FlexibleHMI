@@ -15,6 +15,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Controls.UI\Controls.UI.csproj" />
     <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
     <ProjectReference Include="..\PropertyManager.Interfaces\PropertyManager.Interfaces.csproj" />
   </ItemGroup>

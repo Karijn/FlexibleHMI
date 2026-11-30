@@ -28,6 +28,10 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     private string _status = "";
     private bool _showLegend;
     private string _showLegendProperty = "";
+    private string? _title;
+    private string _titleProperty = "";
+    private string _subtitle = "";
+    private string _subtitleProperty = "";
     private double _plotWidth = 500;
     private double _plotHeight = 320;
     private bool _keepAspectRatio = true;
@@ -42,9 +46,12 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     {
         _variables = variables ?? throw new ArgumentNullException(nameof(variables));
         _dispatcher = Dispatcher.CurrentDispatcher;
+        InitializePlacement();
+        InitializeAppearance();
         _timer = new DispatcherTimer(DispatcherPriority.Background, _dispatcher) { Interval = TimeSpan.FromMilliseconds(20) };
         _timer.Tick += (_, _) => Sample(Stopwatch.GetTimestamp() / (double)Stopwatch.Frequency);
         Name = "Oscilloscope";
+        PropertyChanged += (_, e) => { if (e.PropertyName == nameof(Name) && _title is null) { OnPropertyChanged(nameof(Title)); NotifyCaptions(); } };
         Description = "Sample and display numeric properties over time.";
         Image = TreeItemOption.CreateDiamondImage(System.Windows.Media.Colors.LimeGreen);
         RefreshPropertyNames();
@@ -58,6 +65,7 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     /// Occurs when plot data or settings change and the plot should redraw.
     /// </summary>
     public event EventHandler<EventArgs>? PlotChanged;
+    public IVariableHandler Variables => _variables;
     /// <summary>
     /// Gets the available numeric variable names for oscilloscope channels.
     /// </summary>
@@ -77,10 +85,16 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
         PropertyReference.From((ShowLegendProperty, "Legend visibility"), (SpeedProperty, "Speed"),
             (TriggerEnabledProperty, "Trigger enabled"), (TriggerSource, "Trigger source"),
-            (TriggerLevelProperty, "Trigger level"), (RisingEdgeProperty, "Rising edge"))
+            (TriggerLevelProperty, "Trigger level"), (RisingEdgeProperty, "Rising edge"),
+            (WidthProperty, "Plot width"), (HeightProperty, "Plot height"), (AspectProperty, "Plot aspect ratio"),
+            (TitleProperty, "Title"), (SubtitleProperty, "Subtitle"), (TitleFontProperty, "Title font"), (SubtitleFontProperty, "Subtitle font"),
+            (TitleColor.PropertyName, "Title color"), (SubtitleColor.PropertyName, "Subtitle color"), (TitlePlacement.PropertyName, "Title placement"), (SubtitlePlacement.PropertyName, "Subtitle placement"), (BackColor.PropertyName, "Background color"),
+            (DisabledBackColor.PropertyName, "Disabled background color"), (BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"),
+            (ScaleColor.PropertyName, "Scale color"), (ShowScaleProperty, "Scale visibility"), (HorizontalDivisionsProperty, "Horizontal divisions"), (VerticalDivisionsProperty, "Vertical divisions"))
         .Concat(Channels.SelectMany((channel, index) => PropertyReference.From(
             (channel.InputProperty, $"Channel {index + 1} input"), (channel.ColorProperty, $"Channel {index + 1} color"),
-            (channel.AmplitudeProperty, $"Channel {index + 1} amplitude"), (channel.OffsetProperty, $"Channel {index + 1} offset")))),
+            (channel.AmplitudeProperty, $"Channel {index + 1} amplitude"), (channel.OffsetProperty, $"Channel {index + 1} offset"),
+            (channel.NameProperty, $"Channel {index + 1} name")))),
         name => PropertyBinding.GetRootName(_variables, name));
     /// <summary>
     /// Gets the supported colors offered for channels.
@@ -101,18 +115,19 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     public double PlotWidth
     {
         get => _plotWidth;
-        set => SetPlotSize(value, KeepAspectRatio ? _plotHeight * (value / _plotWidth) : _plotHeight);
+        set => SetPlotSize(value, EffectiveAspectRatio && CanResize ? _plotHeight * (value / _plotWidth) : _plotHeight);
     }
     public double PlotHeight
     {
         get => _plotHeight;
-        set => SetPlotSize(KeepAspectRatio ? _plotWidth * (value / _plotHeight) : _plotWidth, value);
+        set => SetPlotSize(EffectiveAspectRatio && CanResize ? _plotWidth * (value / _plotHeight) : _plotWidth, value);
     }
     public bool KeepAspectRatio
     {
         get => _keepAspectRatio;
-        set { if (SetProperty(ref _keepAspectRatio, value)) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
+        set { if (SetProperty(ref _keepAspectRatio, value)) { NotifySize(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } }
     }
+    bool IPlotSizeSettings.KeepAspectRatio => EffectiveAspectRatio;
     void IPlotSizeSettings.SetPlotSize(double width, double height) => SetPlotSize(width, height);
     internal void SetPlotSize(double width, double height)
     {
@@ -120,7 +135,7 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         ValidatePlotSize(height);
         var changed = SetProperty(ref _plotWidth, width, nameof(PlotWidth));
         changed |= SetProperty(ref _plotHeight, height, nameof(PlotHeight));
-        if (changed) DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+        if (changed) { OnPropertyChanged(nameof(WidthText)); OnPropertyChanged(nameof(HeightText)); NotifySize(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
     }
     private static bool ValidPlotSize(double value) => double.IsFinite(value) && value >= 1 && value <= 10000;
     private static void ValidatePlotSize(double value)
@@ -148,6 +163,17 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         OnPropertyChanged(nameof(EffectiveShowLegend));
         OnPropertyChanged(nameof(LegendStatus));
     }
+    public string Title { get => _title ?? Name; set { if (SetProperty(ref _title, value ?? "")) { NotifyCaptions(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public string TitleProperty { get => _titleProperty; set { if (SetProperty(ref _titleProperty, value?.Trim() ?? "")) { NotifyCaptions(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public string Subtitle { get => _subtitle; set { if (SetProperty(ref _subtitle, value ?? "")) { NotifyCaptions(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public string SubtitleProperty { get => _subtitleProperty; set { if (SetProperty(ref _subtitleProperty, value?.Trim() ?? "")) { NotifyCaptions(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    private string ResolveCaption(string property, string direct) => property.Length != 0 && PropertyBinding.TryGet<string>(_variables, property, out var text) && text is not null ? text : direct;
+    private string CaptionStatus(string property) => property.Length != 0 && (!PropertyBinding.TryGet<string>(_variables, property, out var text) || text is null) ? $"Property '{property}' must be an available String; using the direct text." : "";
+    public string EffectiveTitle => ResolveCaption(TitleProperty, Title);
+    public string EffectiveSubtitle => ResolveCaption(SubtitleProperty, Subtitle);
+    public string TitleStatus => CaptionStatus(TitleProperty);
+    public string SubtitleStatus => CaptionStatus(SubtitleProperty);
+    private void NotifyCaptions() { OnPropertyChanged(nameof(EffectiveTitle)); OnPropertyChanged(nameof(TitleStatus)); OnPropertyChanged(nameof(EffectiveSubtitle)); OnPropertyChanged(nameof(SubtitleStatus)); }
     /// <summary>
     /// Gets or sets the horizontal time scale in seconds per division.
     /// </summary>
@@ -157,13 +183,13 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         set
         {
             if (!ValidSpeed(value)) throw new ArgumentOutOfRangeException(nameof(value), "Speed must be between 0.02 and 6 seconds per division.");
-            if (SetProperty(ref _speed, value)) SettingsChanged();
+            if (SetProperty(ref _speed, value)) { OnPropertyChanged(nameof(SpeedText)); SettingsChanged(); }
         }
     }
     /// <summary>
     /// Gets or sets the variable name bound to the horizontal time scale.
     /// </summary>
-    public string SpeedProperty { get => _speedProperty; set { if (SetProperty(ref _speedProperty, value ?? "")) SettingsChanged(); } }
+    public string SpeedProperty { get => _speedProperty; set { if (SetProperty(ref _speedProperty, value ?? "")) { OnPropertyChanged(nameof(SpeedInputStatus)); SettingsChanged(); } } }
     /// <summary>
     /// Gets or sets whether oscilloscope triggering is enabled.
     /// </summary>
@@ -185,13 +211,13 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         set
         {
             if (!ValidLevel(value)) throw new ArgumentOutOfRangeException(nameof(value), "Trigger level must be finite and between -1e12 and 1e12.");
-            if (SetProperty(ref _triggerLevel, value)) SettingsChanged();
+            if (SetProperty(ref _triggerLevel, value)) { OnPropertyChanged(nameof(TriggerLevelText)); SettingsChanged(); }
         }
     }
     /// <summary>
     /// Gets or sets the variable name bound to the trigger threshold.
     /// </summary>
-    public string TriggerLevelProperty { get => _triggerLevelProperty; set { if (SetProperty(ref _triggerLevelProperty, value ?? "")) SettingsChanged(); } }
+    public string TriggerLevelProperty { get => _triggerLevelProperty; set { if (SetProperty(ref _triggerLevelProperty, value ?? "")) { OnPropertyChanged(nameof(TriggerLevelInputStatus)); SettingsChanged(); } } }
     /// <summary>
     /// Gets or sets whether triggering uses a rising edge.
     /// </summary>
@@ -251,7 +277,9 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(
         Speed, SpeedProperty, TriggerEnabled, TriggerEnabledProperty, TriggerSource, TriggerLevel, TriggerLevelProperty,
         RisingEdge, RisingEdgeProperty, Channels.Select(c => new ChannelSettings(c.InputProperty, c.Color, c.ColorProperty,
-            c.Amplitude, c.AmplitudeProperty, c.Offset, c.OffsetProperty)).ToList(), ShowLegend, ShowLegendProperty, PlotWidth, PlotHeight, KeepAspectRatio));
+            c.Amplitude, c.AmplitudeProperty, c.Offset, c.OffsetProperty, c.ChannelName, c.NameProperty, c.DirectInput)).ToList(), ShowLegend, ShowLegendProperty, PlotWidth, PlotHeight, KeepAspectRatio, WidthProperty, HeightProperty, AspectProperty, DirectTrigger, _title, TitleProperty, Subtitle, SubtitleProperty,
+        TitleFont, TitleFontProperty, SubtitleFont, SubtitleFontProperty, TitleColor.Save(), SubtitleColor.Save(), BackColor.Save(), DisabledBackColor.Save(), BorderColor.Save(),
+        ScaleColor.Save(), ShowScale, ShowScaleProperty, HorizontalDivisions, HorizontalDivisionsProperty, VerticalDivisions, VerticalDivisionsProperty, BorderWidth.Save(), TitlePlacement.Save(), SubtitlePlacement.Save()));
     /// <summary>
     /// Loads document data.
     /// </summary>
@@ -260,12 +288,42 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid oscilloscope settings.");
         if (!ValidSpeed(settings.Speed) || !ValidLevel(settings.TriggerLevel) || !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) || settings.SpeedProperty is null ||
             settings.TriggerEnabledProperty is null || settings.TriggerSource is null || settings.TriggerLevelProperty is null ||
-            settings.RisingEdgeProperty is null || settings.ShowLegendProperty is null || settings.Channels is null || settings.Channels.Any(c => c is null ||
-                c.InputProperty is null || c.ColorProperty is null || c.AmplitudeProperty is null || c.OffsetProperty is null ||
-                !XYPointViewModel.Colors.Contains(c.Color, StringComparer.Ordinal) || !ValidAmplitude(c.Amplitude) || !ValidLevel(c.Offset)))
+            settings.RisingEdgeProperty is null || settings.ShowLegendProperty is null || settings.WidthProperty is null || settings.HeightProperty is null || settings.AspectProperty is null || settings.TitleProperty is null || settings.Subtitle is null || settings.SubtitleProperty is null ||
+            (settings.TitleFont is not null && string.IsNullOrWhiteSpace(settings.TitleFont)) || (settings.SubtitleFont is not null && string.IsNullOrWhiteSpace(settings.SubtitleFont)) || settings.TitleFontProperty is null || settings.SubtitleFontProperty is null ||
+            !MeterColorSource.IsValid(settings.TitleColor) || !MeterColorSource.IsValid(settings.SubtitleColor) || !MeterColorSource.IsValid(settings.BackColor) || !MeterColorSource.IsValid(settings.DisabledBackColor) || !MeterColorSource.IsValid(settings.BorderColor) || !MeterColorSource.IsValid(settings.ScaleColor) ||
+            !TitlePlacement.IsValid(settings.TitlePlacement) || !SubtitlePlacement.IsValid(settings.SubtitlePlacement) ||
+            !BorderWidthSource.IsValid(settings.BorderWidth) || settings.ShowScaleProperty is null || settings.HorizontalDivisionsProperty is null || settings.VerticalDivisionsProperty is null || !ValidDivisions(settings.HorizontalDivisions) || !ValidDivisions(settings.VerticalDivisions) ||
+            (settings.DirectTrigger.HasValue && !double.IsFinite(settings.DirectTrigger.Value)) || settings.Channels is null || settings.Channels.Any(c => c is null ||
+                c.InputProperty is null || c.ColorProperty is null || c.AmplitudeProperty is null || c.OffsetProperty is null || c.NameProperty is null ||
+                !ColorValue.TryParse(c.Color, out _) || (c.DirectInput.HasValue && !double.IsFinite(c.DirectInput.Value)) || !ValidAmplitude(c.Amplitude) || !ValidLevel(c.Offset)))
             throw new InvalidDataException("Invalid oscilloscope settings.");
         SetPlotSize(settings.PlotWidth, settings.PlotHeight);
         KeepAspectRatio = settings.KeepAspectRatio;
+        WidthProperty = settings.WidthProperty;
+        HeightProperty = settings.HeightProperty;
+        AspectProperty = settings.AspectProperty;
+        DirectTrigger = settings.DirectTrigger;
+        _title = settings.Title;
+        OnPropertyChanged(nameof(Title));
+        TitleProperty = settings.TitleProperty;
+        Subtitle = settings.Subtitle;
+        SubtitleProperty = settings.SubtitleProperty;
+        NotifyCaptions();
+        TitleFont = settings.TitleFont ?? System.Windows.SystemFonts.MessageFontFamily.Source;
+        SubtitleFont = settings.SubtitleFont ?? System.Windows.SystemFonts.MessageFontFamily.Source;
+        TitleFontProperty = settings.TitleFontProperty;
+        SubtitleFontProperty = settings.SubtitleFontProperty;
+        TitleColor.Load(settings.TitleColor); SubtitleColor.Load(settings.SubtitleColor);
+        TitlePlacement.Load(settings.TitlePlacement); SubtitlePlacement.Load(settings.SubtitlePlacement);
+        BackColor.Load(settings.BackColor); DisabledBackColor.Load(settings.DisabledBackColor); BorderColor.Load(settings.BorderColor);
+        BorderWidth.Load(settings.BorderWidth);
+        ScaleColor.Load(settings.ScaleColor);
+        ShowScale = settings.ShowScale; ShowScaleProperty = settings.ShowScaleProperty;
+        HorizontalDivisions = settings.HorizontalDivisions; HorizontalDivisionsProperty = settings.HorizontalDivisionsProperty;
+        VerticalDivisions = settings.VerticalDivisions; VerticalDivisionsProperty = settings.VerticalDivisionsProperty;
+        _horizontalDivisionsError = _verticalDivisionsError = ""; NotifyScale();
+        _widthError = _heightError = _speedError = _levelError = "";
+        NotifySize(); OnPropertyChanged(nameof(SpeedInputStatus)); OnPropertyChanged(nameof(TriggerLevelInputStatus));
         ShowLegend = settings.ShowLegend;
         ShowLegendProperty = settings.ShowLegendProperty;
         Speed = settings.Speed;
@@ -281,7 +339,8 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         foreach (var saved in settings.Channels)
             Channels.Add(new OscilloscopeChannel(ChannelChanged) { InputProperty = saved.InputProperty, Color = saved.Color,
                 ColorProperty = saved.ColorProperty, Amplitude = saved.Amplitude, AmplitudeProperty = saved.AmplitudeProperty,
-                Offset = saved.Offset, OffsetProperty = saved.OffsetProperty });
+                Offset = saved.Offset, OffsetProperty = saved.OffsetProperty, ChannelName = saved.ChannelName, NameProperty = saved.NameProperty, DirectInput = saved.DirectInput });
+        foreach (var channel in Channels) UpdateChannelName(channel);
         ResetSweep();
     }
     /// <summary>
@@ -305,15 +364,36 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         _variables.VariableChanged += OnVariableChanged;
         RefreshPropertyNames();
         NotifyLegendChanged();
+        NotifySize();
+        NotifyCaptions();
+        NotifyFonts();
+        TitlePlacement.NotifyResolved(); SubtitlePlacement.NotifyResolved();
+        foreach (var color in AppearanceColors) color.NotifyResolved();
+        BorderWidth.NotifyResolved();
+        NotifyScale();
+        foreach (var channel in Channels) UpdateChannelName(channel);
         ResetSweep();
         _timer.Start();
     }
 
     private void ChannelChanged(bool reset)
     {
+        foreach (var channel in Channels) UpdateChannelName(channel);
         if (reset) ResetSweep();
         DocumentDataChanged?.Invoke(this, EventArgs.Empty);
         PlotChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void UpdateChannelName(OscilloscopeChannel channel)
+    {
+        var name = channel.ChannelName;
+        var status = "";
+        if (channel.NameProperty.Length != 0)
+        {
+            if (PropertyBinding.TryGet<string>(_variables, channel.NameProperty, out var value) && value is not null) name = value;
+            else status = $"Property '{channel.NameProperty}' must be an available String; using the direct name.";
+        }
+        channel.UpdateName(name, status);
     }
 
     private void SettingsChanged()
@@ -334,13 +414,24 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     private void OnVariableChanged(object? sender, VariableChanged change)
     {
         var namesChanged = change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue;
-        if (!namesChanged && !PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) return;
+        if (!namesChanged && change.NewValue is not string && change.NewValue is not System.Drawing.Color && !PropertyBinding.IsAffected(ShowLegendProperty, change.Name) && !PropertyBinding.IsAffected(WidthProperty, change.Name) && !PropertyBinding.IsAffected(HeightProperty, change.Name) && !PropertyBinding.IsAffected(AspectProperty, change.Name) && !PropertyBinding.IsAffected(ShowScaleProperty, change.Name) && !PropertyBinding.IsAffected(HorizontalDivisionsProperty, change.Name) && !PropertyBinding.IsAffected(VerticalDivisionsProperty, change.Name) && !PropertyBinding.IsAffected(BorderWidth.PropertyName, change.Name)) return;
         var version = Volatile.Read(ref _version);
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
             if (namesChanged) RefreshPropertyNames();
             if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
+            if (PropertyBinding.IsAffected(WidthProperty, change.Name) || PropertyBinding.IsAffected(HeightProperty, change.Name) || PropertyBinding.IsAffected(AspectProperty, change.Name)) NotifySize();
+            if (TitlePlacement.IsAffected(change.Name)) TitlePlacement.NotifyResolved();
+            if (SubtitlePlacement.IsAffected(change.Name)) SubtitlePlacement.NotifyResolved();
+            if (PropertyBinding.IsAffected(TitleProperty, change.Name) || PropertyBinding.IsAffected(SubtitleProperty, change.Name)) NotifyCaptions();
+            if (PropertyBinding.IsAffected(TitleFontProperty, change.Name) || PropertyBinding.IsAffected(SubtitleFontProperty, change.Name)) NotifyFonts();
+            foreach (var color in AppearanceColors)
+                if (PropertyBinding.IsAffected(color.PropertyName, change.Name)) color.NotifyResolved();
+            if (PropertyBinding.IsAffected(BorderWidth.PropertyName, change.Name)) BorderWidth.NotifyResolved();
+            if (PropertyBinding.IsAffected(ScaleColor.PropertyName, change.Name) || PropertyBinding.IsAffected(ShowScaleProperty, change.Name) || PropertyBinding.IsAffected(HorizontalDivisionsProperty, change.Name) || PropertyBinding.IsAffected(VerticalDivisionsProperty, change.Name)) NotifyScale();
+            foreach (var channel in Channels)
+                if (PropertyBinding.IsAffected(channel.NameProperty, change.Name)) UpdateChannelName(channel);
         }
         if (_dispatcher.CheckAccess()) Apply();
         else _dispatcher.BeginInvoke(new Action(Apply));
@@ -368,7 +459,7 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         return null;
     }
 
-    private double? Number(string binding, double fallback) => string.IsNullOrWhiteSpace(binding) ? fallback : Number(binding);
+    private double? Number(string binding, double? fallback) => string.IsNullOrWhiteSpace(binding) ? fallback : Number(binding);
     private bool? Boolean(string binding, bool fallback) => string.IsNullOrWhiteSpace(binding) ? fallback :
         PropertyBinding.TryGet<bool>(_variables, binding, out var value) ? value : null;
 
@@ -383,8 +474,8 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         if (enabled is null) errors.Add("Trigger enabled property must be Boolean.");
         if (enabled == true && rising is null) errors.Add("Trigger edge property must be Boolean.");
         if (enabled == true && (level is null || !ValidLevel(level.Value))) errors.Add("Trigger level must be numeric and finite, between -1e12 and 1e12.");
-        var trigger = enabled == true ? Number(TriggerSource) : null;
-        if (enabled == true && trigger is null) errors.Add("Select an available numeric trigger source.");
+        var trigger = enabled == true ? Number(TriggerSource, DirectTrigger) : null;
+        if (enabled == true && trigger is null) errors.Add("Select an available numeric trigger source or enter a finite direct value.");
         foreach (var channel in Channels) UpdateChannel(channel);
         if (errors.Count != 0)
         {
@@ -394,15 +485,16 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
             return;
         }
 
+        var divisions = EffectiveHorizontalDivisions;
         var settings = enabled == true
-            ? new SweepSettings(speed!.Value, true, TriggerSource, level!.Value, rising!.Value)
-            : new SweepSettings(speed!.Value, false, "", 0, true);
+            ? new SweepSettings(speed!.Value, divisions, true, TriggerSource, level!.Value, rising!.Value)
+            : new SweepSettings(speed!.Value, divisions, false, "", 0, true);
         if (_sweepSettings != settings)
         {
             ResetSweep();
             _sweepSettings = settings;
         }
-        DisplayDuration = settings.Speed * 10;
+        DisplayDuration = settings.Speed * settings.Divisions;
         if (!settings.Enabled)
         {
             DisplayStart = now - DisplayDuration;
@@ -436,7 +528,7 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     {
         foreach (var channel in Channels)
         {
-            channel.Samples.Add(new ScopeSample(now, Number(channel.InputProperty)));
+            channel.Samples.Add(new ScopeSample(now, Number(channel.InputProperty, channel.DirectInput)));
             var remove = channel.Samples.FindIndex(sample => sample.Time >= cutoff);
             if (remove < 0) channel.Samples.Clear();
             else if (remove > 0) channel.Samples.RemoveRange(0, remove);
@@ -447,7 +539,7 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
     private void UpdateChannel(OscilloscopeChannel channel)
     {
         var errors = new List<string>();
-        if (Number(channel.InputProperty) is null) errors.Add("Select an available finite numeric input.");
+        if (Number(channel.InputProperty, channel.DirectInput) is null) errors.Add("Select an available numeric input or enter a finite direct value.");
         System.Drawing.Color? color = null;
         if (string.IsNullOrWhiteSpace(channel.ColorProperty))
         {
@@ -465,9 +557,9 @@ internal sealed partial class OscilloscopeViewModel : TreeItemNode, ITreeItemDoc
         channel.Status = string.Join(" ", errors);
     }
 
-    private readonly record struct SweepSettings(double Speed, bool Enabled, string Source, double Level, bool Rising);
+    private readonly record struct SweepSettings(double Speed, int Divisions, bool Enabled, string Source, double Level, bool Rising);
     private sealed record Settings(double Speed, string SpeedProperty, bool TriggerEnabled, string TriggerEnabledProperty,
-        string TriggerSource, double TriggerLevel, string TriggerLevelProperty, bool RisingEdge, string RisingEdgeProperty, List<ChannelSettings>? Channels, bool ShowLegend = false, string ShowLegendProperty = "", double PlotWidth = 500, double PlotHeight = 320, bool KeepAspectRatio = true);
+        string TriggerSource, double TriggerLevel, string TriggerLevelProperty, bool RisingEdge, string RisingEdgeProperty, List<ChannelSettings>? Channels, bool ShowLegend = false, string ShowLegendProperty = "", double PlotWidth = 500, double PlotHeight = 320, bool KeepAspectRatio = true, string WidthProperty = "", string HeightProperty = "", string AspectProperty = "", double? DirectTrigger = null, string? Title = null, string TitleProperty = "", string Subtitle = "", string SubtitleProperty = "", string? TitleFont = null, string TitleFontProperty = "", string? SubtitleFont = null, string SubtitleFontProperty = "", MeterColorSettings? TitleColor = null, MeterColorSettings? SubtitleColor = null, MeterColorSettings? BackColor = null, MeterColorSettings? DisabledBackColor = null, MeterColorSettings? BorderColor = null, MeterColorSettings? ScaleColor = null, bool ShowScale = true, string ShowScaleProperty = "", int HorizontalDivisions = 10, string HorizontalDivisionsProperty = "", int VerticalDivisions = 8, string VerticalDivisionsProperty = "", BorderWidthSettings? BorderWidth = null, CaptionPlacementSettings? TitlePlacement = null, CaptionPlacementSettings? SubtitlePlacement = null);
     private sealed record ChannelSettings(string InputProperty, string Color, string ColorProperty, double Amplitude,
-        string AmplitudeProperty, double Offset, string OffsetProperty);
+        string AmplitudeProperty, double Offset, string OffsetProperty, string? ChannelName = null, string NameProperty = "", double? DirectInput = null);
 }

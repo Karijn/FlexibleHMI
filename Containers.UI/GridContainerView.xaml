@@ -6,12 +6,25 @@
         <local:GridDimensionConverter x:Key="GridDimension" />
         <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
     </UserControl.Resources>
-    <Grid AllowDrop="True" Background="Transparent"
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <Border x:Name="OuterSurface" Grid.RowSpan="5" Background="{Binding OuterColor.Effective}" IsHitTestVisible="False" />
+    <Grid Grid.Row="{Binding Title.TitleRow}" Width="{Binding ActualWidth, ElementName=GridContent}" HorizontalAlignment="Center" IsHitTestVisible="False">
+    <TextBlock x:Name="TitleText" Text="{Binding Title.Effective}" FontWeight="SemiBold" HorizontalAlignment="{Binding Title.Alignment}" TextTrimming="CharacterEllipsis">
+        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="FontSize" Value="16" /><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding Title.FontConfigured}" Value="True"><Setter Property="FontFamily" Value="{Binding Title.EffectiveFont}" /></DataTrigger><DataTrigger Binding="{Binding Title.SizeConfigured}" Value="True"><Setter Property="FontSize" Value="{Binding Title.EffectiveSize}" /></DataTrigger><DataTrigger Binding="{Binding Title.Color.Configured}" Value="True"><Setter Property="Foreground" Value="{Binding Title.Color.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+    </TextBlock>
+    </Grid>
+    <Grid Grid.Row="{Binding Subtitle.SubtitleRow}" Width="{Binding ActualWidth, ElementName=GridContent}" HorizontalAlignment="Center" IsHitTestVisible="False">
+    <TextBlock x:Name="SubtitleText" Text="{Binding Subtitle.Effective}" HorizontalAlignment="{Binding Subtitle.Alignment}" TextTrimming="CharacterEllipsis">
+        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding Subtitle.FontConfigured}" Value="True"><Setter Property="FontFamily" Value="{Binding Subtitle.EffectiveFont}" /></DataTrigger><DataTrigger Binding="{Binding Subtitle.SizeConfigured}" Value="True"><Setter Property="FontSize" Value="{Binding Subtitle.EffectiveSize}" /></DataTrigger><DataTrigger Binding="{Binding Subtitle.Color.Configured}" Value="True"><Setter Property="Foreground" Value="{Binding Subtitle.Color.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+    </TextBlock>
+    </Grid>
+    <Grid x:Name="GridContent" Grid.Row="2" AllowDrop="True" Background="Transparent"
           Width="{Binding Width, Converter={StaticResource GridDimension}}"
           Height="{Binding Height, Converter={StaticResource GridDimension}}"
           MinWidth="{Binding Width, Converter={StaticResource GridDimension}, ConverterParameter=Minimum}"
           MinHeight="{Binding Height, Converter={StaticResource GridDimension}, ConverterParameter=Minimum}"
           DragOver="Grid_DragOver" Drop="Grid_Drop">
+        <Border x:Name="GridBackground" Background="{Binding BackgroundColor.Effective}" CornerRadius="{Binding CornerRadius.Radius}" IsHitTestVisible="False" />
         <ItemsControl x:Name="Cells" ItemsSource="{Binding Cells}">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -58,7 +71,9 @@
                 </Style>
             </TextBlock.Style>
         </TextBlock>
+        <Border x:Name="GridBorder" BorderBrush="{Binding BorderColor.Effective}" BorderThickness="{Binding BorderWidth.Thickness}" CornerRadius="{Binding CornerRadius.Radius}" IsHitTestVisible="False" />
         <Canvas x:Name="TrackGrippers" ClipToBounds="True"
                 Visibility="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanVisibility}, FallbackValue=Collapsed}" />
+    </Grid>
     </Grid>
 </UserControl>

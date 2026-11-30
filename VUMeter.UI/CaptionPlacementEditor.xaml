@@ -1,0 +1,16 @@
+<UserControl x:Class="VUMeter.UI.CaptionPlacementEditor"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI">
+    <StackPanel>
+        <TextBlock Text="Placement" />
+        <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+            <controls:PropertyValueSelector Kind="String" HideDirectEditor="True" Variables="{Binding Variables}" PropertyName="{Binding PropertyName, Mode=TwoWay}" LiteralValue="{Binding Value}" />
+            <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Choices}" SelectedItem="{Binding Value, Mode=TwoWay}">
+                <ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding PropertyName}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ComboBox.Style>
+            </ComboBox>
+        </Grid>
+        <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
+    </StackPanel>
+</UserControl>

@@ -13,6 +13,8 @@
     <ProjectReference Include="..\Containers\Containers.csproj" />
     <ProjectReference Include="..\Containers.Interfaces\Containers.Interfaces.csproj" />
     <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
+    <ProjectReference Include="..\Controls.UI\Controls.UI.csproj" />
+    <ProjectReference Include="..\PropertyManager.Interfaces\PropertyManager.Interfaces.csproj" />
   </ItemGroup>
 
 </Project>

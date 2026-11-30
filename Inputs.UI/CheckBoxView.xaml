@@ -1,8 +1,12 @@
 <UserControl x:Class="Inputs.UI.CheckBoxView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Inputs.UI"
              xmlns:slider="clr-namespace:Inputs.UI.Slider">
-    <slider:SliderLayout x:Name="ControlLayout" PreferredWidth="{Binding CheckBoxWidth}" PreferredHeight="{Binding CheckBoxHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <local:InputCaptionView />
+    <local:InputCaptionView Grid.Row="2" IsBelow="True" />
+    <slider:SliderLayout Grid.Row="1" x:Name="ControlLayout" PreferredWidth="{Binding CheckBoxWidth}" PreferredHeight="{Binding CheckBoxHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
         <Grid x:Name="CheckBoxContent" ClipToBounds="True">
             <CheckBox x:Name="InputCheckBox" Content="{Binding Name}" IsChecked="{Binding BooleanValue, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                       IsEnabled="{Binding IsAvailable}" VerticalContentAlignment="Center" />
@@ -24,4 +28,5 @@
             </Thumb>
         </Grid>
     </slider:SliderLayout>
+    </Grid>
 </UserControl>

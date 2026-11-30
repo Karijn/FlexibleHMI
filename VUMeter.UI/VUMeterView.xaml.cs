@@ -13,6 +13,8 @@ namespace VUMeter.UI
         public VUMeterView()
         {
             InitializeComponent();
+            DataContextChanged += (_, _) => { if (IsLoaded) AttachScaleModel(); };
+            Unloaded += (_, _) => DetachScaleModel();
             _ = new PlotResizeController(this, MeterLayout, ResizeGrip);
         }
     }

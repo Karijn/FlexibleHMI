@@ -108,15 +108,16 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     protected InputViewModelBase(IVariableHandler variables, string title)
     {
         Variables = variables;
+        Title = new InputCaptionSource(variables, 16, SettingsChanged);
+        Subtitle = new InputCaptionSource(variables, 12, SettingsChanged);
         Name = title;
         Description = "Property-bound input control";
         Image = TreeItemOption.CreateDiamondImage(Colors.SteelBlue);
     }
 
-    protected IVariableHandler Variables
-    {
-        get;
-    }
+    public IVariableHandler Variables { get; }
+    public InputCaptionSource Title { get; }
+    public InputCaptionSource Subtitle { get; }
     public override int MaxChildren => 0;
     public override string ChildRule => "No children";
     public override bool CanAcceptChildren => false;
@@ -124,11 +125,13 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     public ObservableCollection<string> PropertyNames { get; } = [];
 
     public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        this is JoystickViewModel
+        (this is JoystickViewModel
             ? PropertyReference.From((PropertyName, "Input"), (SavedYPropertyName, "Y input"), (SavedCenterProperty, "X center"), (SavedYCenterProperty, "Y center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "X scale steps"), (SavedYScaleStepsProperty, "Y scale steps"))
             : this is NumericInputViewModel
                 ? PropertyReference.From((PropertyName, "Input"), (SavedCenterProperty, "Center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "Scale steps"))
-                : PropertyReference.From((PropertyName, "Input")),
+                : PropertyReference.From((PropertyName, "Input")))
+        .Concat(PropertyReference.From((Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.PlacementProperty, "Title placement"), (Title.Color.PropertyName, "Title color"),
+            (Subtitle.PropertyName, "Subtitle"), (Subtitle.FontProperty, "Subtitle font"), (Subtitle.SizeProperty, "Subtitle font size"), (Subtitle.PlacementProperty, "Subtitle placement"), (Subtitle.Color.PropertyName, "Subtitle color"))),
         name => PropertyBinding.GetRootName(Variables, name));
 
     public string PropertyName
@@ -202,6 +205,8 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
                 RefreshNames();
             if (IsRelevantVariable(change.Name))
                 RefreshValue();
+            if (Title.IsAffected(change.Name)) Title.NotifyResolved();
+            if (Subtitle.IsAffected(change.Name)) Subtitle.NotifyResolved();
         }
         if (_dispatcher.CheckAccess())
             Apply();
@@ -224,6 +229,8 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
         Variables.VariableChanged += OnVariableChanged;
         RefreshNames();
         RefreshValue();
+        Title.NotifyResolved();
+        Subtitle.NotifyResolved();
     }
 
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(
@@ -235,7 +242,7 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
             this is ComboBoxViewModel ? SavedComboBoxWidth : null, this is ComboBoxViewModel ? SavedComboBoxHeight : null, this is ComboBoxViewModel ? SavedComboBoxKeepAspectRatio : null,
             this is RadioButtonSetViewModel ? SavedRadioButtonSetWidth : null, this is RadioButtonSetViewModel ? SavedRadioButtonSetHeight : null, this is RadioButtonSetViewModel ? SavedRadioButtonSetKeepAspectRatio : null,
             this is OnOffButtonViewModel ? SavedOnOffButtonWidth : null, this is OnOffButtonViewModel ? SavedOnOffButtonHeight : null, this is OnOffButtonViewModel ? SavedOnOffButtonKeepAspectRatio : null,
-            this is ComboBoxViewModel ? SavedComboBoxKeepDefaultHeight : null));
+            this is ComboBoxViewModel ? SavedComboBoxKeepDefaultHeight : null, Title.Save(), Subtitle.Save()));
 
     public void LoadDocumentData(JsonElement data)
     {
@@ -268,6 +275,7 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
             (settings.RadioButtonSetHeight is double radioHeight && (!double.IsFinite(radioHeight) || radioHeight < 1 || radioHeight > 10000)) ||
             (settings.OnOffButtonWidth is double onOffWidth && (!double.IsFinite(onOffWidth) || onOffWidth < 1 || onOffWidth > 10000)) ||
             (settings.OnOffButtonHeight is double onOffHeight && (!double.IsFinite(onOffHeight) || onOffHeight < 1 || onOffHeight > 10000)) ||
+            !InputCaptionSource.IsValid(settings.Title) || !InputCaptionSource.IsValid(settings.Subtitle) ||
             !Enum.IsDefined(settings.GuideLineMode))
             throw new InvalidDataException("Invalid input settings, range, center, or scale settings.");
 
@@ -346,6 +354,8 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
         SavedYPropertyName = yPropertyName;
         SavedOptionsText = settings.OptionsText;
         PropertyName = settings.PropertyName;
+        Title.Load(settings.Title);
+        Subtitle.Load(settings.Subtitle);
         SettingsLoaded();
         RefreshValue();
         if (additionalSettingsChanged)
@@ -380,5 +390,6 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? OnOffButtonWidth = null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] double? OnOffButtonHeight = null,
         [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? OnOffButtonKeepAspectRatio = null,
-        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? ComboBoxKeepDefaultHeight = null);
+        [property: System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)] bool? ComboBoxKeepDefaultHeight = null,
+        InputCaptionSettings? Title = null, InputCaptionSettings? Subtitle = null);
 }

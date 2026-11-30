@@ -485,6 +485,7 @@ public partial class MainWindow : Window
 
     private void RightPanel_Collapsed(object sender, RoutedEventArgs e)
     {
+        if (!ReferenceEquals(e.OriginalSource, sender)) return;
         ViewModel.RightPanelWidth = RightPanelColumn.ActualWidth;
         RightPanelColumn.Width = GridLength.Auto;
         ViewModel.StatusText = "Right panel closed";
@@ -492,6 +493,7 @@ public partial class MainWindow : Window
 
     private void RightPanel_Expanded(object sender, RoutedEventArgs e)
     {
+        if (!ReferenceEquals(e.OriginalSource, sender)) return;
         RightPanelColumn.Width = new GridLength(ViewModel.RightPanelWidth);
         ViewModel.StatusText = "Right panel opened";
     }

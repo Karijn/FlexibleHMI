@@ -4,7 +4,10 @@
              xmlns:local="clr-namespace:Inputs.UI"
              xmlns:joystick="clr-namespace:Inputs.UI.JoyStick"
              xmlns:slider="clr-namespace:Inputs.UI.Slider">
-    <slider:SliderLayout x:Name="ControlLayout" PreferredWidth="{Binding JoystickWidth}" PreferredHeight="{Binding JoystickHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <local:InputCaptionView />
+    <local:InputCaptionView Grid.Row="2" IsBelow="True" />
+    <slider:SliderLayout Grid.Row="1" x:Name="ControlLayout" PreferredWidth="{Binding JoystickWidth}" PreferredHeight="{Binding JoystickHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
         <Grid x:Name="JoystickContent" ClipToBounds="True">
                 <joystick:JoystickControl x:Name="InputJoystick"
                                           Minimum="{Binding Minimum}"
@@ -46,4 +49,5 @@
             </Thumb>
         </Grid>
     </slider:SliderLayout>
+    </Grid>
 </UserControl>

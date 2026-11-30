@@ -115,6 +115,7 @@
             <TextBox x:Name="SliderHeightEditor" Text="{Binding SliderHeight, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
             <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=SliderHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
             <CheckBox x:Name="KeepAspectRatioEditor" Content="Keep slider aspect ratio" IsChecked="{Binding KeepAspectRatio}" />
+            <inputs:InputCaptionEditors />
         </StackPanel>
     </Grid>
     </ScrollViewer>

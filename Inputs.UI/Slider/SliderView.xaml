@@ -3,7 +3,10 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:Inputs.UI"
              xmlns:slider="clr-namespace:Inputs.UI.Slider">
-    <slider:SliderLayout x:Name="ControlLayout" PreferredWidth="{Binding SliderWidth}" PreferredHeight="{Binding SliderHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+    <Grid><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+    <local:InputCaptionView />
+    <local:InputCaptionView Grid.Row="2" IsBelow="True" />
+    <slider:SliderLayout Grid.Row="1" x:Name="ControlLayout" PreferredWidth="{Binding SliderWidth}" PreferredHeight="{Binding SliderHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
         <Grid x:Name="SliderContent" ClipToBounds="True">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
@@ -70,4 +73,5 @@
             </Thumb>
         </Grid>
     </slider:SliderLayout>
+    </Grid>
 </UserControl>

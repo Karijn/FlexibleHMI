@@ -1,18 +1,23 @@
 using Containers.Interfaces;
 using FlexibleHMI.Interfaces;
+using PropertyManager.Interfaces;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Threading;
 
 namespace Containers.UI;
 
 /// <summary>A container that arranges its child controls in a grid with configurable placement per control.</summary>
-internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IGridDropTarget
+internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IGridDropTarget, IDocumentItemDetached, IPropertyUsageProvider
 {
     private readonly Queue<GridCellPlacement> _pending = new();
+    private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
+    private bool _detached = true;
+    private int _version;
     private int _rowCount = 2;
     private int _columnCount = 2;
     private bool _showGrid;
@@ -22,8 +27,16 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
     private double _width;
     private double _height;
 
-    public GridContainerViewModel()
+    public GridContainerViewModel(IVariableHandler variables)
     {
+        Variables = variables ?? throw new ArgumentNullException(nameof(variables));
+        Title = new(variables, 16, NotifyDocumentChanged);
+        Subtitle = new(variables, SystemFonts.MessageFontSize, NotifyDocumentChanged);
+        OuterColor = new(variables, "Transparent", NotifyDocumentChanged);
+        BackgroundColor = new(variables, "Transparent", NotifyDocumentChanged);
+        BorderColor = new(variables, "Black", NotifyDocumentChanged);
+        BorderWidth = new(variables, "border width", NotifyDocumentChanged);
+        CornerRadius = new(variables, "corner radius", NotifyDocumentChanged);
         Name = "Grid Container";
         Description = "Holds controls in rows and columns.";
         Image = TreeItemOption.CreateDiamondImage(Colors.Goldenrod);
@@ -33,6 +46,36 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
     }
 
     public event EventHandler? DocumentDataChanged;
+    public IVariableHandler Variables { get; }
+    public GridCaptionSource Title { get; }
+    public GridCaptionSource Subtitle { get; }
+    public GridColorSource OuterColor { get; }
+    public GridColorSource BackgroundColor { get; }
+    public GridColorSource BorderColor { get; }
+    public GridLengthSource BorderWidth { get; }
+    public GridLengthSource CornerRadius { get; }
+    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+        PropertyReference.From((Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.PlacementProperty, "Title placement"), (Title.Color.PropertyName, "Title color"),
+            (Subtitle.PropertyName, "Subtitle"), (Subtitle.FontProperty, "Subtitle font"), (Subtitle.SizeProperty, "Subtitle font size"), (Subtitle.PlacementProperty, "Subtitle placement"), (Subtitle.Color.PropertyName, "Subtitle color"),
+            (OuterColor.PropertyName, "Outer color"), (BackgroundColor.PropertyName, "Background color"), (BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"), (CornerRadius.PropertyName, "Corner radius")),
+        name => PropertyBinding.GetRootName(Variables, name));
+    private void OnVariableChanged(object? sender, VariableChanged change)
+    {
+        var version = Volatile.Read(ref _version);
+        void Apply()
+        {
+            if (_detached || version != Volatile.Read(ref _version)) return;
+            if (Title.IsAffected(change.Name)) Title.NotifyResolved();
+            if (Subtitle.IsAffected(change.Name)) Subtitle.NotifyResolved();
+            foreach (var color in new[] { OuterColor, BackgroundColor, BorderColor })
+                if (PropertyBinding.IsAffected(color.PropertyName, change.Name)) color.NotifyResolved();
+            foreach (var length in new[] { BorderWidth, CornerRadius })
+                if (PropertyBinding.IsAffected(length.PropertyName, change.Name)) length.NotifyResolved();
+        }
+        if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
+    }
+    public void OnDocumentItemDetached() { if (_detached) return; _detached = true; Interlocked.Increment(ref _version); Variables.VariableChanged -= OnVariableChanged; }
+    public void OnDocumentItemReattached() { if (!_detached) return; _detached = false; Interlocked.Increment(ref _version); Variables.VariableChanged += OnVariableChanged; Title.NotifyResolved(); Subtitle.NotifyResolved(); OuterColor.NotifyResolved(); BackgroundColor.NotifyResolved(); BorderColor.NotifyResolved(); BorderWidth.NotifyResolved(); CornerRadius.NotifyResolved(); }
 
     public override string Kind => GridContainerCreator.KindName;
     public override int MaxChildren => -1;
@@ -204,7 +247,7 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
 
     public override TreeItemNode Copy()
     {
-        var copy = new GridContainerViewModel();
+        var copy = new GridContainerViewModel(Variables);
         Copy(copy);
         copy.LoadDocumentData(SaveDocumentData());
         return copy;
@@ -212,14 +255,17 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
 
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(RowCount, ColumnCount,
         Cells.Select(cell => new CellSettings(cell.Row, cell.Column, cell.RowSpan, cell.ColumnSpan)).ToList(), ShowGrid, Width, Height, ShowGrabber,
-        EqualColumnWidths, EqualRowHeights, RowTracks.Select(track => track.Size).ToList(), ColumnTracks.Select(track => track.Size).ToList()));
+        EqualColumnWidths, EqualRowHeights, RowTracks.Select(track => track.Size).ToList(), ColumnTracks.Select(track => track.Size).ToList(), Title.Save(), Subtitle.Save(),
+        OuterColor.Save(), BackgroundColor.Save(), BorderColor.Save(), BorderWidth.Save(), CornerRadius.Save()));
 
     public void LoadDocumentData(JsonElement data)
     {
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid grid container settings.");
         if (settings.RowCount < 1 || settings.RowCount > GridLimits.MaxRows || settings.ColumnCount < 1 || settings.ColumnCount > GridLimits.MaxColumns ||
-            !double.IsFinite(settings.Width) || settings.Width < 0 || !double.IsFinite(settings.Height) || settings.Height < 0)
-            throw new InvalidDataException("Invalid grid container size.");
+            !double.IsFinite(settings.Width) || settings.Width < 0 || !double.IsFinite(settings.Height) || settings.Height < 0 || !GridCaptionSource.IsValid(settings.Title) || !GridCaptionSource.IsValid(settings.Subtitle))
+            throw new InvalidDataException("Invalid grid container size or captions.");
+        if (!GridColorSource.IsValid(settings.OuterColor) || !GridColorSource.IsValid(settings.BackgroundColor) || !GridColorSource.IsValid(settings.BorderColor) || !GridLengthSource.IsValid(settings.BorderWidth) || !GridLengthSource.IsValid(settings.CornerRadius))
+            throw new InvalidDataException("Invalid grid container appearance.");
 
         var placements = (settings.Cells ?? []).Select(cell => cell is null
             ? throw new InvalidDataException("Invalid grid container cell.")
@@ -241,6 +287,8 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
         ShowGrabber = settings.ShowGrabber;
         EqualColumnWidths = settings.EqualColumnWidths;
         EqualRowHeights = settings.EqualRowHeights;
+        Title.Load(settings.Title); Subtitle.Load(settings.Subtitle);
+        OuterColor.Load(settings.OuterColor); BackgroundColor.Load(settings.BackgroundColor); BorderColor.Load(settings.BorderColor); BorderWidth.Load(settings.BorderWidth); CornerRadius.Load(settings.CornerRadius);
 
         // Children are attached after their container's data is loaded, so unmatched placements wait for them.
         _pending.Clear();
@@ -261,6 +309,7 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
 
     private sealed record Settings(int RowCount, int ColumnCount, List<CellSettings>? Cells, bool ShowGrid = false,
         double Width = 0, double Height = 0, bool ShowGrabber = true, bool EqualColumnWidths = true, bool EqualRowHeights = true,
-        List<string>? RowSizes = null, List<string>? ColumnSizes = null);
+        List<string>? RowSizes = null, List<string>? ColumnSizes = null, GridCaptionSettings? Title = null, GridCaptionSettings? Subtitle = null,
+        GridColorSettings? OuterColor = null, GridColorSettings? BackgroundColor = null, GridColorSettings? BorderColor = null, GridLengthSettings? BorderWidth = null, GridLengthSettings? CornerRadius = null);
     private sealed record CellSettings(int Row, int Column, int RowSpan, int ColumnSpan);
 }
