@@ -14,6 +14,7 @@
     <ProjectReference Include="..\FlexibleHMI\FlexibleHMI.csproj" />
     <ProjectReference Include="..\FunctionGenerator.UI\FunctionGenerator.UI.csproj" />
     <ProjectReference Include="..\Inputs.UI\Inputs.UI.csproj" />
+    <ProjectReference Include="..\PotmeterControl\PotmeterControl.csproj" />
     <ProjectReference Include="..\PropertyManager\PropertyManager.csproj" />
     <ProjectReference Include="..\PropertyManager.UI\PropertyManager.UI.csproj" />
     <ProjectReference Include="..\VUMeter.UI\VUMeter.UI.csproj" />

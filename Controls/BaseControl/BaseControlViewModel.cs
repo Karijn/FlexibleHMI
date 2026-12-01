@@ -1,3 +1,4 @@
+﻿using Controls.Interfaces;
 using FlexibleHMI.Interfaces;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -22,10 +23,17 @@ public partial class BaseControlViewModel : TreeItemNode, ITreeItemDocumentData,
 
     public BaseControlViewModel() : this(null) { }
 
-    public BaseControlViewModel(PropertyManager.Interfaces.IVariableHandler? variables)
+    public BaseControlViewModel(PropertyManager.Interfaces.IVariableHandler? variables) : this(variables, true) { }
+
+    protected BaseControlViewModel(PropertyManager.Interfaces.IVariableHandler? variables, bool bindDefaults)
     {
         Variables = variables;
         InitializeBindings();
+        if (variables is not null && bindDefaults)
+        {
+            BaseControlDefaults.EnsureDefaults(variables);
+            foreach (var setting in BaseControlDefaults.Settings) Bindings[setting].PropertyName = BaseControlDefaults.GetPropertyName(setting);
+        }
         Name = "Base control";
         Description = "Base control";
         Image = TreeItemOption.CreateDiamondImage(Colors.SteelBlue);
@@ -67,8 +75,22 @@ public partial class BaseControlViewModel : TreeItemNode, ITreeItemDocumentData,
     {
         base.OnPropertyChanged(e);
         if (e.PropertyName is not null && Bindings is not null && Bindings.TryGetValue(e.PropertyName, out var binding)) binding.NotifyResolved();
-        if (!_loading && e.PropertyName is not (nameof(Name) or nameof(Description) or nameof(IsCurrent) or nameof(IsExpanded)))
+        if (!_loading && e.PropertyName is not null && Bindings is not null && Bindings.ContainsKey(e.PropertyName))
             DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    protected void RaiseDocumentDataChanged() { if (!_loading) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
+
+    /// <summary>Sets Width and Height together without applying the aspect ratio.</summary>
+    protected void SetSizeDirect(double width, double height)
+    {
+        if (!double.IsFinite(width) || width < 0) throw new ArgumentOutOfRangeException(nameof(width));
+        if (!double.IsFinite(height) || height < 0) throw new ArgumentOutOfRangeException(nameof(height));
+        bool widthChanged = !_width.Equals(width), heightChanged = !_height.Equals(height);
+        _width = width;
+        _height = height;
+        if (widthChanged) OnPropertyChanged(nameof(Width));
+        if (heightChanged) OnPropertyChanged(nameof(Height));
     }
 
     private void SetSize(double value, bool isWidth)

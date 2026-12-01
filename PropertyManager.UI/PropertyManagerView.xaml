@@ -4,6 +4,8 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:PropertyManager.UI"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker"
              d:DataContext="{d:DesignInstance Type=local:PropertyManagerViewModel}"
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800"
@@ -122,7 +124,41 @@
                 <TextBlock Margin="0,0,0,4" Text="Value" />
                 <TextBlock Margin="0,0,0,6" TextWrapping="Wrap"
                            Text="Colors use names or hex (#RRGGBB or #AARRGGBB). Enter structs as JSON objects and arrays as JSON arrays; color fields and elements use JSON strings." />
-                <TextBox Padding="6" MinHeight="90" AcceptsReturn="True" TextWrapping="Wrap"
+                <CheckBox x:Name="FontEditorToggle" Margin="0,0,0,6" Content="Edit as font family" IsChecked="{Binding UseFontEditor, Mode=TwoWay}">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers><DataTrigger Binding="{Binding SelectedType}" Value="String"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+                <CheckBox x:Name="PlacementEditorToggle" Margin="0,0,0,6" Content="Edit as placement" IsChecked="{Binding UsePlacementEditor, Mode=TwoWay}">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers><DataTrigger Binding="{Binding SelectedType}" Value="String"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+                <ComboBox x:Name="FontEditor" Margin="0,0,0,10" Padding="6" IsEditable="True"
+                          ItemsSource="{Binding FontFamilies}" Text="{Binding ValueInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers><DataTrigger Binding="{Binding IsFontValueEditor}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
+                <ComboBox x:Name="PlacementEditor" Margin="0,0,0,10" Padding="6" IsEditable="True"
+                          ItemsSource="{Binding Placements}" Text="{Binding ValueInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <ComboBox.Style>
+                        <Style TargetType="ComboBox">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers><DataTrigger Binding="{Binding IsPlacementValueEditor}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </ComboBox.Style>
+                </ComboBox>
+                <TextBox x:Name="ValueEditor" Padding="6" MinHeight="90" AcceptsReturn="True" TextWrapping="Wrap"
                          VerticalScrollBarVisibility="Auto"
                          Text="{Binding ValueInput, UpdateSourceTrigger=PropertyChanged}">
                     <TextBox.Style>
@@ -131,10 +167,32 @@
                                 <DataTrigger Binding="{Binding SelectedType}" Value="Boolean">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
+                                <DataTrigger Binding="{Binding SelectedType}" Value="Color">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsFontValueEditor}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsPlacementValueEditor}" Value="True">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </TextBox.Style>
                 </TextBox>
+                <controls:SingleColorPicker x:Name="ColorEditor" Width="120" Height="28" HorizontalAlignment="Left" Margin="0,0,0,10"
+                                            colorpicker:PickerControlBase.SelectedColor="{Binding ColorInput, Mode=TwoWay}">
+                    <controls:SingleColorPicker.Style>
+                        <Style TargetType="controls:SingleColorPicker">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding SelectedType}" Value="Color">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </controls:SingleColorPicker.Style>
+                </controls:SingleColorPicker>
                 <CheckBox Margin="0,0,0,10" Content="True"
                           IsChecked="{Binding BooleanValue, Mode=TwoWay}">
                     <CheckBox.Style>

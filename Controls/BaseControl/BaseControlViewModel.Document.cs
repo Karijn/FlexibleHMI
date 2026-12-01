@@ -1,13 +1,14 @@
 using System.IO;
 using System.Text.Json;
 using System.Windows.Media;
+using Controls.Interfaces;
 using FlexibleHMI.Interfaces;
 
 namespace Controls.UI;
 
 public partial class BaseControlViewModel
 {
-    public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(
+    public virtual JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(
         Title, TitleFont.Source, TitleFontSize, TitlePlacement, TitleColor.ToString(),
         SubTitle, SubTitleFont.Source, SubTitleFontSize, SubTitlePlacement, SubTitleColor.ToString(),
         BackgroundColor.ToString(), DisabledBackgroundColor.ToString(), BorderColor.ToString(), BorderWidth, BorderCornerRadius,
@@ -15,7 +16,7 @@ public partial class BaseControlViewModel
         double.IsNaN(Width) ? null : Width, double.IsNaN(Height) ? null : Height, KeepAspectRatio,
         BindingSources.Where(binding => binding.PropertyName.Length > 0).ToDictionary(binding => binding.Name, binding => binding.PropertyName)));
 
-    public void LoadDocumentData(JsonElement data)
+    public virtual void LoadDocumentData(JsonElement data)
     {
         Settings settings;
         BaseControlViewModel candidate;

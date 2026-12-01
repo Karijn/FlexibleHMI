@@ -603,7 +603,7 @@ public partial class MainWindowViewModel : ObservableObject
             DropStatus = StatusMessage;
             return;
         }
-
+        isNotInLoadingDocument = false;
         OpenDocument(_userSettingsService.LastDocumentPath);
     }
 
@@ -631,7 +631,7 @@ public partial class MainWindowViewModel : ObservableObject
                 return;
             }
 
-            if ((IsDirty || HasManagerChanges() || RootItems.Any(item => !IsRequiredManager(item.Kind)) || _treeDocumentProperties.GetProperties().Count > 0) && !_confirmationService.Confirm(
+            if ((IsDirty || HasManagerChanges() || RootItems.Any(item => !IsRequiredManager(item.Kind)) /*|| _treeDocumentProperties.GetProperties().Count > 0*/) && !_confirmationService.Confirm(
                     "Replace the current tree and properties with the opened document? This cannot be undone.",
                     "Open document"))
             {
@@ -710,6 +710,7 @@ public partial class MainWindowViewModel : ObservableObject
                 }
             }
         }
+        isNotInLoadingDocument = true;
     }
 
     private static bool IsRequiredManager(string kind) => RequiredManagerKinds.Contains(kind, StringComparer.Ordinal);
@@ -743,9 +744,10 @@ public partial class MainWindowViewModel : ObservableObject
 
     private bool HasManagerChanges() => !_savedManagerData.SequenceEqual(GetManagerData(), StringComparer.Ordinal);
 
+    bool isNotInLoadingDocument = true;
     private void OnDocumentPropertiesChanged(object? sender, EventArgs e)
     {
-        IsDirty = true;
+        IsDirty = isNotInLoadingDocument;
     }
 
     private void ScheduleAutoSave()

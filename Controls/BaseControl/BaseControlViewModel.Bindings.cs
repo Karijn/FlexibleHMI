@@ -48,11 +48,14 @@ public partial class BaseControlViewModel
     }
 
     internal void BindingChanged() { if (!_loading) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
-    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        BindingSources.Where(binding => binding.PropertyName.Length > 0).Select(binding => new PropertyReference(binding.PropertyName, binding.Name)),
+    protected IEnumerable<PropertyReference> GetBindingReferences() =>
+        BindingSources.Where(binding => binding.PropertyName.Length > 0).Select(binding => new PropertyReference(binding.PropertyName, binding.Name));
+
+    public virtual IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+        GetBindingReferences(),
         name => Variables is null ? null : PropertyBinding.GetRootName(Variables, name));
 
-    public void OnDocumentItemDetached()
+    public virtual void OnDocumentItemDetached()
     {
         if (_detached) return;
         _detached = true;
@@ -60,7 +63,7 @@ public partial class BaseControlViewModel
         if (Variables is not null) Variables.VariableChanged -= OnVariableChanged;
     }
 
-    public void OnDocumentItemReattached()
+    public virtual void OnDocumentItemReattached()
     {
         if (!_detached) return;
         _detached = false;

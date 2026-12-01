@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using PropertyManager.Interfaces;
 
 namespace VUMeter.UI;
@@ -14,15 +14,15 @@ internal sealed partial class OscilloscopeViewModel
     private string _horizontalDivisionsError = "";
     private string _verticalDivisionsError = "";
 
-    public bool ShowScale { get => _showScale; set { if (SetProperty(ref _showScale, value)) { NotifyScale(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
-    public string ShowScaleProperty { get => _showScaleProperty; set { if (SetProperty(ref _showScaleProperty, value?.Trim() ?? "")) { NotifyScale(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public bool ShowScale { get => _showScale; set { if (SetProperty(ref _showScale, value)) { NotifyScale(); RaiseDocumentDataChanged(); } } }
+    public string ShowScaleProperty { get => _showScaleProperty; set { if (SetProperty(ref _showScaleProperty, value?.Trim() ?? "")) { NotifyScale(); RaiseDocumentDataChanged(); } } }
     public bool EffectiveShowScale => ShowScaleProperty.Length == 0 ? ShowScale : PropertyBinding.TryGet<bool>(_variables, ShowScaleProperty, out var value) && value;
     public string ShowScaleStatus => ShowScaleProperty.Length != 0 && !PropertyBinding.TryGet<bool>(_variables, ShowScaleProperty, out _) ? $"Property '{ShowScaleProperty}' must be an available Boolean; scale is hidden." : "";
 
     public int HorizontalDivisions { get => _horizontalDivisions; set => SetDivisions(value, true); }
     public int VerticalDivisions { get => _verticalDivisions; set => SetDivisions(value, false); }
-    public string HorizontalDivisionsProperty { get => _horizontalDivisionsProperty; set { if (SetProperty(ref _horizontalDivisionsProperty, value?.Trim() ?? "")) { NotifyScale(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
-    public string VerticalDivisionsProperty { get => _verticalDivisionsProperty; set { if (SetProperty(ref _verticalDivisionsProperty, value?.Trim() ?? "")) { NotifyScale(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
+    public string HorizontalDivisionsProperty { get => _horizontalDivisionsProperty; set { if (SetProperty(ref _horizontalDivisionsProperty, value?.Trim() ?? "")) { NotifyScale(); RaiseDocumentDataChanged(); } } }
+    public string VerticalDivisionsProperty { get => _verticalDivisionsProperty; set { if (SetProperty(ref _verticalDivisionsProperty, value?.Trim() ?? "")) { NotifyScale(); RaiseDocumentDataChanged(); } } }
     public string HorizontalDivisionsText { get => HorizontalDivisions.ToString(CultureInfo.CurrentCulture); set => SetDivisionsText(value, true); }
     public string VerticalDivisionsText { get => VerticalDivisions.ToString(CultureInfo.CurrentCulture); set => SetDivisionsText(value, false); }
     public int EffectiveHorizontalDivisions => ResolveDivisions(HorizontalDivisionsProperty, HorizontalDivisions, out _);
@@ -38,7 +38,7 @@ internal sealed partial class OscilloscopeViewModel
         if (!changed) return;
         OnPropertyChanged(horizontal ? nameof(HorizontalDivisionsText) : nameof(VerticalDivisionsText));
         NotifyScale();
-        DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+        RaiseDocumentDataChanged();
     }
     private void SetDivisionsText(string? text, bool horizontal)
     {

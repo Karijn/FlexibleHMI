@@ -12,6 +12,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Controls.Interfaces\Controls.Interfaces.csproj" />
     <ProjectReference Include="..\Controls\Controls.csproj" />
     <ProjectReference Include="..\PropertyManager.Interfaces\PropertyManager.Interfaces.csproj" />
   </ItemGroup>

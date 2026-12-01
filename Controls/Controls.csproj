@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Controls.Interfaces\Controls.Interfaces.csproj" />
     <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
     <ProjectReference Include="..\PropertyManager.Interfaces\PropertyManager.Interfaces.csproj" />
   </ItemGroup>

@@ -1,0 +1,35 @@
+<UserControl x:Class="PotmeterControl.PotMeterDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="8">
+            <TextBlock Text="Name" />
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <controls:BaseControlDetails />
+            <Expander Header="PotMeter" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Value property (optional)" />
+                    <ComboBox x:Name="ValuePropertyEditor" IsEditable="True" ItemsSource="{Binding NumericPropertyNames}" Text="{Binding ValueProperty, UpdateSourceTrigger=LostFocus}" />
+                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
+                    <TextBlock Text="Value" />
+                    <TextBox Text="{Binding Value, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Text="Minimum" />
+                    <TextBox Text="{Binding Minimum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Text="Maximum" />
+                    <TextBox Text="{Binding Maximum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Text="Keyboard step" />
+                    <TextBox Text="{Binding Step, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <CheckBox Content="Show scale" IsChecked="{Binding ShowScale}" />
+                    <TextBlock Text="Scale steps (1-50)" />
+                    <TextBox Text="{Binding ScaleSteps, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Text="Needle color" />
+                    <controls:SingleColorPicker HorizontalAlignment="Left" colorpicker:PickerControlBase.SelectedColor="{Binding NeedleColor, Mode=TwoWay}" />
+                    <TextBlock Text="Scale color" />
+                    <controls:SingleColorPicker HorizontalAlignment="Left" colorpicker:PickerControlBase.SelectedColor="{Binding ScaleColor, Mode=TwoWay}" />
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,4 +1,4 @@
-namespace Controls.UI;
+namespace Controls.Interfaces;
 
 public enum CaptionPlacement
 {

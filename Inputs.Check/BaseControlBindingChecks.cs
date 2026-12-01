@@ -92,7 +92,20 @@ internal static class BaseControlBindingChecks
             Check(control.TitleFontSize == model.TitleFontSize && model.Bindings["Width"].Status.Length > 0, "invalid number falls back with status");
             variables.Set("number", 30d); Pump();
             Check(control.Width == 30 && model.Width == 100 && model.Height == 50, "property dimensions do not overwrite literals");
+            var defaults = new BaseControlViewModel(variables);
+            var expectedSettings = new[] { "TitleFont", "TitleFontSize", "TitlePlacement", "TitleColor", "SubTitleFont", "SubTitleFontSize", "SubTitlePlacement", "SubTitleColor", "BackgroundColor", "DisabledBackgroundColor", "BorderColor", "BorderWidth", "BorderCornerRadius", "SelectedBorderColor", "ErrorBorderColor", "SelectedBorderWidth", "ErrorBorderWidth", "Width", "Height", "KeepAspectRatio" };
+            Check(expectedSettings.OrderBy(name => name).SequenceEqual(BaseControlDefaults.Settings.OrderBy(name => name)), "default settings list");
+            foreach (var setting in expectedSettings)
+            {
+                var binding = defaults.Bindings[setting];
+                Check(binding.PropertyName == "Global_" + setting && variables.GetVariableNames().Contains(binding.PropertyName) && binding.Status.Length == 0, setting + " binds to a valid default variable");
+            }
+            Check(defaults.Bindings["Title"].PropertyName == "" && defaults.Bindings["IsEnabled"].PropertyName == "", "unlisted settings stay direct");
+            variables.Set("Global_BorderWidth", 7d);
+            Check((double)defaults.Bindings["BorderWidth"].Effective == 7d && (double)new BaseControlViewModel(variables).Bindings["BorderWidth"].Effective == 7d, "existing default variables are not overwritten");
+            variables.Set("Global_BorderWidth", 1d);
             var dimensions = new BaseControlViewModel(variables) { Width = 100, Height = 50 };
+            foreach (var binding in dimensions.BindingSources) binding.PropertyName = "";
             dimensions.Bindings["KeepAspectRatio"].PropertyName = "flag";
             dimensions.Width = 200;
             Check(dimensions.Height == 100, "property-backed aspect lock applies to direct dimensions");
@@ -126,6 +139,10 @@ internal static class BaseControlBindingChecks
             model.OnDocumentItemDetached(); Pump(); Check(notifications == 0, "queued update ignored after detach");
             model.OnDocumentItemReattached(); Pump(); Check(control.Title == "Queued" && notifications > 0, "reattach refreshes values");
         }
-        finally { model.OnDocumentItemDetached(); window.Close(); }
+        finally
+        {
+            model.OnDocumentItemDetached();
+            window.Close();
+        }
     }
 }

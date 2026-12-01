@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Windows;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
@@ -129,7 +129,7 @@ internal static class PlotDetailsChecks
             if (details is OscilloscopeDetails)
             {
                 var selector = (PropertyValueSelector)details.FindName("LegendSelector");
-                var legendGroup = (Expander)details.FindName("TitleGroup");
+                var legendGroup = (Expander)details.FindName("LegendGroup");
                 Check(Descendants(legendGroup).Contains(selector) && legendGroup.IsExpanded, "legend selector is grouped with titles");
                 legendGroup.IsExpanded = false;
                 Pump();

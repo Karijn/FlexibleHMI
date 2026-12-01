@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
@@ -42,9 +42,6 @@ internal static class BorderWidthChecks
         Application.Current.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         foreach (var (typeName, view, details, defaultWidth) in new (string, UserControl, UserControl, double)[]
         {
-            ("VUMeterViewModel", new VUMeterView(), new VUMeterDetails(), 10),
-            ("OscilloscopeViewModel", new OscilloscopeView(), new OscilloscopeDetails(), 1),
-            ("XYControlViewModel", new XYControlView(), new XYControlDetails(), 1),
             ("LedBarViewModel", new LedBarView(), new LedBarDetails(), 6)
         })
         {

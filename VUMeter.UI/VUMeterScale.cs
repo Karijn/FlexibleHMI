@@ -78,44 +78,7 @@ public partial class VUMeterView
             }
         }
 
-        var title = new TextBlock
-        {
-            Text = "VU",
-            FontSize = 26,
-            FontWeight = FontWeights.Bold,
-            FontFamily = new FontFamily("Times New Roman")
-        };
-        AddLabelAtTopLeft(title, new Point(230, 185));
-        title.Name = "MeterTitle";
-        title.SizeChanged += (_, _) => PositionLabels();
-        title.SetBinding(TextBlock.TextProperty, new Binding("EffectiveTitle"));
-        title.SetBinding(TextBlock.FontFamilyProperty, new Binding("EffectiveTitleFont"));
-        title.SetBinding(TextBlock.FontSizeProperty, new Binding("EffectiveTitleFontSize"));
-        title.SetBinding(TextBlock.ForegroundProperty, new Binding("TitleColor.Effective"));
-        title.SetBinding(TextBlock.VisibilityProperty, new Binding("TitlePlacement.IsOriginal") { Converter = new BooleanToVisibilityConverter() });
-
-        var subtitle = new TextBlock
-        {
-            Name = "MeterSubtitle",
-            Text = "NEEDLE ANGLE",
-            FontSize = 10,
-            FontWeight = FontWeights.SemiBold
-        };
-        AddLabelAtTopLeft(subtitle, new Point(211, 218));
-        subtitle.SizeChanged += (_, _) => PositionLabels();
-        subtitle.SetBinding(TextBlock.TextProperty, new Binding("EffectiveSubtitle"));
-        subtitle.SetBinding(TextBlock.FontFamilyProperty, new Binding("EffectiveSubtitleFont"));
-        subtitle.SetBinding(TextBlock.FontSizeProperty, new Binding("EffectiveSubtitleFontSize"));
-        subtitle.SetBinding(TextBlock.ForegroundProperty, new Binding("SubtitleColor.Effective"));
-        subtitle.SetBinding(TextBlock.VisibilityProperty, new Binding("SubtitlePlacement.IsOriginal") { Converter = new BooleanToVisibilityConverter() });
-
         PositionLabels();
-    }
-
-    private void AddLabelAtTopLeft(TextBlock label, Point position)
-    {
-        label.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
-        AddLabel(label, new Point(position.X + label.DesiredSize.Width / 2, position.Y + label.DesiredSize.Height / 2));
     }
 
     private void AddLabel(TextBlock label, Point center)

@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.Reflection;
 using System.Text.Json;
 using System.Windows;
@@ -362,6 +362,18 @@ internal static class Program
             Console.WriteLine("Base control tree verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "property-manager-font")
+        {
+            PropertyManagerFontChecks.Run();
+            Console.WriteLine("Property Manager font editor verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "property-manager-placement")
+        {
+            PropertyManagerPlacementChecks.Run();
+            Console.WriteLine("Property Manager placement editor verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "grid-appearance")
         {
             GridAppearanceChecks.Run();
@@ -396,6 +408,18 @@ internal static class Program
         {
             NumericReturnChecks.Run();
             Console.WriteLine("Numeric return verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "potmeter-base")
+        {
+            PotMeterChecks.Run();
+            Console.WriteLine("PotMeter verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "potmeter-registration")
+        {
+            PotMeterRegistrationChecks.Run();
+            Console.WriteLine("PotMeter registration verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "struct-bindings")
@@ -448,7 +472,7 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "vu-sizing")
         {
-            VUMeterSizingChecks.Run();
+            VUMeterBaseChecks.Run();
             Console.WriteLine("VU meter sizing verification passed.");
             return;
         }
@@ -544,20 +568,14 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "scope-sizing")
         {
-            OscilloscopeSizingChecks.Run();
+            ScopeBaseChecks.Run();
             Console.WriteLine("Oscilloscope sizing verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "xy-sizing")
         {
-            XYControlSizingChecks.Run();
+            XYBaseChecks.Run();
             Console.WriteLine("XY control sizing verification passed.");
-            return;
-        }
-        if (args.Length == 1 && args[0] == "xy-captions")
-        {
-            XYCaptionChecks.Run();
-            Console.WriteLine("XY caption verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "plot-details")
@@ -580,7 +598,7 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "scope-appearance")
         {
-            OscilloscopeAppearanceChecks.Run();
+            ScopeAppearanceChecks.Run();
             Console.WriteLine("Oscilloscope appearance verification passed.");
             return;
         }
@@ -623,7 +641,7 @@ internal static class Program
         Set(second, "Color", "Red");
         Check((double)Get(first, "Angle")! == -25 && (double)Get(second, "Angle")! == 35, "multiple angles");
         vars.Set("right", 80);
-        Check((double)Get(second, "Angle")! == 50 && (bool)Get(vu, "IsPeakActive")!, "clamp and peak");
+        Check((double)Get(second, "Angle")! == 50 && (bool)Get(second, "IsPeakActive")!, "clamp and peak");
         var view = new VUMeterView { DataContext = vu };
         var window = new Window { Content = view, Width = 900, Height = 800, ShowInTaskbar = false };
         window.Show();
@@ -634,18 +652,19 @@ internal static class Program
         ((IDocumentDataChangeNotifier)vu).DocumentDataChanged += (_, _) => dirty++;
         Set(vu, "ShowLegend", true);
         Pump();
-        Check(dirty == 1 && Descendants(view).OfType<Border>().Any(b => b.IsVisible && b.Background is SolidColorBrush brush && brush.Color == Colors.Red && b.Width == 12), "visible VU legend and dirty state");
+        Check(dirty == 1 && Descendants(view).OfType<TextBlock>().Any(t => t.IsVisible && t.Text == "right"), "visible VU legend and dirty state");
         Set(vu, "ShowLegend", false);
         Pump();
-        Check(!Descendants(view).OfType<Border>().Any(b => b.IsVisible && b.Background is SolidColorBrush brush && brush.Color == Colors.Red && b.Width == 12), "hidden VU legend");
+        Check(!Descendants(view).OfType<TextBlock>().Any(t => t.IsVisible && t.Text == "right"), "hidden VU legend");
         Set(vu, "ShowLegend", true);
         var saved = ((ITreeItemDocumentData)vu).SaveDocumentData();
         var copy = ((TreeItemNode)vu).Copy();
         Check(((ITreeItemDocumentData)copy).SaveDocumentData().GetRawText() == saved.GetRawText(), "VU save and copy");
         using var legacy = JsonDocument.Parse("{\"PropertyName\":\"left\"}");
-        ((ITreeItemDocumentData)copy).LoadDocumentData(legacy.RootElement);
-        var oldInput = ((IList)Get(copy, "Inputs")!)[0]!;
-        Check((string)Get(oldInput, "PropertyName")! == "left" && (string)Get(oldInput, "Color")! == "Black" && !(bool)Get(copy, "ShowLegend")!, "legacy VU migration");
+        var legacyRejected = false;
+        try { ((ITreeItemDocumentData)copy).LoadDocumentData(legacy.RootElement); }
+        catch (System.IO.InvalidDataException) { legacyRejected = true; }
+        Check(legacyRejected, "legacy VU documents are rejected");
         vars.Remove("right");
         Check(!(bool)Get(second, "IsAvailable")! && (string)Get(second, "PropertyName")! == "right", "missing binding retained");
         vars.Set("right", 10);
@@ -660,7 +679,7 @@ internal static class Program
         Pump();
         Check((double)Get(second, "Angle")! == 33 && dirty == editsBefore, "worker update not a document edit");
         ((ICommand)Get(vu, "RemoveInputCommand")!).Execute(second);
-        Check(inputs.Count == 1 && !(bool)Get(vu, "IsPeakActive")!, "remove input");
+        Check(inputs.Count == 1, "remove input");
         var xy = New("XYControlViewModel", vars);
         ((IDocumentItemDetached)xy).OnDocumentItemReattached();
         var point = ((IList)Get(xy, "Points")!)[0]!;
@@ -678,9 +697,6 @@ internal static class Program
         var xySaved = ((ITreeItemDocumentData)xy).SaveDocumentData();
         var xyCopy = ((TreeItemNode)xy).Copy();
         Check(((ITreeItemDocumentData)xyCopy).SaveDocumentData().GetRawText() == xySaved.GetRawText(), "XY legend save copy");
-        using var xyLegacy = JsonDocument.Parse("{\"MinimumX\":-100,\"MaximumX\":100,\"MinimumY\":-100,\"MaximumY\":100,\"Points\":[{\"XProperty\":\"left\",\"YProperty\":\"right\",\"Color\":\"Red\",\"Size\":10,\"ShowTrail\":false}]}");
-        ((ITreeItemDocumentData)xyCopy).LoadDocumentData(xyLegacy.RootElement);
-        Check(!(bool)Get(xyCopy, "ShowLegend")!, "old XY legend default");
         var scope = New("OscilloscopeViewModel", vars);
         var channel = ((IList)Get(scope, "Channels")!)[0]!;
         Set(channel, "InputProperty", "left");

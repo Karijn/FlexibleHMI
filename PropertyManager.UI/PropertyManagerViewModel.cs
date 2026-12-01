@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Controls.Interfaces;
 using FlexibleHMI.Interfaces;
 using PropertyManager.Interfaces;
 using System.Collections.ObjectModel;
@@ -121,6 +122,14 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
     /// <summary>Gets the property types offered by the editor.</summary>
     public ObservableCollection<string> PropertyTypes { get; } = ["Integer", "Double", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Struct", "Array"];
 
+    /// <summary>Gets the installed font family names for the string value editor.</summary>
+    public IReadOnlyList<string> FontFamilies { get; } = System.Windows.Media.Fonts.SystemFontFamilies
+        .Select(font => font.Source).Distinct(StringComparer.OrdinalIgnoreCase)
+        .OrderBy(font => font, StringComparer.CurrentCultureIgnoreCase).ToArray();
+
+    /// <summary>Gets the supported caption placement values.</summary>
+    public IReadOnlyList<string> Placements { get; } = Enum.GetNames<CaptionPlacement>();
+
     /// <summary>Gets the registered struct type names.</summary>
     public ObservableCollection<string> StructTypeNames { get; } = [];
 
@@ -152,9 +161,58 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
     [ObservableProperty]
     private string _selectedType = "Integer";
 
+    /// <summary>Gets or sets whether to edit the string as a font family.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFontValueEditor))]
+    private bool _useFontEditor;
+
+    /// <summary>Gets whether the font family editor is active.</summary>
+    public bool IsFontValueEditor => SelectedType == "String" && UseFontEditor;
+
+    /// <summary>Gets or sets whether to edit the string as a caption placement.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsPlacementValueEditor))]
+    private bool _usePlacementEditor;
+
+    /// <summary>Gets whether the caption placement editor is active.</summary>
+    public bool IsPlacementValueEditor => SelectedType == "String" && UsePlacementEditor;
+
+    partial void OnUseFontEditorChanged(bool value) { if (value) UsePlacementEditor = false; }
+    partial void OnUsePlacementEditorChanged(bool value) { if (value) UseFontEditor = false; }
+
+    private void SelectStringEditor(string name)
+    {
+        UseFontEditor = name.Trim().EndsWith("Font", StringComparison.OrdinalIgnoreCase);
+        UsePlacementEditor = name.Trim().EndsWith("Placement", StringComparison.OrdinalIgnoreCase);
+    }
+
+    partial void OnPropertyNameChanged(string value) => SelectStringEditor(value);
+
     /// <summary>Gets or sets the text entered for the property value.</summary>
     [ObservableProperty]
     private string _valueInput = string.Empty;
+
+    /// <summary>Gets or sets the color being edited when the type is Color.</summary>
+    [ObservableProperty]
+    private System.Windows.Media.Color _colorInput = System.Windows.Media.Colors.Black;
+
+    private bool _syncingColor;
+
+    partial void OnColorInputChanged(System.Windows.Media.Color value)
+    {
+        if (_syncingColor) return;
+        _syncingColor = true;
+        try { ValueInput = ColorValue.Format(System.Drawing.Color.FromArgb(value.A, value.R, value.G, value.B)); }
+        finally { _syncingColor = false; }
+    }
+
+    partial void OnValueInputChanged(string value)
+    {
+        if (_syncingColor || SelectedType != "Color" || !ColorValue.TryParse(value, out var color)) return;
+        _syncingColor = true;
+        try { ColorInput = System.Windows.Media.Color.FromArgb(color.A, color.R, color.G, color.B); }
+        finally { _syncingColor = false; }
+    }
 
     /// <summary>Gets or sets the Boolean value being edited.</summary>
     [ObservableProperty]
@@ -261,6 +319,8 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
 
     partial void OnSelectedTypeChanged(string value)
     {
+        OnPropertyChanged(nameof(IsFontValueEditor));
+        OnPropertyChanged(nameof(IsPlacementValueEditor));
         if (value == "Struct" && string.IsNullOrWhiteSpace(SelectedStructType))
         {
             SelectedStructType = StructTypeNames.FirstOrDefault();
@@ -268,6 +328,11 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
         else if (value != "Struct")
         {
             SelectedStructType = null;
+        }
+
+        if (value == "Color" && !ColorValue.TryParse(ValueInput, out _))
+        {
+            ValueInput = ColorValue.Format(System.Drawing.Color.FromArgb(ColorInput.A, ColorInput.R, ColorInput.G, ColorInput.B));
         }
 
         if (value == "Array")
@@ -307,6 +372,7 @@ public partial class PropertyManagerViewModel : TreeItemNode, ITreeItemDocumentD
         }
 
         PropertyName = value.Name;
+        SelectStringEditor(value.Name);
         SelectedType = value.Type;
         if (value.Value is StructValue structure)
         {

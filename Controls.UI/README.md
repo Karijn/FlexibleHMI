@@ -17,6 +17,10 @@ Title and SubTitle use `FontFamily`, `double` font sizes, WPF `Color`, and `Capt
 
 ## BaseControlDetails
 
+The VU meter, the oscilloscope and the XY control (`VUMeter.UI`) derive from `BaseControlViewModel`, embed `BaseControlDetails`, and bind their base settings to the `Global_*` defaults. Their document data nests the base settings under `Base`; documents saved in the earlier format no longer load.
+
+In Property Manager, string properties whose names end in `Font` use an editable installed-font list by default; names ending in `Placement` use an editable list of caption placements. For other string properties, select **Edit as font family** or **Edit as placement** to use these editors. The values remain strings, and existing or custom text can still be entered.
+
 Embed `BaseControlDetails` in a control-specific Details view to edit a `BaseControlViewModel` or a compatible object. It inherits the host's data context, or can bind to a composed model:
 
 ```xml
@@ -26,7 +30,7 @@ Embed `BaseControlDetails` in a control-specific Details view to edit a `BaseCon
 </StackPanel>
 ```
 
-The host supplies scrolling and connects the same model to the `BaseControl` properties. A `PropertyValueSelector` below each editor selects a typed Property Manager source for that setting. The direct editors retain their values as fallbacks; unavailable, wrongly typed or invalid property values show a message and use that fallback. Strings provide text, font names and placements (for example `Above left`); numeric properties supply dimensions and widths, Boolean properties supply state and the aspect lock, and Color properties supply colors. Nested struct fields are supported. Render property-backed values with paths such as `Bindings[Title].Effective`, as in `BaseControlDocumentView`. Source names are saved and copied with document items; runtime property changes do not mark the document dirty. Numeric values and font names are committed on focus loss, with validation errors shown below the editor. The collapsed State group edits the model's enabled, selected and error flags; these may instead be managed by the application.
+The host supplies scrolling and connects the same model to the `BaseControl` properties. A `PropertyValueSelector` below each editor selects a typed Property Manager source for that setting. The direct editors retain their values as fallbacks; unavailable, wrongly typed or invalid property values show a message and use that fallback. Strings provide text, font names and placements (for example `Above left`); numeric properties supply dimensions and widths, Boolean properties supply state and the aspect lock, and Color properties supply colors. Nested struct fields are supported. Render property-backed values with paths such as `Bindings[Title].Effective`, as in `BaseControlDocumentView`. Source names are saved and copied with document items; runtime property changes do not mark the document dirty. Numeric values and font names are committed on focus loss, with validation errors shown below the editor. A base control created with a Property Manager adds missing `Global_<Setting>` default variables (without overwriting existing ones) and binds the font, size, placement, color, border, Width, Height and aspect-ratio settings to them; see `BaseControlDefaults`. Title, SubTitle and the state flags stay direct values. Documents saved earlier keep their own saved sources. The collapsed State group edits the model's enabled, selected and error flags; these may instead be managed by the application.
 
 The aspect lock applies when both dimensions use direct values. A property-backed dimension is independent: changing either property does not write to the property manager or adjust the other dimension or its direct fallback.
 

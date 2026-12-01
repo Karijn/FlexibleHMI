@@ -1,4 +1,4 @@
-<UserControl x:Class="VUMeter.UI.OscilloscopeDetails"
+﻿<UserControl x:Class="VUMeter.UI.OscilloscopeDetails"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
@@ -21,85 +21,15 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8">
             <TextBlock Text="Oscilloscope" FontSize="20" Margin="0,0,0,8" />
-            <Expander x:Name="SizeGroup" Header="Size and aspect ratio" IsExpanded="True" Margin="0,0,0,4">
+            <controls:BaseControlDetails x:Name="BaseDetails" />
+            <Expander x:Name="LegendGroup" Header="Legend" IsExpanded="True" Margin="0,0,0,4">
                 <StackPanel Margin="8,2,0,4">
-            <TextBlock Text="Plot width (1-10000)" />
-            <controls:PropertyValueSelector x:Name="WidthSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding WidthProperty, Mode=TwoWay}" LiteralValue="{Binding WidthText, Mode=TwoWay}" />
-            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding WidthStatus}" />
-            <TextBlock Text="Plot height (1-10000)" />
-            <controls:PropertyValueSelector x:Name="HeightSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding HeightProperty, Mode=TwoWay}" LiteralValue="{Binding HeightText, Mode=TwoWay}" />
-            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding HeightStatus}" />
-            <TextBlock Text="Keep plot aspect ratio" />
-            <controls:PropertyValueSelector x:Name="AspectSelector" Kind="Boolean" Variables="{Binding Variables}" PropertyName="{Binding AspectProperty, Mode=TwoWay}" LiteralValue="{Binding KeepAspectRatio, Mode=TwoWay, Converter={StaticResource BooleanTextConverter}}" />
-            <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding AspectStatus}" />
-                </StackPanel>
-            </Expander>
-            <Expander x:Name="TitleGroup" Header="Title" IsExpanded="True" Margin="0,0,0,4">
-                <StackPanel Margin="8,2,0,4">
-                    <TextBlock Text="Title" />
-                    <controls:PropertyValueSelector x:Name="TitleSelector" Kind="String" Variables="{Binding Variables}" PropertyName="{Binding TitleProperty, Mode=TwoWay}" LiteralValue="{Binding Title, Mode=TwoWay}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding TitleStatus}" />
-                    <local:CaptionPlacementEditor x:Name="TitlePlacementEditor" DataContext="{Binding TitlePlacement}" />
-                    <TextBlock Text="Title color" />
-                    <controls:PropertyValueSelector x:Name="TitleColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding TitleColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding TitleColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding TitleColor.Status}" />
-                    <TextBlock Text="Title font" />
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition><ColumnDefinition.Style><Style TargetType="ColumnDefinition"><Setter Property="Width" Value="0" /><Style.Triggers><DataTrigger Binding="{Binding TitleFontProperty}" Value=""><Setter Property="Width" Value="2*" /></DataTrigger></Style.Triggers></Style></ColumnDefinition.Style></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-                        <controls:PropertyValueSelector x:Name="TitleFontSourceSelector" Kind="String" HideDirectEditor="True" Variables="{Binding Variables}" PropertyName="{Binding TitleFontProperty, Mode=TwoWay}" LiteralValue="{Binding TitleFont}" />
-                        <ComboBox x:Name="TitleFontSelector" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" ItemsSource="{Binding TitleFonts}" SelectedItem="{Binding TitleFont, Mode=TwoWay}">
-                            <ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding TitleFontProperty}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ComboBox.Style>
-                        </ComboBox>
-                    </Grid>
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding TitleFontStatus}" />
                     <TextBlock Text="Show legend" />
                     <controls:PropertyValueSelector x:Name="LegendSelector" Kind="Boolean" Variables="{Binding Variables}"
                                                     PropertyName="{Binding ShowLegendProperty, Mode=TwoWay}"
                                                     LiteralValue="{Binding ShowLegend, Mode=TwoWay, Converter={StaticResource BooleanTextConverter}}"
                                                     ToolTip="An unavailable or non-Boolean property hides the legend." />
                     <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
-                </StackPanel>
-            </Expander>
-            <Expander x:Name="SubtitleGroup" Header="Subtitle" IsExpanded="True" Margin="0,0,0,4">
-                <StackPanel Margin="8,2,0,4">
-                    <TextBlock Text="Subtitle" />
-                    <controls:PropertyValueSelector x:Name="SubtitleSelector" Kind="String" Variables="{Binding Variables}" PropertyName="{Binding SubtitleProperty, Mode=TwoWay}" LiteralValue="{Binding Subtitle, Mode=TwoWay}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding SubtitleStatus}" />
-                    <local:CaptionPlacementEditor x:Name="SubtitlePlacementEditor" DataContext="{Binding SubtitlePlacement}" />
-                    <TextBlock Text="Subtitle color" />
-                    <controls:PropertyValueSelector x:Name="SubtitleColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding SubtitleColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding SubtitleColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding SubtitleColor.Status}" />
-                    <TextBlock Text="Subtitle font" />
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="3*" />
-                            <ColumnDefinition><ColumnDefinition.Style><Style TargetType="ColumnDefinition"><Setter Property="Width" Value="0" /><Style.Triggers><DataTrigger Binding="{Binding SubtitleFontProperty}" Value=""><Setter Property="Width" Value="2*" /></DataTrigger></Style.Triggers></Style></ColumnDefinition.Style></ColumnDefinition>
-                        </Grid.ColumnDefinitions>
-                        <controls:PropertyValueSelector x:Name="SubtitleFontSourceSelector" Kind="String" HideDirectEditor="True" Variables="{Binding Variables}" PropertyName="{Binding SubtitleFontProperty, Mode=TwoWay}" LiteralValue="{Binding SubtitleFont}" />
-                        <ComboBox x:Name="SubtitleFontSelector" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Top" ItemsSource="{Binding SubtitleFonts}" SelectedItem="{Binding SubtitleFont, Mode=TwoWay}">
-                            <ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding SubtitleFontProperty}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></ComboBox.Style>
-                        </ComboBox>
-                    </Grid>
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding SubtitleFontStatus}" />
-                </StackPanel>
-            </Expander>
-            <Expander x:Name="ColorGroup" Header="Colors" IsExpanded="True" Margin="0,0,0,4">
-                <StackPanel Margin="8,2,0,4">
-                    <TextBlock Text="Border color" />
-                    <controls:PropertyValueSelector x:Name="BorderColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding BorderColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BorderColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BorderColor.Status}" />
-                    <TextBlock Text="Border width (0-1000)" />
-                    <controls:PropertyValueSelector x:Name="BorderWidthSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding BorderWidth.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BorderWidth.Text, Mode=TwoWay}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BorderWidth.Status}" />
-                    <TextBlock Text="Background color" />
-                    <controls:PropertyValueSelector x:Name="BackColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding BackColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding BackColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BackColor.Status}" />
-                    <TextBlock Text="Disabled background color" />
-                    <controls:PropertyValueSelector x:Name="DisabledBackColorSelector" Kind="Color" Variables="{Binding Variables}" PropertyName="{Binding DisabledBackColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding DisabledBackColor.Value, Mode=TwoWay, Converter={StaticResource ColorTextConverter}}" />
-                    <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding DisabledBackColor.Status}" />
                 </StackPanel>
             </Expander>
             <Expander x:Name="ScaleGroup" Header="Scale" IsExpanded="True" Margin="0,0,0,4">

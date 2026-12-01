@@ -72,10 +72,7 @@ internal static class VUMeterDetailsChecks
         Pump();
         foreach (var (groupName, header, names) in new[]
         {
-            ("SizeGroup", "Size and aspect ratio", new[] { "WidthSelector", "HeightSelector", "KeepAspectRatioEditor" }),
-            ("TitleGroup", "Title", new[] { "TitleSelector", "TitleColorSelector", "TitleFontSourceSelector", "TitleFontSelector", "TitleFontSizeSelector", "LegendSelector", "TextColorSelector" }),
-            ("SubtitleGroup", "Subtitle", new[] { "SubtitleSelector", "SubtitleColorSelector", "SubtitleFontSourceSelector", "SubtitleFontSelector", "SubtitleFontSizeSelector" }),
-            ("ColorGroup", "Colors", new[] { "BorderColorSelector", "BackColorSelector", "DisabledBackColorSelector" }),
+            ("LegendGroup", "Legend", new[] { "LegendSelector", "TextColorSelector" }),
             ("ScaleGroup", "Scale", new[] { "ScaleColorSelector", "ShowScaleSelector", "ScaleStepsSelector" })
         })
         {
@@ -92,19 +89,9 @@ internal static class VUMeterDetailsChecks
             Pump();
             Check(((FrameworkElement)details.FindName(names[0])).IsVisible, header + " group reopens");
         }
-        var titleGroup = (Expander)details.FindName("TitleGroup");
-        var legendControl = (FrameworkElement)details.FindName("LegendSelector");
-        titleGroup.IsExpanded = false;
-        Pump();
-        Check(!legendControl.IsVisible, "collapsing title hides legend controls");
-        titleGroup.IsExpanded = true;
-        Pump();
-        Check(legendControl.IsVisible && details.FindName("LegendGroup") is null, "reopening title shows legend without a separate group");
+        Check(details.FindName("BaseDetails") is Controls.UI.BaseControlDetails, "details embed the base details");
         var angleGroup = (Expander)details.FindName("AngleGroup");
         Check(Equals(angleGroup.Header, "Angles and needles") && Descendants(angleGroup).OfType<Button>().Any(button => Equals(button.Content, "Add input")), "angle group includes input management");
-        VUMeterAppearanceChecks.Run(model, variables, view, details, layout);
-        VUMeterTextChecks.Run(model, variables, view, details, layout);
-        VUMeterTypographyChecks.Run(model, variables, view, details, layout);
 
         Check(!Descendants(view).OfType<Button>().Any() && !Descendants(view).OfType<ComboBox>().Any(), "settings are absent from meter view");
         var add = Descendants(details).OfType<Button>().Single(button => Equals(button.Content, "Add input"));
@@ -336,10 +323,10 @@ internal static class VUMeterDetailsChecks
         Pump();
         Check((double)Get(restoredInput, "Angle")! == -12.5 && (bool)Get(restoredInput, "IsAvailable")!, "restored fractional angle drives the needle");
         using var legacy = JsonDocument.Parse("{\"Inputs\":[{\"PropertyName\":\"\",\"Color\":\"Black\"},{\"PropertyName\":\"level\",\"Color\":\"Red\"}]}");
-        ((ITreeItemDocumentData)model).LoadDocumentData(legacy.RootElement);
-        var legacyInputs = (IList)Get(model, "Inputs")!;
-        Check(!(bool)Get(legacyInputs[0]!, "IsAvailable")! && Get(legacyInputs[0]!, "DirectAngle") is null && (double)Get(legacyInputs[1]!, "Angle")! == 10, "legacy empty and property inputs retain behavior");
-        Check((string)Get(legacyInputs[0]!, "DisplayName")! == "Direct value" && (string)Get(legacyInputs[1]!, "DisplayName")! == "level", "legacy inputs retain source-based labels");
+        var legacyRejected = false;
+        try { ((ITreeItemDocumentData)model).LoadDocumentData(legacy.RootElement); }
+        catch (System.IO.InvalidDataException) { legacyRejected = true; }
+        Check(legacyRejected && ((IList)Get(model, "Inputs")!).Count == 2, "old-format documents are rejected without changing the meter");
         ((IDocumentItemDetached)model).OnDocumentItemDetached();
         window.Close();
     }

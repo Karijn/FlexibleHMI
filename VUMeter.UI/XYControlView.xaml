@@ -1,9 +1,12 @@
 <UserControl x:Class="VUMeter.UI.XYControlView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:VUMeter.UI">
+             xmlns:local="clr-namespace:VUMeter.UI"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
+        <controls:BaseControlValueConverter x:Key="BaseValue" />
+        <local:VUCaptionPlacementConverter x:Key="Placement" />
         <local:LegendColorConverter x:Key="LegendColor" />
         <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Style.Triggers>
@@ -15,21 +18,29 @@
     </UserControl.Resources>
     <Grid Margin="12">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Grid Grid.Row="{Binding TitlePlacement.TitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}">
-            <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" Text="{Binding EffectiveTitle}" FontFamily="{Binding EffectiveTitleFont}" HorizontalAlignment="{Binding TitlePlacement.Alignment}" TextTrimming="CharacterEllipsis">
-                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><DataTrigger Binding="{Binding TitleColorConfigured}" Value="True"><Setter Property="Foreground" Value="{Binding TitleColor.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+        <Grid Grid.Row="{Binding Bindings[TitlePlacement].Effective, Converter={StaticResource Placement}, ConverterParameter=TitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" IsHitTestVisible="False">
+            <TextBlock x:Name="TitleText" Text="{Binding Bindings[Title].Effective}" FontFamily="{Binding Bindings[TitleFont].Effective}" FontSize="{Binding Bindings[TitleFontSize].Effective}" FontWeight="SemiBold" Foreground="{Binding Bindings[TitleColor].Effective, Converter={StaticResource BaseValue}}" HorizontalAlignment="{Binding Bindings[TitlePlacement].Effective, Converter={StaticResource Placement}}" TextTrimming="CharacterEllipsis">
+                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style>
             </TextBlock>
         </Grid>
-        <Grid Grid.Row="{Binding SubtitlePlacement.SubtitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}">
-            <TextBlock x:Name="SubtitleText" Text="{Binding EffectiveSubtitle}" FontFamily="{Binding EffectiveSubtitleFont}" HorizontalAlignment="{Binding SubtitlePlacement.Alignment}" TextTrimming="CharacterEllipsis">
-                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding SubtitleColorConfigured}" Value="True"><Setter Property="Foreground" Value="{Binding SubtitleColor.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+        <Grid Grid.Row="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}, ConverterParameter=SubTitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" IsHitTestVisible="False">
+            <TextBlock x:Name="SubtitleText" Text="{Binding Bindings[SubTitle].Effective}" FontFamily="{Binding Bindings[SubTitleFont].Effective}" FontSize="{Binding Bindings[SubTitleFontSize].Effective}" Foreground="{Binding Bindings[SubTitleColor].Effective, Converter={StaticResource BaseValue}}" HorizontalAlignment="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}}" TextTrimming="CharacterEllipsis">
+                <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style>
             </TextBlock>
         </Grid>
         <Grid Grid.Row="2">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
         <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BoundsStatus}" />
-        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="1" Margin="0,4,0,8" PreferredWidth="{Binding PlotWidth}" PreferredHeight="{Binding PlotHeight}" KeepAspectRatio="{Binding KeepAspectRatio}">
+        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="1" Margin="0,4,0,8" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}">
         <Grid x:Name="PlotContent">
+            <Border x:Name="PlotBackground" BorderBrush="{Binding Bindings[BorderColor].Effective, Converter={StaticResource BaseValue}}" BorderThickness="{Binding Bindings[BorderWidth].Effective, Converter={StaticResource BaseValue}}" CornerRadius="{Binding Bindings[BorderCornerRadius].Effective, Converter={StaticResource BaseValue}}">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="{Binding Bindings[BackgroundColor].Effective, Converter={StaticResource BaseValue}}" />
+                        <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="{Binding Bindings[DisabledBackgroundColor].Effective, Converter={StaticResource BaseValue}}" /></Trigger></Style.Triggers>
+                    </Style>
+                </Border.Style>
+            </Border>
             <local:XYPlot Model="{Binding}" />
             <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="5" Padding="4" Background="#EAF5F5F5" CornerRadius="3"
                     Visibility="{Binding EffectiveShowLegend, Converter={StaticResource BooleanVisibility}}">
@@ -56,6 +67,7 @@
                                 <MultiDataTrigger.Conditions>
                                     <Condition Binding="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}}" Value="True" />
                                     <Condition Binding="{Binding FitCell, ElementName=PlotLayout}" Value="False" />
+                                    <Condition Binding="{Binding CanResize}" Value="True" />
                                 </MultiDataTrigger.Conditions>
                                 <Setter Property="Visibility" Value="Visible" />
                             </MultiDataTrigger>

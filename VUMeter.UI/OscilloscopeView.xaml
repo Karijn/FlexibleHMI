@@ -1,9 +1,12 @@
 <UserControl x:Class="VUMeter.UI.OscilloscopeView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:VUMeter.UI">
+             xmlns:local="clr-namespace:VUMeter.UI"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
+        <controls:BaseControlValueConverter x:Key="BaseValue" />
+        <local:VUCaptionPlacementConverter x:Key="Placement" />
         <local:LegendColorConverter x:Key="LegendColor" />
         <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
             <Style.Triggers>
@@ -15,31 +18,25 @@
     </UserControl.Resources>
     <Grid Margin="12">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <Grid Grid.Row="{Binding TitlePlacement.TitleRow}" Width="{Binding ActualWidth, ElementName=PlotBackground}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" Visibility="{Binding TitlePlacement.IsExternal, Converter={StaticResource BooleanVisibility}}" IsHitTestVisible="False">
-            <TextBlock x:Name="ExternalTitleText" Text="{Binding EffectiveTitle}" FontFamily="{Binding EffectiveTitleFont}" FontSize="16" FontWeight="SemiBold" Foreground="{Binding TitleColor.Effective}" TextTrimming="CharacterEllipsis" HorizontalAlignment="{Binding TitlePlacement.Alignment}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        <Grid Grid.Row="{Binding Bindings[TitlePlacement].Effective, Converter={StaticResource Placement}, ConverterParameter=TitleRow}" Width="{Binding ActualWidth, ElementName=PlotBackground}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" IsHitTestVisible="False">
+            <TextBlock x:Name="ExternalTitleText" Text="{Binding Bindings[Title].Effective}" FontFamily="{Binding Bindings[TitleFont].Effective}" FontSize="{Binding Bindings[TitleFontSize].Effective}" FontWeight="SemiBold" Foreground="{Binding Bindings[TitleColor].Effective, Converter={StaticResource BaseValue}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="{Binding Bindings[TitlePlacement].Effective, Converter={StaticResource Placement}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
         </Grid>
-        <Grid Grid.Row="{Binding SubtitlePlacement.SubtitleRow}" Width="{Binding ActualWidth, ElementName=PlotBackground}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" Visibility="{Binding SubtitlePlacement.IsExternal, Converter={StaticResource BooleanVisibility}}" IsHitTestVisible="False">
-            <TextBlock x:Name="ExternalSubtitleText" Text="{Binding EffectiveSubtitle}" FontFamily="{Binding EffectiveSubtitleFont}" Foreground="{Binding SubtitleColor.Effective}" TextTrimming="CharacterEllipsis" HorizontalAlignment="{Binding SubtitlePlacement.Alignment}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+        <Grid Grid.Row="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}, ConverterParameter=SubTitleRow}" Width="{Binding ActualWidth, ElementName=PlotBackground}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" IsHitTestVisible="False">
+            <TextBlock x:Name="ExternalSubtitleText" Text="{Binding Bindings[SubTitle].Effective}" FontFamily="{Binding Bindings[SubTitleFont].Effective}" FontSize="{Binding Bindings[SubTitleFontSize].Effective}" Foreground="{Binding Bindings[SubTitleColor].Effective, Converter={StaticResource BaseValue}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
         </Grid>
-        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="2" Margin="0,4,0,8" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding EffectiveAspectRatio}">
+        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="2" Margin="0,4,0,8" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}">
         <Grid ClipToBounds="True">
-            <Border x:Name="PlotBackground" BorderBrush="{Binding BorderColor.Effective}" BorderThickness="{Binding BorderWidth.Thickness}">
+            <Border x:Name="PlotBackground" BorderBrush="{Binding Bindings[BorderColor].Effective, Converter={StaticResource BaseValue}}" BorderThickness="{Binding Bindings[BorderWidth].Effective, Converter={StaticResource BaseValue}}" CornerRadius="{Binding Bindings[BorderCornerRadius].Effective, Converter={StaticResource BaseValue}}">
                 <Border.Style>
                     <Style TargetType="Border">
-                        <Setter Property="Background" Value="{Binding BackColor.Effective}" />
-                        <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="{Binding DisabledBackColor.Effective}" /></Trigger></Style.Triggers>
+                        <Setter Property="Background" Value="{Binding Bindings[BackgroundColor].Effective, Converter={StaticResource BaseValue}}" />
+                        <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="{Binding Bindings[DisabledBackgroundColor].Effective, Converter={StaticResource BaseValue}}" /></Trigger></Style.Triggers>
                     </Style>
                 </Border.Style>
             </Border>
             <local:OscilloscopePlot Model="{Binding}" />
             <Grid VerticalAlignment="Top" Margin="5">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel IsHitTestVisible="False">
-                    <TextBlock x:Name="TitleText" FontSize="16" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Text="{Binding EffectiveTitle}" FontFamily="{Binding EffectiveTitleFont}" Foreground="{Binding TitleColor.Effective}" Visibility="{Binding TitlePlacement.IsOriginal, Converter={StaticResource BooleanVisibility}}" />
-                    <TextBlock x:Name="SubtitleText" TextTrimming="CharacterEllipsis" Text="{Binding EffectiveSubtitle}" FontFamily="{Binding EffectiveSubtitleFont}" Foreground="{Binding SubtitleColor.Effective}">
-                        <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding SubtitlePlacement.IsOriginal}" Value="False"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-                    </TextBlock>
-                </StackPanel>
             <Border Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="4" Background="#EAF5F5F5" CornerRadius="3"
                     Visibility="{Binding EffectiveShowLegend, Converter={StaticResource BooleanVisibility}}">
                 <ScrollViewer MaxWidth="200" MaxHeight="120" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

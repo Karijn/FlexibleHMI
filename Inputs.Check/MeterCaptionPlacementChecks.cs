@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
 using System.Windows.Controls;
@@ -56,9 +56,6 @@ internal static class MeterCaptionPlacementChecks
         meters.InitializeAddIn(provider, new DataTemplateManager(resources)); containers.InitializeAddIn(provider, new DataTemplateManager(resources));
         foreach (var (modelName, viewType, detailsType, faceName, legacy) in new[]
         {
-            ("VUMeterViewModel", typeof(VUMeterView), typeof(VUMeterDetails), "MeterBorder", true),
-            ("OscilloscopeViewModel", typeof(OscilloscopeView), typeof(OscilloscopeDetails), "PlotBackground", true),
-            ("XYControlViewModel", typeof(XYControlView), typeof(XYControlDetails), "PlotContent", false),
             ("LedBarViewModel", typeof(LedBarView), typeof(LedBarDetails), "MeterBorder", false)
         })
         {
