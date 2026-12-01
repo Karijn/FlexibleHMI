@@ -1,0 +1,62 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace Controls.UI;
+
+public class BaseControl : UserControl
+{
+    static BaseControl() => DefaultStyleKeyProperty.OverrideMetadata(typeof(BaseControl), new FrameworkPropertyMetadata(typeof(BaseControl)));
+
+    public static readonly DependencyProperty KeepAspectRatioProperty = DependencyProperty.Register(nameof(KeepAspectRatio), typeof(bool), typeof(BaseControl), new PropertyMetadata(false));
+
+    public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(nameof(Title), typeof(string), typeof(BaseControl), new PropertyMetadata(string.Empty), IsNotNull);
+    public static readonly DependencyProperty TitleFontProperty = DependencyProperty.Register(nameof(TitleFont), typeof(FontFamily), typeof(BaseControl), new PropertyMetadata(SystemFonts.MessageFontFamily), IsNotNull);
+    public static readonly DependencyProperty TitleFontSizeProperty = DependencyProperty.Register(nameof(TitleFontSize), typeof(double), typeof(BaseControl), new PropertyMetadata(16d), IsValidFontSize);
+    public static readonly DependencyProperty TitlePlacementProperty = DependencyProperty.Register(nameof(TitlePlacement), typeof(CaptionPlacement), typeof(BaseControl), new PropertyMetadata(CaptionPlacement.AboveLeft), IsValidPlacement);
+    public static readonly DependencyProperty TitleColorProperty = DependencyProperty.Register(nameof(TitleColor), typeof(Color), typeof(BaseControl), new PropertyMetadata(Colors.Black));
+    public static readonly DependencyProperty SubTitleProperty = DependencyProperty.Register(nameof(SubTitle), typeof(string), typeof(BaseControl), new PropertyMetadata(string.Empty), IsNotNull);
+    public static readonly DependencyProperty SubTitleFontProperty = DependencyProperty.Register(nameof(SubTitleFont), typeof(FontFamily), typeof(BaseControl), new PropertyMetadata(SystemFonts.MessageFontFamily), IsNotNull);
+    public static readonly DependencyProperty SubTitleFontSizeProperty = DependencyProperty.Register(nameof(SubTitleFontSize), typeof(double), typeof(BaseControl), new PropertyMetadata(12d), IsValidFontSize);
+    public static readonly DependencyProperty SubTitlePlacementProperty = DependencyProperty.Register(nameof(SubTitlePlacement), typeof(CaptionPlacement), typeof(BaseControl), new PropertyMetadata(CaptionPlacement.AboveLeft), IsValidPlacement);
+    public static readonly DependencyProperty SubTitleColorProperty = DependencyProperty.Register(nameof(SubTitleColor), typeof(Color), typeof(BaseControl), new PropertyMetadata(Colors.Black));
+    public static readonly DependencyProperty BackgroundColorProperty = DependencyProperty.Register(nameof(BackgroundColor), typeof(Color), typeof(BaseControl), new PropertyMetadata(Colors.Transparent));
+    public static readonly DependencyProperty DisabledBackgroundColorProperty = DependencyProperty.Register(nameof(DisabledBackgroundColor), typeof(Color), typeof(BaseControl), new PropertyMetadata(Colors.LightGray));
+    public static readonly DependencyProperty BorderColorProperty = DependencyProperty.Register(nameof(BorderColor), typeof(Color), typeof(BaseControl), new PropertyMetadata(Colors.Black));
+    public static readonly DependencyProperty BorderWidthProperty = DependencyProperty.Register(nameof(BorderWidth), typeof(double), typeof(BaseControl), new PropertyMetadata(1d), IsValidWidth);
+    public static readonly DependencyProperty BorderCornerRadiusProperty = DependencyProperty.Register(nameof(BorderCornerRadius), typeof(double), typeof(BaseControl), new PropertyMetadata(0d), IsValidWidth);
+    public static readonly DependencyProperty SelectedBorderColorProperty = DependencyProperty.Register(nameof(SelectedBorderColor), typeof(Color), typeof(BaseControl), new PropertyMetadata(Colors.DodgerBlue));
+    public static readonly DependencyProperty ErrorBorderColorProperty = DependencyProperty.Register(nameof(ErrorBorderColor), typeof(Color), typeof(BaseControl), new PropertyMetadata(Colors.Red));
+    public static readonly DependencyProperty IsSelectedProperty = DependencyProperty.Register(nameof(IsSelected), typeof(bool), typeof(BaseControl), new PropertyMetadata(false));
+    public static readonly DependencyProperty HasErrorProperty = DependencyProperty.Register(nameof(HasError), typeof(bool), typeof(BaseControl), new PropertyMetadata(false));
+    public static readonly DependencyProperty SelectedBorderWidthProperty = DependencyProperty.Register(nameof(SelectedBorderWidth), typeof(double), typeof(BaseControl), new PropertyMetadata(2d), IsValidWidth);
+    public static readonly DependencyProperty ErrorBorderWidthProperty = DependencyProperty.Register(nameof(ErrorBorderWidth), typeof(double), typeof(BaseControl), new PropertyMetadata(2d), IsValidWidth);
+
+    public bool KeepAspectRatio { get => (bool)GetValue(KeepAspectRatioProperty); set => SetValue(KeepAspectRatioProperty, value); }
+    public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
+    public FontFamily TitleFont { get => (FontFamily)GetValue(TitleFontProperty); set => SetValue(TitleFontProperty, value); }
+    public double TitleFontSize { get => (double)GetValue(TitleFontSizeProperty); set => SetValue(TitleFontSizeProperty, value); }
+    public CaptionPlacement TitlePlacement { get => (CaptionPlacement)GetValue(TitlePlacementProperty); set => SetValue(TitlePlacementProperty, value); }
+    public Color TitleColor { get => (Color)GetValue(TitleColorProperty); set => SetValue(TitleColorProperty, value); }
+    public string SubTitle { get => (string)GetValue(SubTitleProperty); set => SetValue(SubTitleProperty, value); }
+    public FontFamily SubTitleFont { get => (FontFamily)GetValue(SubTitleFontProperty); set => SetValue(SubTitleFontProperty, value); }
+    public double SubTitleFontSize { get => (double)GetValue(SubTitleFontSizeProperty); set => SetValue(SubTitleFontSizeProperty, value); }
+    public CaptionPlacement SubTitlePlacement { get => (CaptionPlacement)GetValue(SubTitlePlacementProperty); set => SetValue(SubTitlePlacementProperty, value); }
+    public Color SubTitleColor { get => (Color)GetValue(SubTitleColorProperty); set => SetValue(SubTitleColorProperty, value); }
+    public Color BackgroundColor { get => (Color)GetValue(BackgroundColorProperty); set => SetValue(BackgroundColorProperty, value); }
+    public Color DisabledBackgroundColor { get => (Color)GetValue(DisabledBackgroundColorProperty); set => SetValue(DisabledBackgroundColorProperty, value); }
+    public Color BorderColor { get => (Color)GetValue(BorderColorProperty); set => SetValue(BorderColorProperty, value); }
+    public double BorderWidth { get => (double)GetValue(BorderWidthProperty); set => SetValue(BorderWidthProperty, value); }
+    public double BorderCornerRadius { get => (double)GetValue(BorderCornerRadiusProperty); set => SetValue(BorderCornerRadiusProperty, value); }
+    public Color SelectedBorderColor { get => (Color)GetValue(SelectedBorderColorProperty); set => SetValue(SelectedBorderColorProperty, value); }
+    public Color ErrorBorderColor { get => (Color)GetValue(ErrorBorderColorProperty); set => SetValue(ErrorBorderColorProperty, value); }
+    public bool IsSelected { get => (bool)GetValue(IsSelectedProperty); set => SetValue(IsSelectedProperty, value); }
+    public bool HasError { get => (bool)GetValue(HasErrorProperty); set => SetValue(HasErrorProperty, value); }
+    public double SelectedBorderWidth { get => (double)GetValue(SelectedBorderWidthProperty); set => SetValue(SelectedBorderWidthProperty, value); }
+    public double ErrorBorderWidth { get => (double)GetValue(ErrorBorderWidthProperty); set => SetValue(ErrorBorderWidthProperty, value); }
+
+    private static bool IsNotNull(object value) => value is not null;
+    private static bool IsValidFontSize(object value) => double.IsFinite((double)value) && (double)value > 0;
+    private static bool IsValidWidth(object value) => double.IsFinite((double)value) && (double)value >= 0;
+    private static bool IsValidPlacement(object value) => Enum.IsDefined((CaptionPlacement)value);
+}

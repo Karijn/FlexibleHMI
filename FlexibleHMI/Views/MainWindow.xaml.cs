@@ -4,6 +4,7 @@ using FlexibleHMI.Templates;
 using FlexibleHMI.ViewModels;
 using FlexibleHMI.Views;
 using Microsoft.Extensions.DependencyInjection;
+using PropertyManager.Interfaces;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
@@ -26,6 +27,7 @@ public partial class MainWindow : Window
     private UIElement? _dropAdornedElement;
     private DropPosition _dropPosition;
     private readonly IUserSettingsService _userSettingsService;
+    private readonly IVariableHandler? _variables;
     private GridLength _leftEditWidth;
     private GridLength _rightEditWidth;
 
@@ -37,8 +39,10 @@ public partial class MainWindow : Window
     ///
     public MainWindow(MainWindowViewModel viewModel, IUserSettingsService userSettingsService,
             [FromKeyedServices(ViewKind.MainView)] ViewTemplateSelector firstSelector,
-            [FromKeyedServices(ViewKind.DetailsView)] ViewTemplateSelector secondSelector)
+            [FromKeyedServices(ViewKind.DetailsView)] ViewTemplateSelector secondSelector,
+            IVariableHandler? variables = null)
     {
+        _variables = variables;
         InitializeComponent();
         FirstContent.ContentTemplateSelector = firstSelector;
         SecondContent.ContentTemplateSelector = secondSelector;
@@ -64,6 +68,12 @@ public partial class MainWindow : Window
     private void ShowAboutDialog()
     {
         var dialog = new AboutWindow { Owner = this };
+        dialog.ShowDialog();
+    }
+
+    private void BaseControlTest_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new BaseControlTestWindow(_variables) { Owner = this };
         dialog.ShowDialog();
     }
 

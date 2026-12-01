@@ -1,5 +1,39 @@
 # Controls.UI
 
+## BaseControl
+
+`BaseControl` is a WPF `UserControl` that hosts arbitrary `Content` and can be subclassed. It leaves `DataContext` untouched. Its appearance and state properties are dependency properties; `BaseControlViewModel` exposes matching notifying properties. The view model and `CaptionPlacement` are in the `Controls` project (assembly `Controls`) and retain the `Controls.UI` namespace for source compatibility; the `Controls` project targets Windows because they use WPF types. Bind the properties you need explicitly, for example:
+
+```xml
+<controls:BaseControl Title="{Binding Title}" TitlePlacement="{Binding TitlePlacement}"
+                      IsEnabled="{Binding IsEnabled}" HasError="{Binding HasError}">
+    <Button Content="Action" />
+</controls:BaseControl>
+```
+
+Title and SubTitle use `FontFamily`, `double` font sizes, WPF `Color`, and `CaptionPlacement` (AboveLeft, AboveCenter, AboveRight, BelowLeft, BelowCenter, BelowRight). Empty captions are hidden. Background and border colors are WPF `Color`; border widths and corner radius are uniform nonnegative finite device-independent units. Font sizes must be positive and finite. The disabled background follows WPF's effective `IsEnabled`, including an ancestor disabling the control. Error border color and width take precedence over selected, which takes precedence over normal. These state properties only affect appearance; applications set selection and error state themselves. The default style is supplied by the Controls.UI theme; derived controls that override the style key must supply a compatible template or style.
+
+`Width` and `Height` are inherited WPF dependency properties; the view model defaults both to `NaN` (automatic), accepts nonnegative finite sizes or `NaN`, and defaults `KeepAspectRatio` to false. When enabled, changing either view-model dimension scales the other if both previous dimensions and the new dimension are finite and positive. Zero or automatic dimensions do not define a ratio. The control's bindable `KeepAspectRatio` flag does not change dimensions on its own: bind both dimensions to the model, or implement equivalent behavior in the host's resize logic. WPF layout constraints can still limit the rendered size.
+
+## BaseControlDetails
+
+Embed `BaseControlDetails` in a control-specific Details view to edit a `BaseControlViewModel` or a compatible object. It inherits the host's data context, or can bind to a composed model:
+
+```xml
+<StackPanel>
+    <controls:BaseControlDetails DataContext="{Binding BaseSettings}" />
+    <!-- Control-specific editors -->
+</StackPanel>
+```
+
+The host supplies scrolling and connects the same model to the `BaseControl` properties. A `PropertyValueSelector` below each editor selects a typed Property Manager source for that setting. The direct editors retain their values as fallbacks; unavailable, wrongly typed or invalid property values show a message and use that fallback. Strings provide text, font names and placements (for example `Above left`); numeric properties supply dimensions and widths, Boolean properties supply state and the aspect lock, and Color properties supply colors. Nested struct fields are supported. Render property-backed values with paths such as `Bindings[Title].Effective`, as in `BaseControlDocumentView`. Source names are saved and copied with document items; runtime property changes do not mark the document dirty. Numeric values and font names are committed on focus loss, with validation errors shown below the editor. The collapsed State group edits the model's enabled, selected and error flags; these may instead be managed by the application.
+
+The aspect lock applies when both dimensions use direct values. A property-backed dimension is independent: changing either property does not write to the property manager or adjust the other dimension or its direct fallback.
+
+For a model hosted outside the document tree, pass the shared `IVariableHandler` to its constructor and call `OnDocumentItemReattached` when it becomes active and `OnDocumentItemDetached` when it is no longer needed. This enables live notifications and releases the subscription afterwards.
+
+For interactive testing, open **View > Base control test** in Flexible HMI. The Details view edits a live preview in a separate dialog; its settings are temporary and do not modify the current document. To add a persistent instance, drag **Base control** from the **Controls** group into the document tree. It is a leaf node; its settings are saved with the document and copied with the item.
+
 ## PropertyValueSelector
 
 `PropertyValueSelector` lets a user choose a property or enter a direct scalar value. Set `Variables` to the shared `IVariableHandler` and `Kind` to a `PropertyValueKind`. Bind `PropertyName` and `LiteralValue` two-way to separate persisted string settings. An empty or null `PropertyName` means the literal is active and its editor appears to the right of the source selector; selecting a property retains the literal for later use and gives the source selector the full width. Text edits normally update as the user types. Set `CommitTextOnLostFocus` to `True` to commit and validate text on focus loss or when selecting another source, useful when a typed binding reformats partial input. Set `HideDirectEditor` to `True` when supplying a separate direct-value editor; the consumer must enable or hide that editor according to `PropertyName`. The selector does not write to the property store or resolve the selected property into a runtime value; consumers remain responsible for parsing the literal and resolving the property, including live changes and any additional domain-specific validation.

@@ -1,0 +1,65 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:local="clr-namespace:Controls.UI">
+    <local:BaseControlValueConverter x:Key="BaseControlValueConverter" />
+    <Style TargetType="{x:Type local:BaseControl}">
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type local:BaseControl}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <TextBlock x:Name="TitleText" Grid.Row="0" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                   Text="{TemplateBinding Title}" FontFamily="{TemplateBinding TitleFont}" FontSize="{TemplateBinding TitleFontSize}"
+                                   Foreground="{Binding TitleColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}" />
+                        <TextBlock x:Name="SubTitleText" Grid.Row="1" HorizontalAlignment="Left" TextWrapping="Wrap"
+                                   Text="{TemplateBinding SubTitle}" FontFamily="{TemplateBinding SubTitleFont}" FontSize="{TemplateBinding SubTitleFontSize}"
+                                   Foreground="{Binding SubTitleColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}" />
+                        <Border x:Name="ControlBorder" Grid.Row="2"
+                                Background="{Binding BackgroundColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}"
+                                BorderBrush="{Binding BorderColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}"
+                                BorderThickness="{Binding BorderWidth, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}"
+                                CornerRadius="{Binding BorderCornerRadius, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}">
+                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Title" Value=""><Setter TargetName="TitleText" Property="Visibility" Value="Collapsed" /></Trigger>
+                        <Trigger Property="SubTitle" Value=""><Setter TargetName="SubTitleText" Property="Visibility" Value="Collapsed" /></Trigger>
+                        <Trigger Property="TitlePlacement" Value="AboveCenter"><Setter TargetName="TitleText" Property="HorizontalAlignment" Value="Center" /></Trigger>
+                        <Trigger Property="TitlePlacement" Value="AboveRight"><Setter TargetName="TitleText" Property="HorizontalAlignment" Value="Right" /></Trigger>
+                        <Trigger Property="TitlePlacement" Value="BelowLeft"><Setter TargetName="TitleText" Property="Grid.Row" Value="3" /></Trigger>
+                        <Trigger Property="TitlePlacement" Value="BelowCenter"><Setter TargetName="TitleText" Property="Grid.Row" Value="3" /><Setter TargetName="TitleText" Property="HorizontalAlignment" Value="Center" /></Trigger>
+                        <Trigger Property="TitlePlacement" Value="BelowRight"><Setter TargetName="TitleText" Property="Grid.Row" Value="3" /><Setter TargetName="TitleText" Property="HorizontalAlignment" Value="Right" /></Trigger>
+                        <Trigger Property="SubTitlePlacement" Value="AboveCenter"><Setter TargetName="SubTitleText" Property="HorizontalAlignment" Value="Center" /></Trigger>
+                        <Trigger Property="SubTitlePlacement" Value="AboveRight"><Setter TargetName="SubTitleText" Property="HorizontalAlignment" Value="Right" /></Trigger>
+                        <Trigger Property="SubTitlePlacement" Value="BelowLeft"><Setter TargetName="SubTitleText" Property="Grid.Row" Value="4" /></Trigger>
+                        <Trigger Property="SubTitlePlacement" Value="BelowCenter"><Setter TargetName="SubTitleText" Property="Grid.Row" Value="4" /><Setter TargetName="SubTitleText" Property="HorizontalAlignment" Value="Center" /></Trigger>
+                        <Trigger Property="SubTitlePlacement" Value="BelowRight"><Setter TargetName="SubTitleText" Property="Grid.Row" Value="4" /><Setter TargetName="SubTitleText" Property="HorizontalAlignment" Value="Right" /></Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="ControlBorder" Property="Background" Value="{Binding DisabledBackgroundColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="ControlBorder" Property="BorderBrush" Value="{Binding SelectedBorderColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}" />
+                            <Setter TargetName="ControlBorder" Property="BorderThickness" Value="{Binding SelectedBorderWidth, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}" />
+                        </Trigger>
+                        <Trigger Property="HasError" Value="True">
+                            <Setter TargetName="ControlBorder" Property="BorderBrush" Value="{Binding ErrorBorderColor, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}" />
+                            <Setter TargetName="ControlBorder" Property="BorderThickness" Value="{Binding ErrorBorderWidth, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource BaseControlValueConverter}}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+</ResourceDictionary>

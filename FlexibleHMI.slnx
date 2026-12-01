@@ -15,6 +15,11 @@
     <Project Path="Containers.UI/Containers.UI.csproj" />
     <Project Path="Containers/Containers.csproj" />
   </Folder>
+  <Folder Name="/Controls/">
+    <Project Path="Controls.Interfaces/Controls.Interfaces.csproj" Id="fdda9be6-273d-4447-aba3-b0bf42d557c9" />
+    <Project Path="Controls.UI/Controls.UI.csproj" Id="c88ee2a5-2927-49b7-8734-2ad0096b9f1b" />
+    <Project Path="Controls/Controls.csproj" Id="5907cb7d-e772-4f59-a82a-00878dc00d22" />
+  </Folder>
   <Folder Name="/Flexible HMI/">
     <Project Path="FlexibleHMI.Interfaces/FlexibleHMI.Interfaces.csproj" Id="90b7a2c7-2965-4b72-8eaf-90186c06f885" />
     <Project Path="FlexibleHMI/FlexibleHMI.csproj" />
@@ -41,5 +46,4 @@
   <Folder Name="/VUMeter/">
     <Project Path="VUMeter.UI/VUMeter.UI.csproj" Id="50866dfb-2e69-4950-84e7-892f77169a74" />
   </Folder>
-  <Project Path="Controls.UI/Controls.UI.csproj" Id="c88ee2a5-2927-49b7-8734-2ad0096b9f1b" />
 </Solution>

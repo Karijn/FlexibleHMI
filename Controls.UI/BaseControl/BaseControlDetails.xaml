@@ -1,0 +1,290 @@
+<UserControl x:Class="Controls.UI.BaseControlDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Controls.UI"
+             xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker">
+    <UserControl.Resources>
+        <local:CaptionTextConverter x:Key="CaptionTextConverter" />
+        <local:PropertySourceVisibilityConverter x:Key="SourceVisibility" />
+        <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ValidationMessage" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="Firebrick" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="SourceBase" TargetType="local:PropertyValueSelector">
+            <Setter Property="Variables" Value="{Binding Variables}" />
+            <Setter Property="HideDirectEditor" Value="True" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="NumberSource" TargetType="local:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Number" />
+            <Setter Property="LiteralValue" Value="0" />
+        </Style>
+        <Style x:Key="StringSource" TargetType="local:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="String" />
+        </Style>
+        <Style x:Key="BooleanSource" TargetType="local:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Boolean" />
+            <Setter Property="LiteralValue" Value="false" />
+        </Style>
+        <Style x:Key="ColorSource" TargetType="local:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Color" />
+            <Setter Property="LiteralValue" Value="#FF000000" />
+        </Style>
+        <Style x:Key="ValueEditor" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="110" />
+            <Setter Property="Margin" Value="8,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Style.Triggers>
+                <Trigger Property="Validation.HasError" Value="True">
+                    <Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ChoiceEditor" TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="130" />
+            <Setter Property="Margin" Value="8,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="FlagEditor" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="8,6,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="ColorEditor" TargetType="local:SingleColorPicker">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="80" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="8,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+    </UserControl.Resources>
+    <StackPanel>
+        <Expander Header="Size" IsExpanded="True">
+            <StackPanel Margin="8,2,0,4">
+                <TextBlock Text="Width (nonnegative, NaN = automatic)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="WidthSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[Width].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Width source" />
+                    <TextBox x:Name="WidthEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[Width].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=WidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[Width].Status}" />
+                <TextBlock Text="Height (nonnegative, NaN = automatic)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="HeightSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[Height].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Height source" />
+                    <TextBox x:Name="HeightEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[Height].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Height, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=HeightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[Height].Status}" />
+                <TextBlock Text="Keep aspect ratio" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="KeepAspectRatioSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[KeepAspectRatio].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Aspect ratio source" />
+                    <CheckBox x:Name="KeepAspectRatioEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[KeepAspectRatio].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding KeepAspectRatio, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[KeepAspectRatio].Status}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Title" IsExpanded="True">
+            <StackPanel Margin="8,2,0,4">
+                <TextBlock Text="Text" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="TitleSource" Style="{StaticResource StringSource}" PropertyName="{Binding Bindings[Title].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Title source" />
+                    <TextBox x:Name="TitleEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[Title].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Title, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource CaptionTextConverter}, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=TitleEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[Title].Status}" />
+                <TextBlock Text="Font family" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="TitleFontSource" Style="{StaticResource StringSource}" PropertyName="{Binding Bindings[TitleFont].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Title font source" />
+                    <TextBox x:Name="TitleFontEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[TitleFont].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding TitleFont, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=TitleFontEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[TitleFont].Status}" />
+                <TextBlock Text="Font size (greater than 0)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="TitleFontSizeSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[TitleFontSize].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Title font size source" />
+                    <TextBox x:Name="TitleFontSizeEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[TitleFontSize].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding TitleFontSize, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=TitleFontSizeEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[TitleFontSize].Status}" />
+                <TextBlock Text="Placement" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="TitlePlacementSource" Style="{StaticResource StringSource}" PropertyName="{Binding Bindings[TitlePlacement].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Title placement source" />
+                    <ComboBox x:Name="TitlePlacementEditor" Style="{StaticResource ChoiceEditor}" Visibility="{Binding Bindings[TitlePlacement].PropertyName, Converter={StaticResource SourceVisibility}}" ItemsSource="{x:Static local:BaseControlDetails.Placements}" SelectedItem="{Binding TitlePlacement, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[TitlePlacement].Status}" />
+                <TextBlock Text="Color" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="TitleColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[TitleColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Title color source" />
+                    <local:SingleColorPicker x:Name="TitleColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[TitleColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding TitleColor, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[TitleColor].Status}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Subtitle" IsExpanded="True">
+            <StackPanel Margin="8,2,0,4">
+                <TextBlock Text="Text" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="SubTitleSource" Style="{StaticResource StringSource}" PropertyName="{Binding Bindings[SubTitle].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Subtitle source" />
+                    <TextBox x:Name="SubTitleEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[SubTitle].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding SubTitle, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, Converter={StaticResource CaptionTextConverter}, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=SubTitleEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[SubTitle].Status}" />
+                <TextBlock Text="Font family" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="SubTitleFontSource" Style="{StaticResource StringSource}" PropertyName="{Binding Bindings[SubTitleFont].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Subtitle font source" />
+                    <TextBox x:Name="SubTitleFontEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[SubTitleFont].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding SubTitleFont, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=SubTitleFontEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[SubTitleFont].Status}" />
+                <TextBlock Text="Font size (greater than 0)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="SubTitleFontSizeSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[SubTitleFontSize].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Subtitle font size source" />
+                    <TextBox x:Name="SubTitleFontSizeEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[SubTitleFontSize].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding SubTitleFontSize, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=SubTitleFontSizeEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[SubTitleFontSize].Status}" />
+                <TextBlock Text="Placement" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="SubTitlePlacementSource" Style="{StaticResource StringSource}" PropertyName="{Binding Bindings[SubTitlePlacement].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Subtitle placement source" />
+                    <ComboBox x:Name="SubTitlePlacementEditor" Style="{StaticResource ChoiceEditor}" Visibility="{Binding Bindings[SubTitlePlacement].PropertyName, Converter={StaticResource SourceVisibility}}" ItemsSource="{x:Static local:BaseControlDetails.Placements}" SelectedItem="{Binding SubTitlePlacement, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[SubTitlePlacement].Status}" />
+                <TextBlock Text="Color" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="SubTitleColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[SubTitleColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Subtitle color source" />
+                    <local:SingleColorPicker x:Name="SubTitleColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[SubTitleColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding SubTitleColor, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[SubTitleColor].Status}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Appearance" IsExpanded="True">
+            <StackPanel Margin="8,2,0,4">
+                <TextBlock Text="Background color" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="BackgroundColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[BackgroundColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Background color source" />
+                    <local:SingleColorPicker x:Name="BackgroundColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[BackgroundColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding BackgroundColor, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[BackgroundColor].Status}" />
+                <TextBlock Text="Disabled background color" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="DisabledBackgroundColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[DisabledBackgroundColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Disabled background color source" />
+                    <local:SingleColorPicker x:Name="DisabledBackgroundColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[DisabledBackgroundColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding DisabledBackgroundColor, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[DisabledBackgroundColor].Status}" />
+                <TextBlock Text="Border color" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="BorderColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[BorderColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Border color source" />
+                    <local:SingleColorPicker x:Name="BorderColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[BorderColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding BorderColor, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[BorderColor].Status}" />
+                <TextBlock Text="Border width (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="BorderWidthSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[BorderWidth].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Border width source" />
+                    <TextBox x:Name="BorderWidthEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[BorderWidth].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding BorderWidth, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=BorderWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[BorderWidth].Status}" />
+                <TextBlock Text="Corner radius (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="BorderCornerRadiusSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[BorderCornerRadius].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Corner radius source" />
+                    <TextBox x:Name="BorderCornerRadiusEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[BorderCornerRadius].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding BorderCornerRadius, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=BorderCornerRadiusEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[BorderCornerRadius].Status}" />
+                <TextBlock Text="Selected border color" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="SelectedBorderColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[SelectedBorderColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Selected border color source" />
+                    <local:SingleColorPicker x:Name="SelectedBorderColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[SelectedBorderColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding SelectedBorderColor, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[SelectedBorderColor].Status}" />
+                <TextBlock Text="Selected border width (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="SelectedBorderWidthSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[SelectedBorderWidth].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Selected border width source" />
+                    <TextBox x:Name="SelectedBorderWidthEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[SelectedBorderWidth].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding SelectedBorderWidth, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=SelectedBorderWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[SelectedBorderWidth].Status}" />
+                <TextBlock Text="Error border color" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="ErrorBorderColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[ErrorBorderColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Error border color source" />
+                    <local:SingleColorPicker x:Name="ErrorBorderColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[ErrorBorderColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding ErrorBorderColor, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ErrorBorderColor].Status}" />
+                <TextBlock Text="Error border width (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="ErrorBorderWidthSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[ErrorBorderWidth].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Error border width source" />
+                    <TextBox x:Name="ErrorBorderWidthEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[ErrorBorderWidth].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding ErrorBorderWidth, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=ErrorBorderWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ErrorBorderWidth].Status}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="State" IsExpanded="False">
+            <StackPanel Margin="8,2,0,4">
+                <TextBlock Text="Enabled" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="IsEnabledSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[IsEnabled].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Enabled source" />
+                    <CheckBox x:Name="IsEnabledEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[IsEnabled].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[IsEnabled].Status}" />
+                <TextBlock Text="Selected" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="IsSelectedSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[IsSelected].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Selected source" />
+                    <CheckBox x:Name="IsSelectedEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[IsSelected].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding IsSelected, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[IsSelected].Status}" />
+                <TextBlock Text="Has error" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="HasErrorSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[HasError].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Has error source" />
+                    <CheckBox x:Name="HasErrorEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[HasError].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding HasError, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[HasError].Status}" />
+            </StackPanel>
+        </Expander>
+    </StackPanel>
+</UserControl>

@@ -351,6 +351,8 @@
                           ToolTip="Save changes automatically when closing. Unsaved documents will prompt for a file name." />
                 <MenuItem Header="Show toolbar _text"
                           IsCheckable="True" IsChecked="{Binding ShowToolbarText, Mode=TwoWay}" />
+                <Separator />
+                <MenuItem x:Name="BaseControlTestMenuItem" Header="Base control _test..." Click="BaseControlTest_Click" />
             </MenuItem>
             <MenuItem Header="_Help">
                 <MenuItem Header="_About Flexible HMI" Command="{Binding AboutCommand}" />

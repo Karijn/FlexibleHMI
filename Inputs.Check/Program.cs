@@ -332,6 +332,36 @@ internal static class Program
         vars.Set("left", -25);
         vars.Set("right", 35d);
         vars.Set("shade", System.Drawing.Color.Blue);
+        if (args.Length == 1 && args[0] == "base-control")
+        {
+            BaseControlChecks.Run();
+            Console.WriteLine("Base control verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "base-control-details")
+        {
+            BaseControlDetailsChecks.Run();
+            Console.WriteLine("Base control details verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "base-control-test-window")
+        {
+            BaseControlTestWindowChecks.Run();
+            Console.WriteLine("Base control test window verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "base-control-bindings")
+        {
+            BaseControlBindingChecks.Run();
+            Console.WriteLine("Base control property binding verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "base-control-tree")
+        {
+            BaseControlTreeChecks.Run();
+            Console.WriteLine("Base control tree verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "grid-appearance")
         {
             GridAppearanceChecks.Run();
