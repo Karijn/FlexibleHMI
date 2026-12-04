@@ -7,7 +7,7 @@ using System.Windows.Media;
 
 namespace Controls.UI;
 
-public partial class BaseControlViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
+public partial class BaseControlViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IVariabeleUsageProvider
 {
     private string _title = string.Empty, _subTitle = string.Empty;
     private FontFamily _titleFont = SystemFonts.MessageFontFamily, _subTitleFont = SystemFonts.MessageFontFamily;

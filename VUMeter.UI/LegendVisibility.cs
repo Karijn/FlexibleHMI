@@ -10,7 +10,7 @@ internal static class LegendVisibility
     public static (bool Visible, string Status) Evaluate(IVariableHandler variables, string propertyName, bool manualValue)
     {
         if (string.IsNullOrWhiteSpace(propertyName)) return (manualValue, string.Empty);
-        if (PropertyBinding.TryGet<bool>(variables, propertyName, out var value)) return (value, string.Empty);
+        if (VariabeleBinding.TryGet<bool>(variables, propertyName, out var value)) return (value, string.Empty);
         return (false, $"Legend property '{propertyName}' must be an available Boolean.");
     }
 }

@@ -28,8 +28,8 @@ internal sealed class LedBarCaptionSource : ObservableObject
         set { var valid = double.TryParse(value, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.CurrentCulture, out var number) && ValidSize(number); _sizeError = valid ? "" : "Enter a finite font size between 1 and 200."; if (valid) Size = number; OnPropertyChanged(nameof(SizeStatus)); }
     }
     public IEnumerable<string> FontChoices => InstalledFonts.Append(Font).Distinct(StringComparer.OrdinalIgnoreCase).OrderBy(font => font, StringComparer.CurrentCultureIgnoreCase);
-    private bool TryText(out string? text) => PropertyBinding.TryGet<string>(_variables, PropertyName, out text) && text is not null;
-    private bool TryFont(out string? font) => PropertyBinding.TryGet<string>(_variables, FontProperty, out font) && !string.IsNullOrWhiteSpace(font);
+    private bool TryText(out string? text) => VariabeleBinding.TryGet<string>(_variables, PropertyName, out text) && text is not null;
+    private bool TryFont(out string? font) => VariabeleBinding.TryGet<string>(_variables, FontProperty, out font) && !string.IsNullOrWhiteSpace(font);
     public string Effective => PropertyName.Length != 0 && TryText(out var text) ? text! : Value;
     public string Status => PropertyName.Length != 0 && !TryText(out _) ? $"Property '{PropertyName}' must be an available String; using the direct text." : "";
     public string EffectiveFont => FontProperty.Length != 0 && TryFont(out var font) ? font! : Font;
@@ -38,8 +38,8 @@ internal sealed class LedBarCaptionSource : ObservableObject
     {
         error = "";
         if (SizeProperty.Length == 0) return Size;
-        if (PropertyBinding.TryGet<double>(_variables, SizeProperty, out var number) && ValidSize(number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, SizeProperty, out var integer) && ValidSize(integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, SizeProperty, out var number) && ValidSize(number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, SizeProperty, out var integer) && ValidSize(integer)) return integer;
         error = $"Property '{SizeProperty}' must be an available number between 1 and 200; using the direct font size.";
         return Size;
     }

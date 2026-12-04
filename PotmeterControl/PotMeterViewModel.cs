@@ -44,15 +44,15 @@ public sealed class PotMeterViewModel : BaseControlViewModel
         get => _valueProperty;
         set { if (SetProperty(ref _valueProperty, value?.Trim() ?? "")) { NotifyValue(); RaiseDocumentDataChanged(); } }
     }
-    public IEnumerable<string> NumericPropertyNames => PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables)).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal);
+    public IEnumerable<string> NumericPropertyNames => VariabeleBinding.GetNames<double>(_variables).Concat(VariabeleBinding.GetNames<int>(_variables)).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal);
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public double Value
     {
         get
         {
             if (ValueProperty.Length == 0) return Math.Clamp(_value, Minimum, Maximum);
-            if (PropertyBinding.TryGet<double>(_variables, ValueProperty, out var number) && double.IsFinite(number)) return Math.Clamp(number, Minimum, Maximum);
-            if (PropertyBinding.TryGet<int>(_variables, ValueProperty, out var integer)) return Math.Clamp(integer, Minimum, Maximum);
+            if (VariabeleBinding.TryGet<double>(_variables, ValueProperty, out var number) && double.IsFinite(number)) return Math.Clamp(number, Minimum, Maximum);
+            if (VariabeleBinding.TryGet<int>(_variables, ValueProperty, out var integer)) return Math.Clamp(integer, Minimum, Maximum);
             return Math.Clamp(_value, Minimum, Maximum);
         }
         set
@@ -65,25 +65,25 @@ public sealed class PotMeterViewModel : BaseControlViewModel
                 return;
             }
             bool written;
-            if (PropertyBinding.TryGet<int>(_variables, ValueProperty, out _))
+            if (VariabeleBinding.TryGet<int>(_variables, ValueProperty, out _))
             {
                 var low = Math.Max(Math.Ceiling(Minimum), int.MinValue);
                 var high = Math.Min(Math.Floor(Maximum), int.MaxValue);
-                written = low <= high && PropertyBinding.TrySet(_variables, ValueProperty, (int)Math.Clamp(Math.Round(value), low, high));
+                written = low <= high && VariabeleBinding.TrySet(_variables, ValueProperty, (int)Math.Clamp(Math.Round(value), low, high));
             }
-            else written = PropertyBinding.TryGet<double>(_variables, ValueProperty, out var current) && double.IsFinite(current) && PropertyBinding.TrySet(_variables, ValueProperty, value);
+            else written = VariabeleBinding.TryGet<double>(_variables, ValueProperty, out var current) && double.IsFinite(current) && VariabeleBinding.TrySet(_variables, ValueProperty, value);
             NotifyValue();
             if (!written) Status = "The selected numeric property is unavailable or cannot represent the configured range.";
         }
     }
     private void NotifyValue()
     {
-        Status = ValueProperty.Length != 0 && !(PropertyBinding.TryGet<double>(_variables, ValueProperty, out var number) && double.IsFinite(number)) && !PropertyBinding.TryGet<int>(_variables, ValueProperty, out _)
+        Status = ValueProperty.Length != 0 && !(VariabeleBinding.TryGet<double>(_variables, ValueProperty, out var number) && double.IsFinite(number)) && !VariabeleBinding.TryGet<int>(_variables, ValueProperty, out _)
             ? "The selected numeric property is unavailable or invalid." : "";
         OnPropertyChanged(nameof(Value));
     }
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        GetBindingReferences().Concat(PropertyReference.From((ValueProperty, "Value"))), name => PropertyBinding.GetRootName(_variables, name));
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        GetBindingReferences().Concat(VariabeleReference.From((ValueProperty, "Value"))), name => VariabeleBinding.GetRootName(_variables, name));
 
     public override void OnDocumentItemReattached()
     {
@@ -111,7 +111,7 @@ public sealed class PotMeterViewModel : BaseControlViewModel
             if (_detached || version != Volatile.Read(ref _version)) return;
             if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.NewValue is StructValue || change.OldValue is StructValue)
                 OnPropertyChanged(nameof(NumericPropertyNames));
-            if (PropertyBinding.IsAffected(ValueProperty, change.Name)) NotifyValue();
+            if (VariabeleBinding.IsAffected(ValueProperty, change.Name)) NotifyValue();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }

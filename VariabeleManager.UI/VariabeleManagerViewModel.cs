@@ -16,14 +16,14 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
 {
     private readonly IVariableHandler _variableHandler;
     private readonly IStructTypeRegistry _structTypeRegistry;
-    private readonly IPropertyUsageSearch? _propertyUsageSearch;
+    private readonly IVariabeleUsageSearch? _propertyUsageSearch;
     private bool _isDetached;
 
     /// <summary>Creates an editor connected to the shared property store and type registry.</summary>
     /// <param name="variableHandler">The shared variable store.</param>
     /// <param name="structTypeRegistry">The registry of struct definitions.</param>
     /// <param name="propertyUsageSearch">The optional current-document usage search.</param>
-    public VariabeleManagerViewModel(IVariableHandler variableHandler, IStructTypeRegistry structTypeRegistry, IPropertyUsageSearch? propertyUsageSearch = null)
+    public VariabeleManagerViewModel(IVariableHandler variableHandler, IStructTypeRegistry structTypeRegistry, IVariabeleUsageSearch? propertyUsageSearch = null)
     {
         _variableHandler = variableHandler ?? throw new ArgumentNullException(nameof(variableHandler));
         _structTypeRegistry = structTypeRegistry ?? throw new ArgumentNullException(nameof(structTypeRegistry));
@@ -42,7 +42,7 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
     public ObservableCollection<NameValue> Properties { get; } = [];
 
     /// <summary>Gets the results from the most recent property-usage search.</summary>
-    public ObservableCollection<PropertyUsage> PropertyUsages { get; } = [];
+    public ObservableCollection<VariabeleUsage> PropertyUsages { get; } = [];
 
     /// <summary>Gets the status of the most recent property-usage search.</summary>
     [ObservableProperty]
@@ -50,15 +50,15 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
 
     /// <summary>Gets or sets the usage selected for navigation.</summary>
     [ObservableProperty]
-    private PropertyUsage? _selectedPropertyUsage;
+    private VariabeleUsage? _selectedPropertyUsage;
 
-    partial void OnSelectedPropertyUsageChanged(PropertyUsage? value)
+    partial void OnSelectedPropertyUsageChanged(VariabeleUsage? value)
     {
         if (value is not null) SelectPropertyUsage(value);
     }
 
     /// <summary>Selects the tree item associated with a search result.</summary>
-    public void SelectPropertyUsage(PropertyUsage usage)
+    public void SelectPropertyUsage(VariabeleUsage usage)
     {
         if (_propertyUsageSearch is null)
         {

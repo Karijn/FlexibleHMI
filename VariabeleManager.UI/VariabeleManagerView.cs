@@ -19,7 +19,7 @@ namespace VariabeleManager.UI
         private void PropertyUsagesList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
             if (e.OriginalSource is DependencyObject source &&
-                ItemsControl.ContainerFromElement(PropertyUsagesList, source) is ListViewItem { IsSelected: true, DataContext: PropertyUsage usage } &&
+                ItemsControl.ContainerFromElement(PropertyUsagesList, source) is ListViewItem { IsSelected: true, DataContext: VariabeleUsage usage } &&
                 DataContext is VariabeleManagerViewModel viewModel)
             {
                 viewModel.SelectPropertyUsage(usage);
@@ -28,7 +28,7 @@ namespace VariabeleManager.UI
 
         private void PropertyUsagesList_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.Key is Key.Enter or Key.Space && PropertyUsagesList.SelectedItem is PropertyUsage usage &&
+            if (e.Key is Key.Enter or Key.Space && PropertyUsagesList.SelectedItem is VariabeleUsage usage &&
                 DataContext is VariabeleManagerViewModel viewModel)
             {
                 viewModel.SelectPropertyUsage(usage);

@@ -105,7 +105,7 @@ public partial class App : Application
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<IApplicationLog, ApplicationLogService>();
         services.AddSingleton<ITreeDocumentVariabeles, EmptyTreeDocumentVariabeles>();
-        services.AddSingleton<IPropertyUsageSearch, PropertyUsageSearch>();
+        services.AddSingleton<IVariabeleUsageSearch, VariabeleUsageSearch>();
         services.AddSingleton<ITreeDocumentService, TreeDocumentService>();
         services.AddSingleton<IUserSettingsService, UserSettingsService>();
         services.AddSingleton<MainWindowViewModel>();

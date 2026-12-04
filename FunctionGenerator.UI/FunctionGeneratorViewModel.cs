@@ -14,7 +14,7 @@ namespace FunctionGenerator.UI;
 /// <summary>
 /// Represents a document item that generates configured waveforms into live properties and controls its output lifecycle.
 /// </summary>
-public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumentData, IRuntimeStartStopController, IDocumentItemDetached, IPropertyUsageProvider
+public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumentData, IRuntimeStartStopController, IDocumentItemDetached, IVariabeleUsageProvider
 {
     private readonly IVariableHandler _variableHandler;
     private bool _isDetached = true;
@@ -37,13 +37,13 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
     public ObservableCollection<FunctionOutputViewModel> Outputs { get; } = [];
 
     /// <inheritdoc/>
-    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        PropertyReference.From((StartStopPropertyName, "Start/stop"))
-            .Concat(Outputs.SelectMany((output, index) => PropertyReference.From(
+    public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        VariabeleReference.From((StartStopPropertyName, "Start/stop"))
+            .Concat(Outputs.SelectMany((output, index) => VariabeleReference.From(
                 (output.PropertyName, $"Output {index + 1}"), (output.FrequencyPropertyName, $"Output {index + 1} frequency"),
                 (output.AmplitudePropertyName, $"Output {index + 1} amplitude"), (output.OffsetPropertyName, $"Output {index + 1} offset"),
                 (output.UpdateIntervalPropertyName, $"Output {index + 1} interval"), (output.RunningPropertyName, $"Output {index + 1} running")))),
-        name => PropertyBinding.GetRootName(_variableHandler, name));
+        name => VariabeleBinding.GetRootName(_variableHandler, name));
 
     /// <inheritdoc/>
     public void OnDocumentItemDetached()
@@ -100,7 +100,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         var output = CreateOutput();
         Outputs.Add(output);
         if (!_isDetached && !string.IsNullOrWhiteSpace(StartStopPropertyName) &&
-            PropertyBinding.TryGet<bool>(_variableHandler, StartStopPropertyName.Trim(), out var shouldRun) && shouldRun)
+            VariabeleBinding.TryGet<bool>(_variableHandler, StartStopPropertyName.Trim(), out var shouldRun) && shouldRun)
             output.StartGeneration();
     }
 
@@ -281,13 +281,13 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
 
     private bool BooleanBindingChanged(string binding, VariableChanged change)
     {
-        if (!PropertyBinding.IsAffected(binding, change.Name)) return false;
+        if (!VariabeleBinding.IsAffected(binding, change.Name)) return false;
         if (binding == change.Name) return true;
         if (_variableHandler.GetVariableNames().Contains(binding, StringComparer.Ordinal)) return false;
         var path = binding[(change.Name.Length + 1)..];
         if (change.OldValue is StructValue oldValue && change.NewValue is StructValue newValue &&
-            PropertyBinding.TryResolveField(oldValue, path, out var oldField) &&
-            PropertyBinding.TryResolveField(newValue, path, out var newField) &&
+            VariabeleBinding.TryResolveField(oldValue, path, out var oldField) &&
+            VariabeleBinding.TryResolveField(newValue, path, out var newField) &&
             oldField is bool oldBoolean && newField is bool newBoolean)
             return oldBoolean != newBoolean;
         return true;
@@ -295,11 +295,11 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
 
     private void RefreshAvailableProperties()
     {
-        var numericNames = PropertyBinding.GetNames<double>(_variableHandler).Concat(PropertyBinding.GetNames<int>(_variableHandler))
+        var numericNames = VariabeleBinding.GetNames<double>(_variableHandler).Concat(VariabeleBinding.GetNames<int>(_variableHandler))
             .Distinct(StringComparer.Ordinal)
             .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
-        var booleanNames = PropertyBinding.GetNames<bool>(_variableHandler)
+        var booleanNames = VariabeleBinding.GetNames<bool>(_variableHandler)
             .OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
             .ToArray();
         foreach (var name in numericNames.Where(name => !AvailableProperties.Contains(name, StringComparer.Ordinal)))
@@ -339,7 +339,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
             ControlStatus = "An output was writing to the start/stop property; outputs stopped.";
             return;
         }
-        if (!PropertyBinding.TryGet<bool>(_variableHandler, propertyName, out var shouldRun))
+        if (!VariabeleBinding.TryGet<bool>(_variableHandler, propertyName, out var shouldRun))
         {
             Stop();
             ControlStatus = $"Start/stop property '{propertyName}' was not found or is not Boolean; outputs stopped.";
@@ -375,7 +375,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
             running.StopGeneration();
             running.Status = "Stopped: an output cannot write to a start/stop property.";
         }
-        if (!PropertyBinding.TryGet<bool>(_variableHandler, name, out var shouldRun))
+        if (!VariabeleBinding.TryGet<bool>(_variableHandler, name, out var shouldRun))
         {
             output.StopGeneration();
             output.RunningControlStatus = $"Running property '{name}' was not found or is not Boolean; output stopped.";
@@ -383,7 +383,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         }
         output.RunningControlStatus = string.Empty;
         var globalName = StartStopPropertyName.Trim();
-        var globalAllowsRun = globalName.Length == 0 || (PropertyBinding.TryGet<bool>(_variableHandler, globalName, out var globalRun) && globalRun);
+        var globalAllowsRun = globalName.Length == 0 || (VariabeleBinding.TryGet<bool>(_variableHandler, globalName, out var globalRun) && globalRun);
         if (shouldRun && globalAllowsRun) output.StartGeneration();
         else output.StopGeneration();
     }

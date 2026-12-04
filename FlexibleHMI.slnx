@@ -35,7 +35,7 @@
     <Project Path="Inputs/Inputs.csproj" Id="994d677a-bba9-4309-92ab-4649bfe794a0" />
   </Folder>
   <Folder Name="/Layout/">
-    <Project Path="WpfPropertyGrid/WpfPropertyGrid.csproj" />
+    <Project Path="WpfVariabeleGrid/WpfVariabeleGrid.csproj" />
   </Folder>
   <Folder Name="/Solution Items/" />
   <Folder Name="/Variabele Manager/">

@@ -12,7 +12,7 @@ internal abstract class BooleanInputViewModel(IVariableHandler variables, string
         {
             if (!IsAvailable)
                 return;
-            var failed = PropertyBinding.TryGet<bool>(Variables, PropertyName, out var current) && current != value && !PropertyBinding.TrySet(Variables, PropertyName, value);
+            var failed = VariabeleBinding.TryGet<bool>(Variables, PropertyName, out var current) && current != value && !VariabeleBinding.TrySet(Variables, PropertyName, value);
             RefreshValue();
             if (failed) Status = "The selected Boolean property is no longer available.";
             OnPropertyChanged(nameof(BooleanValue));
@@ -20,13 +20,13 @@ internal abstract class BooleanInputViewModel(IVariableHandler variables, string
     }
 
     public string OnOffLabel => BooleanValue ? "ON" : "OFF";
-    protected override IEnumerable<string> GetNames() => PropertyBinding.GetNames<bool>(Variables);
+    protected override IEnumerable<string> GetNames() => VariabeleBinding.GetNames<bool>(Variables);
     protected override void RefreshValue()
     {
-        var available = !string.IsNullOrEmpty(PropertyName) && PropertyBinding.TryGet<bool>(Variables, PropertyName, out _);
+        var available = !string.IsNullOrEmpty(PropertyName) && VariabeleBinding.TryGet<bool>(Variables, PropertyName, out _);
         if (available)
         {
-            PropertyBinding.TryGet<bool>(Variables, PropertyName, out var current);
+            VariabeleBinding.TryGet<bool>(Variables, PropertyName, out var current);
             SetProperty(ref _booleanValue, current, nameof(BooleanValue));
             OnPropertyChanged(nameof(OnOffLabel));
         }

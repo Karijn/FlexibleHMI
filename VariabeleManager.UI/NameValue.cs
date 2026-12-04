@@ -8,7 +8,15 @@ public partial class NameValue : ObservableObject
 {
     /// <summary>Gets or sets the property name.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(GroupName))]
+    [NotifyPropertyChangedFor(nameof(DisplayName))]
     private string _name = string.Empty;
+
+    /// <summary>Gets the group prefix, or an empty string for ungrouped names.</summary>
+    public string GroupName => VariableNameGrouping.GetGroup(Name);
+
+    /// <summary>Gets the name displayed within the group.</summary>
+    public string DisplayName => VariableNameGrouping.GetDisplayName(Name);
 
     /// <summary>Gets or sets the displayed property type.</summary>
     [ObservableProperty]

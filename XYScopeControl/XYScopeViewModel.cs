@@ -55,9 +55,9 @@ public sealed class XYScopeViewModel : BaseControlViewModel
     public int EffectiveHorizontalLines { get; private set; } = 9;
     public int EffectiveVerticalLines { get; private set; } = 9;
     public string GridStatus { get => _gridStatus; private set => SetProperty(ref _gridStatus, value); }
-    public IEnumerable<string> NumericPropertyNames => PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables)).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal);
-    public IEnumerable<string> StringPropertyNames => PropertyBinding.GetNames<string>(_variables).OrderBy(n => n, StringComparer.Ordinal);
-    public IEnumerable<string> ColorPropertyNames => PropertyBinding.GetNames<System.Drawing.Color>(_variables).OrderBy(n => n, StringComparer.Ordinal);
+    public IEnumerable<string> NumericPropertyNames => VariabeleBinding.GetNames<double>(_variables).Concat(VariabeleBinding.GetNames<int>(_variables)).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal);
+    public IEnumerable<string> StringPropertyNames => VariabeleBinding.GetNames<string>(_variables).OrderBy(n => n, StringComparer.Ordinal);
+    public IEnumerable<string> ColorPropertyNames => VariabeleBinding.GetNames<System.Drawing.Color>(_variables).OrderBy(n => n, StringComparer.Ordinal);
 
     private void SetLines(ref int field, int value, string name)
     {
@@ -90,17 +90,17 @@ public sealed class XYScopeViewModel : BaseControlViewModel
     {
         if (property.Length == 0) return direct;
         double value;
-        if (PropertyBinding.TryGet<int>(_variables, property, out var integer)) value = integer;
-        else if (PropertyBinding.TryGet<double>(_variables, property, out var number)) value = number;
+        if (VariabeleBinding.TryGet<int>(_variables, property, out var integer)) value = integer;
+        else if (VariabeleBinding.TryGet<double>(_variables, property, out var number)) value = number;
         else { errors.Add($"{label}: property '{property}' is unavailable or not numeric."); return direct; }
         if (!double.IsFinite(value) || value < 0 || value > 100 || value != Math.Truncate(value))
         { errors.Add($"{label}: property '{property}' must be an integer between 0 and 100."); return direct; }
         return (int)value;
     }
 
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        GetBindingReferences().Concat(PropertyReference.From((HorizontalLinesProperty, "Horizontal grid lines"), (VerticalLinesProperty, "Vertical grid lines"))).Concat(Channels.SelectMany((c, i) => PropertyReference.From(c.References.Select(r => ((string?)r.Name, $"Channel {i + 1} {r.Label}")).ToArray()))),
-        name => PropertyBinding.GetRootName(_variables, name));
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        GetBindingReferences().Concat(VariabeleReference.From((HorizontalLinesProperty, "Horizontal grid lines"), (VerticalLinesProperty, "Vertical grid lines"))).Concat(Channels.SelectMany((c, i) => VariabeleReference.From(c.References.Select(r => ((string?)r.Name, $"Channel {i + 1} {r.Label}")).ToArray()))),
+        name => VariabeleBinding.GetRootName(_variables, name));
 
     public override void OnDocumentItemReattached()
     {
@@ -135,9 +135,9 @@ public sealed class XYScopeViewModel : BaseControlViewModel
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
             if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.NewValue is StructValue || change.OldValue is StructValue) NotifyNames();
-            if ((HorizontalLinesProperty.Length > 0 && PropertyBinding.IsAffected(HorizontalLinesProperty, change.Name)) ||
-                (VerticalLinesProperty.Length > 0 && PropertyBinding.IsAffected(VerticalLinesProperty, change.Name)) ||
-                Channels.Any(c => c.References.Any(r => r.Name.Length > 0 && PropertyBinding.IsAffected(r.Name, change.Name)))) Refresh(false);
+            if ((HorizontalLinesProperty.Length > 0 && VariabeleBinding.IsAffected(HorizontalLinesProperty, change.Name)) ||
+                (VerticalLinesProperty.Length > 0 && VariabeleBinding.IsAffected(VerticalLinesProperty, change.Name)) ||
+                Channels.Any(c => c.References.Any(r => r.Name.Length > 0 && VariabeleBinding.IsAffected(r.Name, change.Name)))) Refresh(false);
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }

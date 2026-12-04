@@ -77,17 +77,17 @@ internal sealed partial class OscilloscopeViewModel : BaseControlViewModel, IPlo
     public ObservableCollection<OscilloscopeChannel> Channels { get; } = [];
     /// <summary>Gets the color of the grid lines.</summary>
     public MeterColorSource ScaleColor { get; }
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         GetBindingReferences()
-            .Concat(PropertyReference.From((ShowLegendProperty, "Legend visibility"), (SpeedProperty, "Speed"),
+            .Concat(VariabeleReference.From((ShowLegendProperty, "Legend visibility"), (SpeedProperty, "Speed"),
                 (TriggerEnabledProperty, "Trigger enabled"), (TriggerSource, "Trigger source"),
                 (TriggerLevelProperty, "Trigger level"), (RisingEdgeProperty, "Rising edge"),
                 (ScaleColor.PropertyName, "Scale color"), (ShowScaleProperty, "Scale visibility"), (HorizontalDivisionsProperty, "Horizontal divisions"), (VerticalDivisionsProperty, "Vertical divisions")))
-            .Concat(Channels.SelectMany((channel, index) => PropertyReference.From(
+            .Concat(Channels.SelectMany((channel, index) => VariabeleReference.From(
                 (channel.InputProperty, $"Channel {index + 1} input"), (channel.ColorProperty, $"Channel {index + 1} color"),
                 (channel.AmplitudeProperty, $"Channel {index + 1} amplitude"), (channel.OffsetProperty, $"Channel {index + 1} offset"),
                 (channel.NameProperty, $"Channel {index + 1} name")))),
-        name => PropertyBinding.GetRootName(_variables, name));
+        name => VariabeleBinding.GetRootName(_variables, name));
     /// <summary>
     /// Gets the supported colors offered for channels.
     /// </summary>
@@ -341,7 +341,7 @@ internal sealed partial class OscilloscopeViewModel : BaseControlViewModel, IPlo
         var status = "";
         if (channel.NameProperty.Length != 0)
         {
-            if (PropertyBinding.TryGet<string>(_variables, channel.NameProperty, out var value) && value is not null) name = value;
+            if (VariabeleBinding.TryGet<string>(_variables, channel.NameProperty, out var value) && value is not null) name = value;
             else status = $"Property '{channel.NameProperty}' must be an available String; using the direct name.";
         }
         channel.UpdateName(name, status);
@@ -365,17 +365,17 @@ internal sealed partial class OscilloscopeViewModel : BaseControlViewModel, IPlo
     private void OnVariableChanged(object? sender, VariableChanged change)
     {
         var namesChanged = change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue;
-        if (!namesChanged && change.NewValue is not string && change.NewValue is not System.Drawing.Color && !PropertyBinding.IsAffected(ShowLegendProperty, change.Name) && !PropertyBinding.IsAffected(ShowScaleProperty, change.Name) && !PropertyBinding.IsAffected(HorizontalDivisionsProperty, change.Name) && !PropertyBinding.IsAffected(VerticalDivisionsProperty, change.Name)) return;
+        if (!namesChanged && change.NewValue is not string && change.NewValue is not System.Drawing.Color && !VariabeleBinding.IsAffected(ShowLegendProperty, change.Name) && !VariabeleBinding.IsAffected(ShowScaleProperty, change.Name) && !VariabeleBinding.IsAffected(HorizontalDivisionsProperty, change.Name) && !VariabeleBinding.IsAffected(VerticalDivisionsProperty, change.Name)) return;
         var version = Volatile.Read(ref _version);
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
             if (namesChanged) RefreshPropertyNames();
-            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
-            if (PropertyBinding.IsAffected(ScaleColor.PropertyName, change.Name)) ScaleColor.NotifyResolved();
-            if (PropertyBinding.IsAffected(ScaleColor.PropertyName, change.Name) || PropertyBinding.IsAffected(ShowScaleProperty, change.Name) || PropertyBinding.IsAffected(HorizontalDivisionsProperty, change.Name) || PropertyBinding.IsAffected(VerticalDivisionsProperty, change.Name)) NotifyScale();
+            if (VariabeleBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
+            if (VariabeleBinding.IsAffected(ScaleColor.PropertyName, change.Name)) ScaleColor.NotifyResolved();
+            if (VariabeleBinding.IsAffected(ScaleColor.PropertyName, change.Name) || VariabeleBinding.IsAffected(ShowScaleProperty, change.Name) || VariabeleBinding.IsAffected(HorizontalDivisionsProperty, change.Name) || VariabeleBinding.IsAffected(VerticalDivisionsProperty, change.Name)) NotifyScale();
             foreach (var channel in Channels)
-                if (PropertyBinding.IsAffected(channel.NameProperty, change.Name)) UpdateChannelName(channel);
+                if (VariabeleBinding.IsAffected(channel.NameProperty, change.Name)) UpdateChannelName(channel);
         }
         if (_dispatcher.CheckAccess()) Apply();
         else _dispatcher.BeginInvoke(new Action(Apply));
@@ -383,9 +383,9 @@ internal sealed partial class OscilloscopeViewModel : BaseControlViewModel, IPlo
 
     private void RefreshPropertyNames()
     {
-        RefreshNames(NumericPropertyNames, PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables)));
-        RefreshNames(BooleanPropertyNames, PropertyBinding.GetNames<bool>(_variables));
-        RefreshNames(ColorPropertyNames, PropertyBinding.GetNames<System.Drawing.Color>(_variables));
+        RefreshNames(NumericPropertyNames, VariabeleBinding.GetNames<double>(_variables).Concat(VariabeleBinding.GetNames<int>(_variables)));
+        RefreshNames(BooleanPropertyNames, VariabeleBinding.GetNames<bool>(_variables));
+        RefreshNames(ColorPropertyNames, VariabeleBinding.GetNames<System.Drawing.Color>(_variables));
     }
 
     private static void RefreshNames(ObservableCollection<string> target, IEnumerable<string> values)
@@ -398,14 +398,14 @@ internal sealed partial class OscilloscopeViewModel : BaseControlViewModel, IPlo
     private double? Number(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
-        if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, name, out var integer)) return integer;
         return null;
     }
 
     private double? Number(string binding, double? fallback) => string.IsNullOrWhiteSpace(binding) ? fallback : Number(binding);
     private bool? Boolean(string binding, bool fallback) => string.IsNullOrWhiteSpace(binding) ? fallback :
-        PropertyBinding.TryGet<bool>(_variables, binding, out var value) ? value : null;
+        VariabeleBinding.TryGet<bool>(_variables, binding, out var value) ? value : null;
 
     private void Sample(double now)
     {
@@ -489,7 +489,7 @@ internal sealed partial class OscilloscopeViewModel : BaseControlViewModel, IPlo
         {
             if (ColorValue.TryParse(channel.Color, out var manual)) color = manual;
         }
-        else if (PropertyBinding.TryGet<System.Drawing.Color>(_variables, channel.ColorProperty, out var boundColor)) color = boundColor;
+        else if (VariabeleBinding.TryGet<System.Drawing.Color>(_variables, channel.ColorProperty, out var boundColor)) color = boundColor;
         if (color is null) errors.Add("Color property must be an available Color.");
         var amplitude = Number(channel.AmplitudeProperty, channel.Amplitude);
         if (amplitude is null || !ValidAmplitude(amplitude.Value)) { errors.Add("Amplitude must be numeric, from 1e-9 to 1e9 units per division."); amplitude = null; }

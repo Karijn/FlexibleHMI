@@ -82,15 +82,15 @@ public sealed class ButtonsViewModel : BaseControlViewModel
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
-            if (PropertyBinding.IsAffected(ChannelCount.PropertyName, change.Name) || PropertyBinding.IsAffected(LedSize.PropertyName, change.Name) || PropertyBinding.IsAffected(LedPosition.PropertyName, change.Name) || PropertyBinding.IsAffected(TextAlignment.PropertyName, change.Name) ||
-                new[] { LedReference, TextReference, LedStretch, TextStretch }.Any(s => PropertyBinding.IsAffected(s.PropertyName, change.Name)) || Channels.SelectMany(c => c.Sources).Any(s => PropertyBinding.IsAffected(s.PropertyName, change.Name))) Update();
+            if (VariabeleBinding.IsAffected(ChannelCount.PropertyName, change.Name) || VariabeleBinding.IsAffected(LedSize.PropertyName, change.Name) || VariabeleBinding.IsAffected(LedPosition.PropertyName, change.Name) || VariabeleBinding.IsAffected(TextAlignment.PropertyName, change.Name) ||
+                new[] { LedReference, TextReference, LedStretch, TextStretch }.Any(s => VariabeleBinding.IsAffected(s.PropertyName, change.Name)) || Channels.SelectMany(c => c.Sources).Any(s => VariabeleBinding.IsAffected(s.PropertyName, change.Name))) Update();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        GetBindingReferences().Concat(PropertyReference.From((ChannelCount.PropertyName, "Channel count"), (LedSize.PropertyName, "LED size"), (LedPosition.PropertyName, "LED position"), (TextAlignment.PropertyName, "Text alignment"), (LedReference.PropertyName, "LED horizontal reference"), (TextReference.PropertyName, "Text horizontal reference"), (LedStretch.PropertyName, "LED stretch"), (TextStretch.PropertyName, "Text stretch")))
-            .Concat(Channels.SelectMany((channel, index) => channel.References.Select(r => new PropertyReference(r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).Where(r => r.PropertyName.Length > 0))),
-        name => PropertyBinding.GetRootName(_variables, name));
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        GetBindingReferences().Concat(VariabeleReference.From((ChannelCount.PropertyName, "Channel count"), (LedSize.PropertyName, "LED size"), (LedPosition.PropertyName, "LED position"), (TextAlignment.PropertyName, "Text alignment"), (LedReference.PropertyName, "LED horizontal reference"), (TextReference.PropertyName, "Text horizontal reference"), (LedStretch.PropertyName, "LED stretch"), (TextStretch.PropertyName, "Text stretch")))
+            .Concat(Channels.SelectMany((channel, index) => channel.References.Select(r => new VariabeleReference(r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).Where(r => r.PropertyName.Length > 0))),
+        name => VariabeleBinding.GetRootName(_variables, name));
     private sealed record Settings(JsonElement Base, MeterSource.Settings ChannelCount, List<ButtonChannel.Settings> Channels, MeterSource.Settings? LedSize = null, MeterSource.Settings? LedPosition = null, MeterSource.Settings? TextAlignment = null, MeterSource.Settings? LedReference = null, MeterSource.Settings? TextReference = null, MeterSource.Settings? LedStretch = null, MeterSource.Settings? TextStretch = null);
     public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), ChannelCount.Save(), Channels.Select(c => c.Save()).ToList(), LedSize.Save(), LedPosition.Save(), TextAlignment.Save(), LedReference.Save(), TextReference.Save(), LedStretch.Save(), TextStretch.Save()));
     public override void LoadDocumentData(JsonElement data)
@@ -176,17 +176,17 @@ public sealed class ButtonChannel : ObservableObject
         int next = (EffectiveState + 1) % (int)StateCount.NumberValue;
         if (State.PropertyName.Length == 0) { WriteStatus = ""; State.Text = next.ToString(System.Globalization.CultureInfo.CurrentCulture); return; }
         string name = State.PropertyName;
-        if (PropertyBinding.TryGet<bool>(_variables, name, out var boolean))
+        if (VariabeleBinding.TryGet<bool>(_variables, name, out var boolean))
         {
             if ((int)StateCount.NumberValue < 2)
             { WriteStatus = "A Boolean state requires at least two states; state was not changed."; return; }
-            if (!PropertyBinding.TrySet(_variables, name, !boolean))
+            if (!VariabeleBinding.TrySet(_variables, name, !boolean))
             { WriteStatus = $"Property '{name}' could not be written; state was not changed."; return; }
             WriteStatus = ""; Refresh(); return;
         }
         bool written = State.Status.Length == 0 &&
-            (PropertyBinding.TryGet<int>(_variables, name, out _) ? PropertyBinding.TrySet(_variables, name, next) :
-             PropertyBinding.TryGet<double>(_variables, name, out _) && PropertyBinding.TrySet(_variables, name, (double)next));
+            (VariabeleBinding.TryGet<int>(_variables, name, out _) ? VariabeleBinding.TrySet(_variables, name, next) :
+             VariabeleBinding.TryGet<double>(_variables, name, out _) && VariabeleBinding.TrySet(_variables, name, (double)next));
         if (!written)
         { WriteStatus = $"Property '{name}' must be an existing writable Boolean or numeric state in the valid range; state was not changed."; return; }
         WriteStatus = ""; Refresh();

@@ -13,9 +13,9 @@ public partial class PropertyValueSelector : UserControl
         new PropertyMetadata(null, OnVariablesChanged));
 
     public static readonly DependencyProperty KindProperty = DependencyProperty.Register(
-        nameof(Kind), typeof(PropertyValueKind), typeof(PropertyValueSelector),
-        new PropertyMetadata(PropertyValueKind.Number, OnSelectionInputsChanged),
-        value => Enum.IsDefined((PropertyValueKind)value));
+        nameof(Kind), typeof(VariabeleValueKind), typeof(PropertyValueSelector),
+        new PropertyMetadata(VariabeleValueKind.Number, OnSelectionInputsChanged),
+        value => Enum.IsDefined((VariabeleValueKind)value));
 
     public static readonly DependencyProperty PropertyNameProperty = DependencyProperty.Register(
         nameof(PropertyName), typeof(string), typeof(PropertyValueSelector),
@@ -54,7 +54,7 @@ public partial class PropertyValueSelector : UserControl
     /// <summary>The property store supplying selectable names.</summary>
     public IVariableHandler? Variables { get => (IVariableHandler?)GetValue(VariablesProperty); set => SetValue(VariablesProperty, value); }
     /// <summary>The permitted property and literal kind.</summary>
-    public PropertyValueKind Kind { get => (PropertyValueKind)GetValue(KindProperty); set => SetValue(KindProperty, value); }
+    public VariabeleValueKind Kind { get => (VariabeleValueKind)GetValue(KindProperty); set => SetValue(KindProperty, value); }
     /// <summary>The selected property name; null or empty selects the direct value.</summary>
     public string? PropertyName { get => (string?)GetValue(PropertyNameProperty); set => SetValue(PropertyNameProperty, value); }
     /// <summary>The direct value as text, retained while a property is selected.</summary>
@@ -108,15 +108,15 @@ public partial class PropertyValueSelector : UserControl
 
     private IEnumerable<string> GetNames(IVariableHandler variables) => Kind switch
     {
-        PropertyValueKind.Number => PropertyBinding.GetNames<int>(variables).Concat(PropertyBinding.GetNames<double>(variables)),
-        PropertyValueKind.NumberOrBoolean => PropertyBinding.GetNames<int>(variables).Concat(PropertyBinding.GetNames<double>(variables)).Concat(PropertyBinding.GetNames<bool>(variables)),
-        PropertyValueKind.Integer => PropertyBinding.GetNames<int>(variables),
-        PropertyValueKind.Double => PropertyBinding.GetNames<double>(variables),
-        PropertyValueKind.Boolean => PropertyBinding.GetNames<bool>(variables),
-        PropertyValueKind.String => PropertyBinding.GetNames<string>(variables),
-        PropertyValueKind.DateTime => PropertyBinding.GetNames<DateTime>(variables),
-        PropertyValueKind.TimeSpan => PropertyBinding.GetNames<TimeSpan>(variables),
-        PropertyValueKind.Color => PropertyBinding.GetNames<System.Drawing.Color>(variables),
+        VariabeleValueKind.Number => VariabeleBinding.GetNames<int>(variables).Concat(VariabeleBinding.GetNames<double>(variables)),
+        VariabeleValueKind.NumberOrBoolean => VariabeleBinding.GetNames<int>(variables).Concat(VariabeleBinding.GetNames<double>(variables)).Concat(VariabeleBinding.GetNames<bool>(variables)),
+        VariabeleValueKind.Integer => VariabeleBinding.GetNames<int>(variables),
+        VariabeleValueKind.Double => VariabeleBinding.GetNames<double>(variables),
+        VariabeleValueKind.Boolean => VariabeleBinding.GetNames<bool>(variables),
+        VariabeleValueKind.String => VariabeleBinding.GetNames<string>(variables),
+        VariabeleValueKind.DateTime => VariabeleBinding.GetNames<DateTime>(variables),
+        VariabeleValueKind.TimeSpan => VariabeleBinding.GetNames<TimeSpan>(variables),
+        VariabeleValueKind.Color => VariabeleBinding.GetNames<System.Drawing.Color>(variables),
         _ => throw new InvalidOperationException("Unsupported property kind.")
     };
 
@@ -126,19 +126,19 @@ public partial class PropertyValueSelector : UserControl
         var names = Variables is null ? [] : GetNames(Variables).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
         var selectedName = PropertyName ?? string.Empty;
         var options = new List<SourceOption> { new("Direct value", string.Empty) };
-        options.AddRange(names.Select(name => new SourceOption("Property: " + name, name)));
+        options.AddRange(names.Select(name => new SourceOption("Variabele: " + name, name)));
         if (selectedName.Length > 0 && !names.Contains(selectedName, StringComparer.Ordinal))
             options.Add(new SourceOption("Unavailable property: " + selectedName, selectedName));
         _refreshing = true;
         try
         {
-            SourceSelector.ItemsSource = options;
+            VariableGrouping.SetSource(SourceSelector, options);
             SourceSelector.SelectedItem = options.First(option => option.Name == selectedName);
             var direct = selectedName.Length == 0 && !HideDirectEditor;
             DirectColumn.Width = direct ? new GridLength(2, GridUnitType.Star) : new GridLength(0);
-            LiteralEditor.Visibility = direct && Kind is not (PropertyValueKind.Boolean or PropertyValueKind.Color) ? Visibility.Visible : Visibility.Collapsed;
-            BooleanEditor.Visibility = direct && Kind == PropertyValueKind.Boolean ? Visibility.Visible : Visibility.Collapsed;
-            ColorEditor.Visibility = direct && Kind == PropertyValueKind.Color ? Visibility.Visible : Visibility.Collapsed;
+            LiteralEditor.Visibility = direct && Kind is not (VariabeleValueKind.Boolean or VariabeleValueKind.Color) ? Visibility.Visible : Visibility.Collapsed;
+            BooleanEditor.Visibility = direct && Kind == VariabeleValueKind.Boolean ? Visibility.Visible : Visibility.Collapsed;
+            ColorEditor.Visibility = direct && Kind == VariabeleValueKind.Color ? Visibility.Visible : Visibility.Collapsed;
         }
         finally { _refreshing = false; }
         UpdateStatus(names);
@@ -187,13 +187,13 @@ public partial class PropertyValueSelector : UserControl
             var culture = CultureInfo.CurrentCulture;
             var valid = Kind switch
             {
-                PropertyValueKind.Number or PropertyValueKind.NumberOrBoolean or PropertyValueKind.Double => double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var number) && double.IsFinite(number),
-                PropertyValueKind.Integer => int.TryParse(text, NumberStyles.Integer, culture, out _),
-                PropertyValueKind.Boolean => BooleanValueParser.TryParse(text, out _),
-                PropertyValueKind.String => true,
-                PropertyValueKind.DateTime => DateTime.TryParse(text, culture, DateTimeStyles.RoundtripKind, out _),
-                PropertyValueKind.TimeSpan => TimeSpan.TryParse(text, culture, out _),
-                PropertyValueKind.Color => ColorValue.TryParse(text, out _),
+                VariabeleValueKind.Number or VariabeleValueKind.NumberOrBoolean or VariabeleValueKind.Double => double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var number) && double.IsFinite(number),
+                VariabeleValueKind.Integer => int.TryParse(text, NumberStyles.Integer, culture, out _),
+                VariabeleValueKind.Boolean => BooleanValueParser.TryParse(text, out _),
+                VariabeleValueKind.String => true,
+                VariabeleValueKind.DateTime => DateTime.TryParse(text, culture, DateTimeStyles.RoundtripKind, out _),
+                VariabeleValueKind.TimeSpan => TimeSpan.TryParse(text, culture, out _),
+                VariabeleValueKind.Color => ColorValue.TryParse(text, out _),
                 _ => false
             };
             status = valid ? string.Empty : $"Enter a valid {Kind} value.";
@@ -202,5 +202,9 @@ public partial class PropertyValueSelector : UserControl
         SetValue(IsValidPropertyKey, status.Length == 0);
     }
 
-    private sealed record SourceOption(string DisplayName, string Name);
+    private sealed record SourceOption(string DisplayName, string Name) : VariableGrouping.IVariableNameOption
+    {
+        public string GroupedDisplayName => Name.Length == 0 ? DisplayName :
+            DisplayName[..^Name.Length] + VariableNameGrouping.GetDisplayName(Name);
+    }
 }

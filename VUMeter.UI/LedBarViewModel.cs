@@ -9,7 +9,7 @@ using System.Windows.Threading;
 
 namespace VUMeter.UI;
 
-internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider, IPlotSizeSettings
+internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IVariabeleUsageProvider, IPlotSizeSettings
 {
     private readonly IVariableHandler _variables;
     private readonly Dispatcher _dispatcher;
@@ -84,8 +84,8 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
     private IEnumerable<LedBarNumberSource> NumberSources => [WidthSource, HeightSource, SegmentSource, RowsSource, FadeSource, MinimumSource, MaximumSource];
     private static bool ValidWhole(double value, int minimum) => double.IsFinite(value) && value >= minimum && value <= int.MaxValue && Math.Truncate(value) == value;
     public string AspectProperty { get => _aspectProperty; set { if (SetProperty(ref _aspectProperty, value?.Trim() ?? "")) { NotifyAspect(); DocumentDataChanged?.Invoke(this, EventArgs.Empty); } } }
-    public bool EffectiveAspectRatio => AspectProperty.Length == 0 ? KeepAspectRatio : PropertyBinding.TryGet<bool>(_variables, AspectProperty, out var value) && value;
-    public string AspectStatus => AspectProperty.Length != 0 && !PropertyBinding.TryGet<bool>(_variables, AspectProperty, out _) ? $"Property '{AspectProperty}' must be an available Boolean; aspect ratio is unlocked." : "";
+    public bool EffectiveAspectRatio => AspectProperty.Length == 0 ? KeepAspectRatio : VariabeleBinding.TryGet<bool>(_variables, AspectProperty, out var value) && value;
+    public string AspectStatus => AspectProperty.Length != 0 && !VariabeleBinding.TryGet<bool>(_variables, AspectProperty, out _) ? $"Property '{AspectProperty}' must be an available Boolean; aspect ratio is unlocked." : "";
     public bool CanResize => WidthSource.PropertyName.Length == 0 && HeightSource.PropertyName.Length == 0;
     private void NotifyAspect() { OnPropertyChanged(nameof(EffectiveAspectRatio)); OnPropertyChanged(nameof(AspectStatus)); }
     private void SourceChanged() { OnPropertyChanged(nameof(CanResize)); SettingsChanged(); }
@@ -184,19 +184,19 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
     private double ColumnAmplitude(int column) => PeekColumnExtras(column)?.EffectiveAmplitude ?? 1;
     private double ColumnOffset(int column) => PeekColumnExtras(column)?.EffectiveOffset ?? 0;
 
-    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+    public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         Enumerable.Range(1, Math.Max(ColumnCount, _legacyColumnCount)).Union(_columnProperties.Keys).Order()
-            .SelectMany(column => PropertyReference.From((GetColumnProperty(column), $"Channel {column}")))
-            .Concat(_columnExtras.OrderBy(entry => entry.Key).SelectMany(entry => PropertyReference.From(entry.Value.References.Select(r => ((string?)r.Property, $"Channel {entry.Key} {r.Label}")).ToArray())))
-            .Concat(PropertyReference.From((BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"),
+            .SelectMany(column => VariabeleReference.From((GetColumnProperty(column), $"Channel {column}")))
+            .Concat(_columnExtras.OrderBy(entry => entry.Key).SelectMany(entry => VariabeleReference.From(entry.Value.References.Select(r => ((string?)r.Property, $"Channel {entry.Key} {r.Label}")).ToArray())))
+            .Concat(VariabeleReference.From((BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"),
                 (Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.Color.PropertyName, "Title color"),
                 (Subtitle.PropertyName, "Subtitle"), (Subtitle.FontProperty, "Subtitle font"), (Subtitle.SizeProperty, "Subtitle font size"), (Subtitle.Color.PropertyName, "Subtitle color"), (TitlePlacement.PropertyName, "Title placement"), (SubtitlePlacement.PropertyName, "Subtitle placement"), (ShowLegendProperty, "Legend visibility"),
                 (ForegroundColor.PropertyName, "Foreground color"), (BackgroundColor.PropertyName, "Background color"),
                 (WidthSource.PropertyName, "Meter width"), (HeightSource.PropertyName, "Meter height"), (AspectProperty, "Meter aspect ratio"),
                 (SegmentSource.PropertyName, "Bars per channel"), (RowsSource.PropertyName, "Lit rows"), (FadeSource.PropertyName, "Fade duration"),
                 (MinimumSource.PropertyName, "Minimum"), (MaximumSource.PropertyName, "Maximum")))
-            .Concat(ColorStops.SelectMany((stop, index) => PropertyReference.From((stop.HeightProperty, $"Color stop {index + 1} height"), (stop.ColorProperty, $"Color stop {index + 1} color")))),
-        name => PropertyBinding.GetRootName(_variables, name));
+            .Concat(ColorStops.SelectMany((stop, index) => VariabeleReference.From((stop.HeightProperty, $"Color stop {index + 1} height"), (stop.ColorProperty, $"Color stop {index + 1} color")))),
+        name => VariabeleBinding.GetRootName(_variables, name));
 
     public int VisibleRows
     {
@@ -421,8 +421,8 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         var name = GetColumnProperty(column);
         if (string.IsNullOrEmpty(name)) return 0;
         double value;
-        if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) value = number;
-        else if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) value = integer;
+        if (VariabeleBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) value = number;
+        else if (VariabeleBinding.TryGet<int>(_variables, name, out var integer)) value = integer;
         else return 0;
         value = value * ColumnAmplitude(column) + ColumnOffset(column);
         if (!double.IsFinite(value)) return 0;
@@ -444,8 +444,8 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         if (!HasValidRange) return (0, "Minimum must be less than maximum and the range must be finite.");
         if (string.IsNullOrEmpty(propertyName)) return (0, "Select a numeric property.");
         double value;
-        if (PropertyBinding.TryGet<double>(_variables, propertyName, out var number) && double.IsFinite(number)) value = number;
-        else if (PropertyBinding.TryGet<int>(_variables, propertyName, out var integer)) value = integer;
+        if (VariabeleBinding.TryGet<double>(_variables, propertyName, out var number) && double.IsFinite(number)) value = number;
+        else if (VariabeleBinding.TryGet<int>(_variables, propertyName, out var integer)) value = integer;
         else return (0, $"Property '{propertyName}' is unavailable or not a finite number.");
         value = value * ColumnAmplitude(column) + ColumnOffset(column);
         if (!double.IsFinite(value)) return (0, $"{propertyName}: the scaled value is not finite.");
@@ -457,7 +457,7 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
 
     private bool RefreshNames()
     {
-        var names = PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables))
+        var names = VariabeleBinding.GetNames<double>(_variables).Concat(VariabeleBinding.GetNames<int>(_variables))
             .Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal).ToArray();
         var changed = false;
         for (var index = NumericPropertyNames.Count - 1; index >= 0; index--)
@@ -474,24 +474,24 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
             var namesChanged = (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue) && RefreshNames();
-            if (NumberSources.Any(source => PropertyBinding.IsAffected(source.PropertyName, change.Name)) || PropertyBinding.IsAffected(AspectProperty, change.Name)) RefreshSettings();
-            if (PropertyBinding.IsAffected(PropertyName, change.Name)) UpdateValue();
-            if (PropertyBinding.IsAffected(BorderColor.PropertyName, change.Name)) BorderColor.NotifyResolved();
-            if (PropertyBinding.IsAffected(BorderWidth.PropertyName, change.Name)) BorderWidth.NotifyResolved();
+            if (NumberSources.Any(source => VariabeleBinding.IsAffected(source.PropertyName, change.Name)) || VariabeleBinding.IsAffected(AspectProperty, change.Name)) RefreshSettings();
+            if (VariabeleBinding.IsAffected(PropertyName, change.Name)) UpdateValue();
+            if (VariabeleBinding.IsAffected(BorderColor.PropertyName, change.Name)) BorderColor.NotifyResolved();
+            if (VariabeleBinding.IsAffected(BorderWidth.PropertyName, change.Name)) BorderWidth.NotifyResolved();
             var colorsChanged = false;
-            if (PropertyBinding.IsAffected(ForegroundColor.PropertyName, change.Name)) { ForegroundColor.NotifyResolved(); colorsChanged = true; }
-            if (PropertyBinding.IsAffected(BackgroundColor.PropertyName, change.Name)) BackgroundColor.NotifyResolved();
+            if (VariabeleBinding.IsAffected(ForegroundColor.PropertyName, change.Name)) { ForegroundColor.NotifyResolved(); colorsChanged = true; }
+            if (VariabeleBinding.IsAffected(BackgroundColor.PropertyName, change.Name)) BackgroundColor.NotifyResolved();
             foreach (var stop in ColorStops)
-                if (PropertyBinding.IsAffected(stop.HeightProperty, change.Name) || PropertyBinding.IsAffected(stop.ColorProperty, change.Name)) { stop.NotifyResolved(); colorsChanged = true; }
+                if (VariabeleBinding.IsAffected(stop.HeightProperty, change.Name) || VariabeleBinding.IsAffected(stop.ColorProperty, change.Name)) { stop.NotifyResolved(); colorsChanged = true; }
             if (colorsChanged) RefreshColors();
             foreach (var caption in new[] { Title, Subtitle })
-                if (PropertyBinding.IsAffected(caption.PropertyName, change.Name) || PropertyBinding.IsAffected(caption.FontProperty, change.Name) || PropertyBinding.IsAffected(caption.SizeProperty, change.Name) || PropertyBinding.IsAffected(caption.Color.PropertyName, change.Name)) caption.NotifyResolved();
+                if (VariabeleBinding.IsAffected(caption.PropertyName, change.Name) || VariabeleBinding.IsAffected(caption.FontProperty, change.Name) || VariabeleBinding.IsAffected(caption.SizeProperty, change.Name) || VariabeleBinding.IsAffected(caption.Color.PropertyName, change.Name)) caption.NotifyResolved();
             if (TitlePlacement.IsAffected(change.Name)) TitlePlacement.NotifyResolved();
             if (SubtitlePlacement.IsAffected(change.Name)) SubtitlePlacement.NotifyResolved();
-            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegend();
+            if (VariabeleBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegend();
             Columns.RefreshStatuses(namesChanged);
             if (_columnExtras.Values.Any(extras => extras.IsNameAffected(change.Name))) RefreshLegendEntries();
-            foreach (var column in _levels.Keys.Where(column => PropertyBinding.IsAffected(GetColumnProperty(column), change.Name) || (PeekColumnExtras(column)?.IsValueAffected(change.Name) ?? false)).ToArray())
+            foreach (var column in _levels.Keys.Where(column => VariabeleBinding.IsAffected(GetColumnProperty(column), change.Name) || (PeekColumnExtras(column)?.IsValueAffected(change.Name) ?? false)).ToArray())
             {
                 _levels[column] = ResolveLevel(column);
                 if (column == SelectedColumn) UpdateValue();

@@ -53,8 +53,8 @@ internal sealed class BorderWidthSource : ObservableObject
     {
         error = "";
         if (PropertyName.Length == 0) return Value;
-        if (PropertyBinding.TryGet<double>(_variables, PropertyName, out var number) && Valid(number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, PropertyName, out var integer) && Valid(integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, PropertyName, out var number) && Valid(number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, PropertyName, out var integer) && Valid(integer)) return integer;
         error = $"Property '{PropertyName}' must be an available number between 0 and 1000; using the direct border width.";
         return Value;
     }

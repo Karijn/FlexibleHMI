@@ -11,6 +11,8 @@ The Variable Manager maintains the named values shared by a Flexible HMI documen
 
 Names are case-sensitive, must not be blank, and must be unique. Leading and trailing whitespace is removed when saving. Renaming a property removes its old name; update any controls, calculations, and other bindings that referenced it. Changing or deleting a property can also invalidate existing bindings. Errors are displayed in the editor.
 
+The list groups properties by the prefix before the last underscore: `Machine_Motor_Speed` appears as `Speed` in the `Machine_Motor` group. Groups can be expanded or collapsed. Names without an underscore, or with an empty prefix or suffix, appear unchanged under **Ungrouped**. Group names are case-sensitive. The full name remains in the editor and is used in bindings and documents. Groups update automatically when properties are added, removed, or renamed. Variable-selection combo boxes use the same grouped labels while keeping their existing type filters and editable or direct-value options.
+
 Values can change outside the editor: for example, an input control, calculator, communication channel, or function generator can update a property. The list shows incoming updates. Saving a document stores supported property values and struct definitions; opening a document replaces the current document's properties and definitions.
 
 ## Find property usages

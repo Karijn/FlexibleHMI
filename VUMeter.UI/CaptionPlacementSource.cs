@@ -28,8 +28,8 @@ internal sealed class CaptionPlacementSource : ObservableObject
     {
         if (PropertyName.Length == 0) return null;
         string? text = null;
-        if (PropertyBinding.TryGet<string>(_variables, PropertyName, out var value)) text = value;
-        else if (PropertyBinding.TryGet<Controls.Interfaces.CaptionPlacement>(_variables, PropertyName, out var placement) && Enum.IsDefined(placement)) text = placement.ToString();
+        if (VariabeleBinding.TryGet<string>(_variables, PropertyName, out var value)) text = value;
+        else if (VariabeleBinding.TryGet<Controls.Interfaces.CaptionPlacement>(_variables, PropertyName, out var placement) && Enum.IsDefined(placement)) text = placement.ToString();
         if (string.IsNullOrWhiteSpace(text)) return null;
         static string Compact(string s) => s.Replace(" ", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal).Replace("-", "", StringComparison.Ordinal);
         var compact = Compact(text.Trim());
@@ -44,7 +44,7 @@ internal sealed class CaptionPlacementSource : ObservableObject
     public int TitleRow => IsBelow ? 3 : 0;
     public int SubtitleRow => IsBelow ? 4 : 1;
     public HorizontalAlignment Alignment => Effective.EndsWith("left", StringComparison.Ordinal) ? HorizontalAlignment.Left : Effective.EndsWith("right", StringComparison.Ordinal) ? HorizontalAlignment.Right : HorizontalAlignment.Center;
-    public bool IsAffected(string name) => PropertyBinding.IsAffected(PropertyName, name);
+    public bool IsAffected(string name) => VariabeleBinding.IsAffected(PropertyName, name);
     private void Changed() { NotifyResolved(); _changed(); }
     public void NotifyResolved() { OnPropertyChanged(nameof(Effective)); OnPropertyChanged(nameof(Status)); OnPropertyChanged(nameof(IsOriginal)); OnPropertyChanged(nameof(IsExternal)); OnPropertyChanged(nameof(IsAbove)); OnPropertyChanged(nameof(IsBelow)); OnPropertyChanged(nameof(TitleRow)); OnPropertyChanged(nameof(SubtitleRow)); OnPropertyChanged(nameof(Alignment)); }
     public CaptionPlacementSettings Save() => new(Value, PropertyName);

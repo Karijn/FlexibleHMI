@@ -1,6 +1,6 @@
 ﻿<UserControl x:Class="VUMeter.UI.LedBarDetails"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:grouping="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker"
              xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:local="clr-namespace:VUMeter.UI">
@@ -158,7 +158,7 @@
                                     </StackPanel.Resources>
                                     <TextBlock Text="{Binding Number, StringFormat=Channel {0}}" />
                                     <ComboBox x:Name="PropertySelector" IsEditable="True"
-                                          ItemsSource="{Binding DataContext.NumericPropertyNames, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}"
+                                          grouping:VariableGrouping.Source="{Binding DataContext.NumericPropertyNames, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}"
                                           Text="{Binding PropertyName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
                                     <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
                                     <TextBlock Text="Name (optional)" Margin="0,2,0,0" />

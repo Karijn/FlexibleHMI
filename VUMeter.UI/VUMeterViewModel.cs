@@ -52,12 +52,12 @@ internal sealed partial class VUMeterViewModel : BaseControlViewModel, IPlotSize
     /// Gets the editable meter input rows.
     /// </summary>
     public ObservableCollection<VUMeterInputViewModel> Inputs { get; } = [];
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         GetBindingReferences()
-            .Concat(PropertyReference.From((ShowLegendProperty, "Legend visibility"), (ShowScaleProperty, "Scale visibility"), (ScaleStepsProperty, "Scale steps"),
+            .Concat(VariabeleReference.From((ShowLegendProperty, "Legend visibility"), (ShowScaleProperty, "Scale visibility"), (ScaleStepsProperty, "Scale steps"),
                 (ScaleColor.PropertyName, "Scale color"), (TextColor.PropertyName, "Text color")))
-            .Concat(Inputs.SelectMany((input, index) => PropertyReference.From((input.PropertyName, $"Input {index + 1}"), (input.ColorProperty, $"Input {index + 1} color"), (input.NameProperty, $"Input {index + 1} name")))),
-        name => PropertyBinding.GetRootName(_variables, name));
+            .Concat(Inputs.SelectMany((input, index) => VariabeleReference.From((input.PropertyName, $"Input {index + 1}"), (input.ColorProperty, $"Input {index + 1} color"), (input.NameProperty, $"Input {index + 1} name")))),
+        name => VariabeleBinding.GetRootName(_variables, name));
     /// <summary>
     /// Gets the supported colors offered for meter inputs.
     /// </summary>
@@ -239,11 +239,11 @@ internal sealed partial class VUMeterViewModel : BaseControlViewModel, IPlotSize
             if (_detached || version != Volatile.Read(ref _version)) return;
             if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue) RefreshNames();
             foreach (var input in Inputs)
-                if (PropertyBinding.IsAffected(input.PropertyName, change.Name) || PropertyBinding.IsAffected(input.ColorProperty, change.Name) || PropertyBinding.IsAffected(input.NameProperty, change.Name)) UpdateInput(input);
-            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
+                if (VariabeleBinding.IsAffected(input.PropertyName, change.Name) || VariabeleBinding.IsAffected(input.ColorProperty, change.Name) || VariabeleBinding.IsAffected(input.NameProperty, change.Name)) UpdateInput(input);
+            if (VariabeleBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
             foreach (var source in ColorSources)
-                if (PropertyBinding.IsAffected(source.PropertyName, change.Name)) source.NotifyResolved();
-            if (PropertyBinding.IsAffected(ShowScaleProperty, change.Name) || PropertyBinding.IsAffected(ScaleStepsProperty, change.Name)) NotifyScale();
+                if (VariabeleBinding.IsAffected(source.PropertyName, change.Name)) source.NotifyResolved();
+            if (VariabeleBinding.IsAffected(ShowScaleProperty, change.Name) || VariabeleBinding.IsAffected(ScaleStepsProperty, change.Name)) NotifyScale();
         }
         if (_dispatcher.CheckAccess()) Apply();
         else _dispatcher.BeginInvoke(new Action(Apply));
@@ -251,13 +251,13 @@ internal sealed partial class VUMeterViewModel : BaseControlViewModel, IPlotSize
 
     private void RefreshNames()
     {
-        var names = PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables))
+        var names = VariabeleBinding.GetNames<double>(_variables).Concat(VariabeleBinding.GetNames<int>(_variables))
             .Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         for (var index = NumericPropertyNames.Count - 1; index >= 0; index--)
             if (!names.Contains(NumericPropertyNames[index], StringComparer.Ordinal)) NumericPropertyNames.RemoveAt(index);
         foreach (var name in names)
             if (!NumericPropertyNames.Contains(name, StringComparer.Ordinal)) NumericPropertyNames.Add(name);
-        var booleanNames = PropertyBinding.GetNames<bool>(_variables).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
+        var booleanNames = VariabeleBinding.GetNames<bool>(_variables).Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToArray();
         for (var index = BooleanPropertyNames.Count - 1; index >= 0; index--)
             if (!booleanNames.Contains(BooleanPropertyNames[index], StringComparer.Ordinal)) BooleanPropertyNames.RemoveAt(index);
         foreach (var name in booleanNames)
@@ -272,7 +272,7 @@ internal sealed partial class VUMeterViewModel : BaseControlViewModel, IPlotSize
         var nameStatus = "";
         if (input.NameProperty.Length != 0)
         {
-            if (PropertyBinding.TryGet<string>(_variables, input.NameProperty, out var propertyName) && propertyName is not null) name = propertyName;
+            if (VariabeleBinding.TryGet<string>(_variables, input.NameProperty, out var propertyName) && propertyName is not null) name = propertyName;
             else nameStatus = $"Property '{input.NameProperty}' must be an available String; using the direct name.";
         }
         input.UpdateName(name, nameStatus);
@@ -280,14 +280,14 @@ internal sealed partial class VUMeterViewModel : BaseControlViewModel, IPlotSize
         if (string.IsNullOrWhiteSpace(input.PropertyName)) value = input.DirectAngle;
         else
         {
-            if (PropertyBinding.TryGet<double>(_variables, input.PropertyName, out var number) && double.IsFinite(number)) value = number;
-            else if (PropertyBinding.TryGet<int>(_variables, input.PropertyName, out var integer)) value = integer;
+            if (VariabeleBinding.TryGet<double>(_variables, input.PropertyName, out var number) && double.IsFinite(number)) value = number;
+            else if (VariabeleBinding.TryGet<int>(_variables, input.PropertyName, out var integer)) value = integer;
         }
         input.Update(value, MaximumAngle);
         System.Drawing.Color color;
         var validColor = string.IsNullOrWhiteSpace(input.ColorProperty)
             ? ColorValue.TryParse(input.Color, out color)
-            : PropertyBinding.TryGet(_variables, input.ColorProperty, out color);
+            : VariabeleBinding.TryGet(_variables, input.ColorProperty, out color);
         input.UpdateColor(validColor ? ColorValue.Format(color) : null,
             validColor ? "" : $"Color property '{input.ColorProperty}' must be an available Color.");
     }

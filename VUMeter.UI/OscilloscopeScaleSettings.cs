@@ -16,8 +16,8 @@ internal sealed partial class OscilloscopeViewModel
 
     public bool ShowScale { get => _showScale; set { if (SetProperty(ref _showScale, value)) { NotifyScale(); RaiseDocumentDataChanged(); } } }
     public string ShowScaleProperty { get => _showScaleProperty; set { if (SetProperty(ref _showScaleProperty, value?.Trim() ?? "")) { NotifyScale(); RaiseDocumentDataChanged(); } } }
-    public bool EffectiveShowScale => ShowScaleProperty.Length == 0 ? ShowScale : PropertyBinding.TryGet<bool>(_variables, ShowScaleProperty, out var value) && value;
-    public string ShowScaleStatus => ShowScaleProperty.Length != 0 && !PropertyBinding.TryGet<bool>(_variables, ShowScaleProperty, out _) ? $"Property '{ShowScaleProperty}' must be an available Boolean; scale is hidden." : "";
+    public bool EffectiveShowScale => ShowScaleProperty.Length == 0 ? ShowScale : VariabeleBinding.TryGet<bool>(_variables, ShowScaleProperty, out var value) && value;
+    public string ShowScaleStatus => ShowScaleProperty.Length != 0 && !VariabeleBinding.TryGet<bool>(_variables, ShowScaleProperty, out _) ? $"Property '{ShowScaleProperty}' must be an available Boolean; scale is hidden." : "";
 
     public int HorizontalDivisions { get => _horizontalDivisions; set => SetDivisions(value, true); }
     public int VerticalDivisions { get => _verticalDivisions; set => SetDivisions(value, false); }

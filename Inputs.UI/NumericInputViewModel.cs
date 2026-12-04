@@ -23,7 +23,7 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
     public string ScaleStepsProperty { get => SavedScaleStepsProperty; set { if (SetProperty(ref SavedScaleStepsProperty, value?.Trim() ?? "")) SettingsChanged(); } }
     public bool EffectiveShowScale => _effectiveShowScale;
     public int EffectiveScaleSteps => _effectiveScaleSteps;
-    public IEnumerable<string> BooleanPropertyNames => PropertyBinding.GetNames<bool>(Variables).OrderBy(name => name, StringComparer.Ordinal);
+    public IEnumerable<string> BooleanPropertyNames => VariabeleBinding.GetNames<bool>(Variables).OrderBy(name => name, StringComparer.Ordinal);
     protected bool ResolveScaleSteps(int fixedSteps, string property, string label, out int steps, List<string> errors)
     {
         steps = fixedSteps;
@@ -72,7 +72,7 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
         }
         return true;
     }
-    protected override bool IsRelevantVariable(string name) => base.IsRelevantVariable(name) || PropertyBinding.IsAffected(CenterProperty, name) || PropertyBinding.IsAffected(ShowScaleProperty, name) || PropertyBinding.IsAffected(ScaleStepsProperty, name);
+    protected override bool IsRelevantVariable(string name) => base.IsRelevantVariable(name) || VariabeleBinding.IsAffected(CenterProperty, name) || VariabeleBinding.IsAffected(ShowScaleProperty, name) || VariabeleBinding.IsAffected(ScaleStepsProperty, name);
     public bool ReturnToCenter
     {
         get => SavedReturnToCenter;
@@ -125,8 +125,8 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
 
 
     public double NumericStep => StepFor(PropertyName);
-    protected double StepFor(string name) => PropertyBinding.TryGet<int>(Variables, name, out _) ? Math.Max(1, (Maximum - Minimum) / 100) : (Maximum - Minimum) / 100;
-    protected bool HasIntegerInRange(string name) => !PropertyBinding.TryGet<int>(Variables, name, out _) ||
+    protected double StepFor(string name) => VariabeleBinding.TryGet<int>(Variables, name, out _) ? Math.Max(1, (Maximum - Minimum) / 100) : (Maximum - Minimum) / 100;
+    protected bool HasIntegerInRange(string name) => !VariabeleBinding.TryGet<int>(Variables, name, out _) ||
         Math.Max(Math.Ceiling(Minimum), int.MinValue) <= Math.Min(Math.Floor(Maximum), int.MaxValue);
     private static void ValidateRange(double min, double max)
     {
@@ -142,7 +142,7 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
         }
         value = Math.Clamp(value, Minimum, Maximum);
         var failed = false;
-        if (PropertyBinding.TryGet<int>(Variables, name, out _))
+        if (VariabeleBinding.TryGet<int>(Variables, name, out _))
         {
             if (!HasIntegerInRange(name))
             {
@@ -150,11 +150,11 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
                 return;
             }
             var rounded = Math.Clamp(Math.Round(value), Math.Max(Math.Ceiling(Minimum), int.MinValue), Math.Min(Math.Floor(Maximum), int.MaxValue));
-            failed = !PropertyBinding.TrySet(Variables, name, (int)rounded);
+            failed = !VariabeleBinding.TrySet(Variables, name, (int)rounded);
         }
-        else if (PropertyBinding.TryGet<double>(Variables, name, out var current) && double.IsFinite(current))
+        else if (VariabeleBinding.TryGet<double>(Variables, name, out var current) && double.IsFinite(current))
         {
-            failed = !PropertyBinding.TrySet(Variables, name, value);
+            failed = !VariabeleBinding.TrySet(Variables, name, value);
         }
         else failed = true;
         RefreshValue();
@@ -164,9 +164,9 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
 
     protected bool ReadNumber(string name, out double value)
     {
-        if (PropertyBinding.TryGet<double>(Variables, name, out value))
+        if (VariabeleBinding.TryGet<double>(Variables, name, out value))
             return double.IsFinite(value);
-        if (PropertyBinding.TryGet<int>(Variables, name, out var integer))
+        if (VariabeleBinding.TryGet<int>(Variables, name, out var integer))
         {
             value = integer;
             return true;
@@ -174,7 +174,7 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
         value = 0;
         return false;
     }
-    protected override IEnumerable<string> GetNames() => PropertyBinding.GetNames<double>(Variables).Concat(PropertyBinding.GetNames<int>(Variables));
+    protected override IEnumerable<string> GetNames() => VariabeleBinding.GetNames<double>(Variables).Concat(VariabeleBinding.GetNames<int>(Variables));
     protected override void SettingsLoaded()
     {
         OnPropertyChanged(nameof(Minimum));
@@ -212,7 +212,7 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
             OnPropertyChanged(nameof(CenterTicks));
         available &= centerValid;
         var showScale = ShowScale;
-        if (ShowScaleProperty.Length != 0 && !PropertyBinding.TryGet<bool>(Variables, ShowScaleProperty, out showScale))
+        if (ShowScaleProperty.Length != 0 && !VariabeleBinding.TryGet<bool>(Variables, ShowScaleProperty, out showScale))
         {
             errors.Add("Scale visibility property must be an available Boolean property.");
             available = false;

@@ -39,12 +39,12 @@ internal sealed class MeterColorSource : ObservableObject
     {
         get
         {
-            if (PropertyName.Length != 0 && PropertyBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out var color))
+            if (PropertyName.Length != 0 && VariabeleBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out var color))
                 return ColorValue.Format(color);
             return Value;
         }
     }
-    public string Status => PropertyName.Length != 0 && !PropertyBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out _)
+    public string Status => PropertyName.Length != 0 && !VariabeleBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out _)
         ? $"Property '{PropertyName}' must be an available Color; using the direct color." : "";
     public void NotifyResolved() { OnPropertyChanged(nameof(Effective)); OnPropertyChanged(nameof(Status)); }
     public MeterColorSettings Save() => new(Value, PropertyName);
@@ -99,14 +99,14 @@ internal sealed partial class VUMeterViewModel
             OnPropertyChanged(nameof(ScaleStepsStatus));
         }
     }
-    public bool EffectiveShowScale => string.IsNullOrEmpty(ShowScaleProperty) ? ShowScale : PropertyBinding.TryGet<bool>(_variables, ShowScaleProperty, out var value) && value;
-    public string ShowScaleStatus => ShowScaleProperty.Length != 0 && !PropertyBinding.TryGet<bool>(_variables, ShowScaleProperty, out _) ? $"Property '{ShowScaleProperty}' must be an available Boolean; scale is hidden." : "";
+    public bool EffectiveShowScale => string.IsNullOrEmpty(ShowScaleProperty) ? ShowScale : VariabeleBinding.TryGet<bool>(_variables, ShowScaleProperty, out var value) && value;
+    public string ShowScaleStatus => ShowScaleProperty.Length != 0 && !VariabeleBinding.TryGet<bool>(_variables, ShowScaleProperty, out _) ? $"Property '{ShowScaleProperty}' must be an available Boolean; scale is hidden." : "";
     private bool TryGetScaleSteps(out int steps)
     {
         steps = ScaleSteps;
         if (ScaleStepsProperty.Length == 0) return true;
-        if (PropertyBinding.TryGet<int>(_variables, ScaleStepsProperty, out var integer) && integer is >= 1 and <= 50) { steps = integer; return true; }
-        if (PropertyBinding.TryGet<double>(_variables, ScaleStepsProperty, out var number) && double.IsFinite(number) && number >= 1 && number <= 50 && Math.Truncate(number) == number) { steps = (int)number; return true; }
+        if (VariabeleBinding.TryGet<int>(_variables, ScaleStepsProperty, out var integer) && integer is >= 1 and <= 50) { steps = integer; return true; }
+        if (VariabeleBinding.TryGet<double>(_variables, ScaleStepsProperty, out var number) && double.IsFinite(number) && number >= 1 && number <= 50 && Math.Truncate(number) == number) { steps = (int)number; return true; }
         return false;
     }
     public int EffectiveScaleSteps { get { TryGetScaleSteps(out var steps); return steps; } }

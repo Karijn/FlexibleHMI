@@ -40,8 +40,8 @@ internal sealed class LedBarNumberSource : ObservableObject
     }
     private bool TryBound(out double number)
     {
-        if (PropertyBinding.TryGet<double>(_variables, PropertyName, out number) && _valid(number)) return true;
-        if (PropertyBinding.TryGet<int>(_variables, PropertyName, out var integer) && _valid(integer)) { number = integer; return true; }
+        if (VariabeleBinding.TryGet<double>(_variables, PropertyName, out number) && _valid(number)) return true;
+        if (VariabeleBinding.TryGet<int>(_variables, PropertyName, out var integer) && _valid(integer)) { number = integer; return true; }
         number = _direct(); return false;
     }
     public double Effective => PropertyName.Length != 0 && TryBound(out var value) ? value : _direct();

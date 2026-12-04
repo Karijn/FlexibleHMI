@@ -1,6 +1,6 @@
 ﻿<UserControl x:Class="Inputs.UI.Potmeter.PotentiometerDetails"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:grouping="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Inputs.UI.Potmeter"
@@ -63,7 +63,7 @@
                    VerticalAlignment="Center" />
         <ComboBox Grid.Row="6" Grid.Column="1" 
                   IsEditable="True" 
-                  ItemsSource="{Binding PropertyNames}" 
+                  grouping:VariableGrouping.Source="{Binding PropertyNames}" 
                   Text="{Binding PropertyName, UpdateSourceTrigger=LostFocus}" />
 
         <TextBlock Grid.Row="7" Grid.Column="0" 
@@ -125,14 +125,14 @@
             <TextBlock Text="Center value (blank = midpoint)" />
             <TextBox Text="{Binding Center, Converter={x:Static inputs:NullableCenterConverter.Instance}, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
             <TextBlock Text="Center property (optional)" />
-            <ComboBox IsEditable="True" ItemsSource="{Binding PropertyNames}" Text="{Binding CenterProperty, UpdateSourceTrigger=LostFocus}" />
+            <ComboBox IsEditable="True" grouping:VariableGrouping.Source="{Binding PropertyNames}" Text="{Binding CenterProperty, UpdateSourceTrigger=LostFocus}" />
             <CheckBox Content="Show scale" IsChecked="{Binding ShowScale}" />
             <TextBlock Text="Scale visibility property (Boolean, optional)" />
-            <ComboBox IsEditable="True" ItemsSource="{Binding BooleanPropertyNames}" Text="{Binding ShowScaleProperty, UpdateSourceTrigger=LostFocus}" />
+            <ComboBox IsEditable="True" grouping:VariableGrouping.Source="{Binding BooleanPropertyNames}" Text="{Binding ShowScaleProperty, UpdateSourceTrigger=LostFocus}" />
             <TextBlock Text="Scale steps (1-50)" />
             <TextBox Text="{Binding ScaleSteps, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
             <TextBlock Text="Scale steps property (optional)" />
-            <ComboBox IsEditable="True" ItemsSource="{Binding PropertyNames}" Text="{Binding ScaleStepsProperty, UpdateSourceTrigger=LostFocus}" />
+            <ComboBox IsEditable="True" grouping:VariableGrouping.Source="{Binding PropertyNames}" Text="{Binding ScaleStepsProperty, UpdateSourceTrigger=LostFocus}" />
             <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
             <TextBlock Text="Potentiometer width (1-10000)" />
             <TextBox x:Name="PotentiometerWidthEditor" Text="{Binding PotentiometerWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />

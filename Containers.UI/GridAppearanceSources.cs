@@ -23,8 +23,8 @@ internal sealed class GridColorSource : ObservableObject
         set { if (!ColorValue.TryParse(value, out _)) throw new ArgumentException("Invalid color.", nameof(value)); if (SetProperty(ref _value, value)) { NotifyResolved(); _changed(); } }
     }
     public string PropertyName { get => _propertyName; set { if (SetProperty(ref _propertyName, value?.Trim() ?? "")) { NotifyResolved(); _changed(); } } }
-    public string Effective => PropertyName.Length != 0 && PropertyBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out var color) ? ColorValue.Format(color) : Value;
-    public string Status => PropertyName.Length != 0 && !PropertyBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out _) ? $"Property '{PropertyName}' must be an available Color; using the direct color." : "";
+    public string Effective => PropertyName.Length != 0 && VariabeleBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out var color) ? ColorValue.Format(color) : Value;
+    public string Status => PropertyName.Length != 0 && !VariabeleBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out _) ? $"Property '{PropertyName}' must be an available Color; using the direct color." : "";
     public void NotifyResolved() { OnPropertyChanged(nameof(Effective)); OnPropertyChanged(nameof(Status)); }
     public GridColorSettings Save() => new(Value, PropertyName);
     public static bool IsValid(GridColorSettings? settings) => settings is null || (settings.PropertyName is not null && ColorValue.TryParse(settings.Value, out _));
@@ -62,8 +62,8 @@ internal sealed class GridLengthSource : ObservableObject
     {
         error = "";
         if (PropertyName.Length == 0) return Value;
-        if (PropertyBinding.TryGet<double>(_variables, PropertyName, out var number) && Valid(number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, PropertyName, out var integer) && Valid(integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, PropertyName, out var number) && Valid(number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, PropertyName, out var integer) && Valid(integer)) return integer;
         error = $"Property '{PropertyName}' must be an available number between 0 and 1000; using the direct {_label}.";
         return Value;
     }

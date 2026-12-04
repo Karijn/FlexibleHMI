@@ -60,14 +60,14 @@ internal sealed partial class XYControlViewModel : BaseControlViewModel, IPlotSi
     /// Gets the editable XY points.
     /// </summary>
     public ObservableCollection<XYPointViewModel> Points { get; } = [];
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         GetBindingReferences()
-            .Concat(PropertyReference.From((ShowLegendProperty, "Legend visibility")))
-            .Concat(Points.SelectMany((point, index) => PropertyReference.From(
+            .Concat(VariabeleReference.From((ShowLegendProperty, "Legend visibility")))
+            .Concat(Points.SelectMany((point, index) => VariabeleReference.From(
                 (point.XProperty, $"Point {index + 1} X"), (point.YProperty, $"Point {index + 1} Y"),
                 (point.ColorProperty, $"Point {index + 1} color"), (point.SizeProperty, $"Point {index + 1} size"),
                 (point.TrailProperty, $"Point {index + 1} trail"), (point.TrailLengthProperty, $"Point {index + 1} trail length")))),
-        name => PropertyBinding.GetRootName(_variables, name));
+        name => VariabeleBinding.GetRootName(_variables, name));
     /// <summary>
     /// Gets the supported colors offered for XY points.
     /// </summary>
@@ -314,16 +314,16 @@ internal sealed partial class XYControlViewModel : BaseControlViewModel, IPlotSi
             if (_detached || version != Volatile.Read(ref _subscriptionVersion)) return;
             if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.OldValue is StructValue || change.NewValue is StructValue)
                 RefreshPropertyNames();
-            if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
+            if (VariabeleBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegendChanged();
             foreach (var point in Points)
             {
-                if (PropertyBinding.IsAffected(point.ColorProperty, change.Name) ||
-                    PropertyBinding.IsAffected(point.SizeProperty, change.Name) ||
-                    PropertyBinding.IsAffected(point.TrailProperty, change.Name) ||
-                    PropertyBinding.IsAffected(point.TrailLengthProperty, change.Name))
+                if (VariabeleBinding.IsAffected(point.ColorProperty, change.Name) ||
+                    VariabeleBinding.IsAffected(point.SizeProperty, change.Name) ||
+                    VariabeleBinding.IsAffected(point.TrailProperty, change.Name) ||
+                    VariabeleBinding.IsAffected(point.TrailLengthProperty, change.Name))
                     UpdateAppearance(point, change);
-                var xChanged = PropertyBinding.IsAffected(point.XProperty, change.Name);
-                var yChanged = PropertyBinding.IsAffected(point.YProperty, change.Name);
+                var xChanged = VariabeleBinding.IsAffected(point.XProperty, change.Name);
+                var yChanged = VariabeleBinding.IsAffected(point.YProperty, change.Name);
                 if (xChanged || yChanged)
                 {
                     var previous = point.Position;
@@ -341,9 +341,9 @@ internal sealed partial class XYControlViewModel : BaseControlViewModel, IPlotSi
 
     private void RefreshPropertyNames()
     {
-        RefreshNames(NumericPropertyNames, PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables)));
-        RefreshNames(BooleanPropertyNames, PropertyBinding.GetNames<bool>(_variables));
-        RefreshNames(ColorPropertyNames, PropertyBinding.GetNames<System.Drawing.Color>(_variables));
+        RefreshNames(NumericPropertyNames, VariabeleBinding.GetNames<double>(_variables).Concat(VariabeleBinding.GetNames<int>(_variables)));
+        RefreshNames(BooleanPropertyNames, VariabeleBinding.GetNames<bool>(_variables));
+        RefreshNames(ColorPropertyNames, VariabeleBinding.GetNames<System.Drawing.Color>(_variables));
     }
 
     private static void RefreshNames(ObservableCollection<string> target, IEnumerable<string> values)
@@ -360,10 +360,10 @@ internal sealed partial class XYControlViewModel : BaseControlViewModel, IPlotSi
         object? Read(string name)
         {
             if (change is not null && string.Equals(name, change.Name, StringComparison.Ordinal)) return change.NewValue;
-            if (PropertyBinding.TryGet<System.Drawing.Color>(_variables, name, out var color)) return color;
-            if (PropertyBinding.TryGet<bool>(_variables, name, out var boolean)) return boolean;
-            if (PropertyBinding.TryGet<double>(_variables, name, out var number)) return number;
-            if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) return integer;
+            if (VariabeleBinding.TryGet<System.Drawing.Color>(_variables, name, out var color)) return color;
+            if (VariabeleBinding.TryGet<bool>(_variables, name, out var boolean)) return boolean;
+            if (VariabeleBinding.TryGet<double>(_variables, name, out var number)) return number;
+            if (VariabeleBinding.TryGet<int>(_variables, name, out var integer)) return integer;
             return null;
         }
 
@@ -399,8 +399,8 @@ internal sealed partial class XYControlViewModel : BaseControlViewModel, IPlotSi
     private double? ReadChangedNumber(string name, VariableChanged change)
     {
         if (name == change.Name) return ToNumber(change.NewValue);
-        if (change.NewValue is StructValue structure && PropertyBinding.GetRootName(_variables, name) == change.Name &&
-            PropertyBinding.TryResolveField(structure, name[(change.Name.Length + 1)..], out var field))
+        if (change.NewValue is StructValue structure && VariabeleBinding.GetRootName(_variables, name) == change.Name &&
+            VariabeleBinding.TryResolveField(structure, name[(change.Name.Length + 1)..], out var field))
             return ToNumber(field);
         return ReadNumber(name);
     }
@@ -408,8 +408,8 @@ internal sealed partial class XYControlViewModel : BaseControlViewModel, IPlotSi
     private double? ReadNumber(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
-        if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, name, out var integer)) return integer;
         return null;
     }
 

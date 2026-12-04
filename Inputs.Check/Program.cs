@@ -370,6 +370,13 @@ internal static class Program
             Console.WriteLine("Variable Manager placement editor verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "variable-grouping")
+        {
+            VariableGroupingChecks.Run();
+            VariableComboGroupingChecks.Run();
+            Console.WriteLine("Variable grouping verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "grid-appearance")
         {
             GridAppearanceChecks.Run();

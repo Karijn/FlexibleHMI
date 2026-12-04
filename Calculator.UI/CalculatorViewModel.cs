@@ -14,7 +14,7 @@ namespace Calculator.UI;
 /// <summary>
 /// Represents a document item that evaluates expressions against live properties and writes each result to a destination property.
 /// </summary>
-public partial class CalculatorViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentItemDetached, IPropertyUsageProvider
+public partial class CalculatorViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentItemDetached, IVariabeleUsageProvider
 {
     private readonly IVariableHandler _variableHandler;
     private readonly IStructTypeRegistry _structTypeRegistry;
@@ -42,15 +42,15 @@ public partial class CalculatorViewModel : TreeItemNode, ITreeItemDocumentData, 
     public ObservableCollection<CalculatorCalculationViewModel> Calculations { get; } = [];
 
     /// <inheritdoc/>
-    public IEnumerable<PropertyReference> GetPropertyReferences()
+    public IEnumerable<VariabeleReference> GetPropertyReferences()
     {
         for (var index = 0; index < Calculations.Count; index++)
         {
             var calculation = Calculations[index];
-            foreach (var reference in PropertyReference.From((calculation.OutputPropertyName, $"Calculation {index + 1} output")))
+            foreach (var reference in VariabeleReference.From((calculation.OutputPropertyName, $"Calculation {index + 1} output")))
                 yield return reference;
             foreach (var name in ExpressionParser.GetReferencedProperties(calculation.Expression, _variableHandler))
-                yield return new PropertyReference(name, $"Calculation {index + 1} expression");
+                yield return new VariabeleReference(name, $"Calculation {index + 1} expression");
         }
     }
 

@@ -38,8 +38,8 @@ public sealed class CaptionColorSource : INotifyPropertyChanged
         get => _configured;
         set { if (_configured != value) { _configured = value; Changed(); } }
     }
-    public string Effective => PropertyName.Length != 0 && PropertyBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out var color) ? ColorValue.Format(color) : Value;
-    public string Status => PropertyName.Length != 0 && !PropertyBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out _) ? $"Property '{PropertyName}' must be an available Color; using the direct color." : "";
+    public string Effective => PropertyName.Length != 0 && VariabeleBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out var color) ? ColorValue.Format(color) : Value;
+    public string Status => PropertyName.Length != 0 && !VariabeleBinding.TryGet<System.Drawing.Color>(_variables, PropertyName, out _) ? $"Property '{PropertyName}' must be an available Color; using the direct color." : "";
     private void Changed() { NotifyResolved(); _changed(); }
     public void NotifyResolved()
     {

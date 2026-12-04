@@ -93,8 +93,8 @@ public sealed class XYScopeChannel : ObservableObject
     {
         if (property.Length == 0) return direct;
         double number;
-        if (PropertyBinding.TryGet<double>(_variables, property, out var d)) number = d;
-        else if (PropertyBinding.TryGet<int>(_variables, property, out var i)) number = i;
+        if (VariabeleBinding.TryGet<double>(_variables, property, out var d)) number = d;
+        else if (VariabeleBinding.TryGet<int>(_variables, property, out var i)) number = i;
         else { errors.Add($"{label}: property '{property}' is unavailable or not numeric."); return null; }
         if (!ValidNumber(number, positive)) { errors.Add($"{label}: property '{property}' is outside the valid range."); return null; }
         return number;
@@ -106,13 +106,13 @@ public sealed class XYScopeChannel : ObservableObject
         EffectiveName = Name;
         if (NameProperty.Length > 0)
         {
-            if (PropertyBinding.TryGet<string>(_variables, NameProperty, out var name) && name is not null) EffectiveName = name;
+            if (VariabeleBinding.TryGet<string>(_variables, NameProperty, out var name) && name is not null) EffectiveName = name;
             else errors.Add($"Name: property '{NameProperty}' is unavailable or not a string.");
         }
         EffectiveColor = Color;
         if (ColorProperty.Length > 0)
         {
-            if (PropertyBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out var color)) EffectiveColor = Color.FromArgb(color.A, color.R, color.G, color.B);
+            if (VariabeleBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out var color)) EffectiveColor = Color.FromArgb(color.A, color.R, color.G, color.B);
             else errors.Add($"Color: property '{ColorProperty}' is unavailable or not a color.");
         }
         var x = ResolveNumber(XProperty, X, "X", false, errors);
@@ -124,7 +124,7 @@ public sealed class XYScopeChannel : ObservableObject
         Position = x.HasValue && y.HasValue && xo.HasValue && yo.HasValue && xa.HasValue && ya.HasValue
             ? new Point((x.Value + xo.Value) / xa.Value, (y.Value + yo.Value) / ya.Value) : null;
         bool showTrail = ShowTrail;
-        if (ShowTrailProperty.Length > 0 && !PropertyBinding.TryGet<bool>(_variables, ShowTrailProperty, out showTrail))
+        if (ShowTrailProperty.Length > 0 && !VariabeleBinding.TryGet<bool>(_variables, ShowTrailProperty, out showTrail))
         {
             errors.Add($"Trail: property '{ShowTrailProperty}' is unavailable or not Boolean.");
             showTrail = false;

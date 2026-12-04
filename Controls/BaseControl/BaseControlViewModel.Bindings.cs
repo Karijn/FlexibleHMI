@@ -12,48 +12,48 @@ public partial class BaseControlViewModel
     private bool _detached = true;
     private int _bindingVersion;
     [Browsable(false)] public IVariableHandler? Variables { get; }
-    [Browsable(false)] public IReadOnlyDictionary<string, BaseControlPropertyBinding> Bindings { get; private set; } = null!;
-    [Browsable(false)] public IEnumerable<BaseControlPropertyBinding> BindingSources => Bindings.Values;
+    [Browsable(false)] public IReadOnlyDictionary<string, BaseControlVariabeleBinding> Bindings { get; private set; } = null!;
+    [Browsable(false)] public IEnumerable<BaseControlVariabeleBinding> BindingSources => Bindings.Values;
 
     private void InitializeBindings()
     {
-        var bindings = new Dictionary<string, BaseControlPropertyBinding>(StringComparer.Ordinal);
-        void Add(string name, BaseControlPropertyKind kind, Func<object> literal) => bindings.Add(name, new(this, name, kind, literal));
-        Add(nameof(Title), BaseControlPropertyKind.String, () => Title);
-        Add(nameof(TitleFont), BaseControlPropertyKind.Font, () => TitleFont);
-        Add(nameof(TitleFontSize), BaseControlPropertyKind.FontSize, () => TitleFontSize);
-        Add(nameof(TitlePlacement), BaseControlPropertyKind.Placement, () => TitlePlacement);
-        Add(nameof(TitleColor), BaseControlPropertyKind.Color, () => TitleColor);
-        Add(nameof(SubTitle), BaseControlPropertyKind.String, () => SubTitle);
-        Add(nameof(SubTitleFont), BaseControlPropertyKind.Font, () => SubTitleFont);
-        Add(nameof(SubTitleFontSize), BaseControlPropertyKind.FontSize, () => SubTitleFontSize);
-        Add(nameof(SubTitlePlacement), BaseControlPropertyKind.Placement, () => SubTitlePlacement);
-        Add(nameof(SubTitleColor), BaseControlPropertyKind.Color, () => SubTitleColor);
-        Add(nameof(BackgroundColor), BaseControlPropertyKind.Color, () => BackgroundColor);
-        Add(nameof(DisabledBackgroundColor), BaseControlPropertyKind.Color, () => DisabledBackgroundColor);
-        Add(nameof(BorderColor), BaseControlPropertyKind.Color, () => BorderColor);
-        Add(nameof(BorderWidth), BaseControlPropertyKind.Number, () => BorderWidth);
-        Add(nameof(BorderCornerRadius), BaseControlPropertyKind.Number, () => BorderCornerRadius);
-        Add(nameof(SelectedBorderColor), BaseControlPropertyKind.Color, () => SelectedBorderColor);
-        Add(nameof(ErrorBorderColor), BaseControlPropertyKind.Color, () => ErrorBorderColor);
-        Add(nameof(IsEnabled), BaseControlPropertyKind.Boolean, () => IsEnabled);
-        Add(nameof(IsSelected), BaseControlPropertyKind.Boolean, () => IsSelected);
-        Add(nameof(HasError), BaseControlPropertyKind.Boolean, () => HasError);
-        Add(nameof(SelectedBorderWidth), BaseControlPropertyKind.Number, () => SelectedBorderWidth);
-        Add(nameof(ErrorBorderWidth), BaseControlPropertyKind.Number, () => ErrorBorderWidth);
-        Add(nameof(Width), BaseControlPropertyKind.Size, () => Width);
-        Add(nameof(Height), BaseControlPropertyKind.Size, () => Height);
-        Add(nameof(KeepAspectRatio), BaseControlPropertyKind.Boolean, () => KeepAspectRatio);
-        Add(nameof(FitToGridCell), BaseControlPropertyKind.Boolean, () => FitToGridCell);
-        Add(nameof(MarginLeft), BaseControlPropertyKind.Number, () => MarginLeft);
-        Add(nameof(MarginTop), BaseControlPropertyKind.Number, () => MarginTop);
-        Add(nameof(MarginRight), BaseControlPropertyKind.Number, () => MarginRight);
-        Add(nameof(MarginBottom), BaseControlPropertyKind.Number, () => MarginBottom);
-        Add(nameof(PaddingLeft), BaseControlPropertyKind.Number, () => PaddingLeft);
-        Add(nameof(PaddingTop), BaseControlPropertyKind.Number, () => PaddingTop);
-        Add(nameof(PaddingRight), BaseControlPropertyKind.Number, () => PaddingRight);
-        Add(nameof(PaddingBottom), BaseControlPropertyKind.Number, () => PaddingBottom);
-        Bindings = new ReadOnlyDictionary<string, BaseControlPropertyBinding>(bindings);
+        var bindings = new Dictionary<string, BaseControlVariabeleBinding>(StringComparer.Ordinal);
+        void Add(string name, BaseControlVariabeleKind kind, Func<object> literal) => bindings.Add(name, new(this, name, kind, literal));
+        Add(nameof(Title), BaseControlVariabeleKind.String, () => Title);
+        Add(nameof(TitleFont), BaseControlVariabeleKind.Font, () => TitleFont);
+        Add(nameof(TitleFontSize), BaseControlVariabeleKind.FontSize, () => TitleFontSize);
+        Add(nameof(TitlePlacement), BaseControlVariabeleKind.Placement, () => TitlePlacement);
+        Add(nameof(TitleColor), BaseControlVariabeleKind.Color, () => TitleColor);
+        Add(nameof(SubTitle), BaseControlVariabeleKind.String, () => SubTitle);
+        Add(nameof(SubTitleFont), BaseControlVariabeleKind.Font, () => SubTitleFont);
+        Add(nameof(SubTitleFontSize), BaseControlVariabeleKind.FontSize, () => SubTitleFontSize);
+        Add(nameof(SubTitlePlacement), BaseControlVariabeleKind.Placement, () => SubTitlePlacement);
+        Add(nameof(SubTitleColor), BaseControlVariabeleKind.Color, () => SubTitleColor);
+        Add(nameof(BackgroundColor), BaseControlVariabeleKind.Color, () => BackgroundColor);
+        Add(nameof(DisabledBackgroundColor), BaseControlVariabeleKind.Color, () => DisabledBackgroundColor);
+        Add(nameof(BorderColor), BaseControlVariabeleKind.Color, () => BorderColor);
+        Add(nameof(BorderWidth), BaseControlVariabeleKind.Number, () => BorderWidth);
+        Add(nameof(BorderCornerRadius), BaseControlVariabeleKind.Number, () => BorderCornerRadius);
+        Add(nameof(SelectedBorderColor), BaseControlVariabeleKind.Color, () => SelectedBorderColor);
+        Add(nameof(ErrorBorderColor), BaseControlVariabeleKind.Color, () => ErrorBorderColor);
+        Add(nameof(IsEnabled), BaseControlVariabeleKind.Boolean, () => IsEnabled);
+        Add(nameof(IsSelected), BaseControlVariabeleKind.Boolean, () => IsSelected);
+        Add(nameof(HasError), BaseControlVariabeleKind.Boolean, () => HasError);
+        Add(nameof(SelectedBorderWidth), BaseControlVariabeleKind.Number, () => SelectedBorderWidth);
+        Add(nameof(ErrorBorderWidth), BaseControlVariabeleKind.Number, () => ErrorBorderWidth);
+        Add(nameof(Width), BaseControlVariabeleKind.Size, () => Width);
+        Add(nameof(Height), BaseControlVariabeleKind.Size, () => Height);
+        Add(nameof(KeepAspectRatio), BaseControlVariabeleKind.Boolean, () => KeepAspectRatio);
+        Add(nameof(FitToGridCell), BaseControlVariabeleKind.Boolean, () => FitToGridCell);
+        Add(nameof(MarginLeft), BaseControlVariabeleKind.Number, () => MarginLeft);
+        Add(nameof(MarginTop), BaseControlVariabeleKind.Number, () => MarginTop);
+        Add(nameof(MarginRight), BaseControlVariabeleKind.Number, () => MarginRight);
+        Add(nameof(MarginBottom), BaseControlVariabeleKind.Number, () => MarginBottom);
+        Add(nameof(PaddingLeft), BaseControlVariabeleKind.Number, () => PaddingLeft);
+        Add(nameof(PaddingTop), BaseControlVariabeleKind.Number, () => PaddingTop);
+        Add(nameof(PaddingRight), BaseControlVariabeleKind.Number, () => PaddingRight);
+        Add(nameof(PaddingBottom), BaseControlVariabeleKind.Number, () => PaddingBottom);
+        Bindings = new ReadOnlyDictionary<string, BaseControlVariabeleBinding>(bindings);
     }
 
     internal void BindingResolved(string name)
@@ -63,12 +63,12 @@ public partial class BaseControlViewModel
     }
 
     internal void BindingChanged() { if (!_loading) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }
-    protected IEnumerable<PropertyReference> GetBindingReferences() =>
-        BindingSources.Where(binding => binding.PropertyName.Length > 0).Select(binding => new PropertyReference(binding.PropertyName, binding.Name));
+    protected IEnumerable<VariabeleReference> GetBindingReferences() =>
+        BindingSources.Where(binding => binding.PropertyName.Length > 0).Select(binding => new VariabeleReference(binding.PropertyName, binding.Name));
 
-    public virtual IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+    public virtual IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         GetBindingReferences(),
-        name => Variables is null ? null : PropertyBinding.GetRootName(Variables, name));
+        name => Variables is null ? null : VariabeleBinding.GetRootName(Variables, name));
 
     public virtual void OnDocumentItemDetached()
     {
@@ -94,7 +94,7 @@ public partial class BaseControlViewModel
         {
             if (_detached || version != Volatile.Read(ref _bindingVersion)) return;
             foreach (var binding in BindingSources)
-                if (PropertyBinding.IsAffected(binding.PropertyName, change.Name)) binding.NotifyResolved();
+                if (VariabeleBinding.IsAffected(binding.PropertyName, change.Name)) binding.NotifyResolved();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }

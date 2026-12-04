@@ -38,11 +38,11 @@ internal sealed class GridCaptionSource : ObservableObject
     public IEnumerable<string> PlacementChoices => Placements;
     public string Placement { get => _placement; set { if (!Placements.Contains(value, StringComparer.Ordinal)) throw new ArgumentException("Choose a valid caption placement.", nameof(value)); if (SetProperty(ref _placement, value)) Changed(); } }
     public string PlacementProperty { get => _placementProperty; set { if (SetProperty(ref _placementProperty, value?.Trim() ?? "")) Changed(); } }
-    private bool TryFont(out string? font) => PropertyBinding.TryGet<string>(_variables, FontProperty, out font) && !string.IsNullOrWhiteSpace(font);
+    private bool TryFont(out string? font) => VariabeleBinding.TryGet<string>(_variables, FontProperty, out font) && !string.IsNullOrWhiteSpace(font);
     private bool TryPlacement(out string? placement)
     {
         placement = null;
-        if (!PropertyBinding.TryGet<string>(_variables, PlacementProperty, out var value)) return false;
+        if (!VariabeleBinding.TryGet<string>(_variables, PlacementProperty, out var value)) return false;
         placement = Placements.FirstOrDefault(choice => string.Equals(choice, value?.Trim(), StringComparison.OrdinalIgnoreCase));
         return placement is not null;
     }
@@ -50,14 +50,14 @@ internal sealed class GridCaptionSource : ObservableObject
     {
         error = "";
         if (SizeProperty.Length == 0) return Size;
-        if (PropertyBinding.TryGet<double>(_variables, SizeProperty, out var number) && ValidSize(number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, SizeProperty, out var integer) && ValidSize(integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, SizeProperty, out var number) && ValidSize(number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, SizeProperty, out var integer) && ValidSize(integer)) return integer;
         error = $"Property '{SizeProperty}' must be an available number between 1 and 200; using the direct font size.";
         return Size;
     }
     private static bool ValidSize(double size) => double.IsFinite(size) && size is >= 1 and <= 200;
-    public string Effective => PropertyName.Length != 0 && PropertyBinding.TryGet<string>(_variables, PropertyName, out var value) && value is not null ? value : Value;
-    public string Status => PropertyName.Length != 0 && (!PropertyBinding.TryGet<string>(_variables, PropertyName, out var value) || value is null) ? $"Property '{PropertyName}' must be an available String; using the direct text." : "";
+    public string Effective => PropertyName.Length != 0 && VariabeleBinding.TryGet<string>(_variables, PropertyName, out var value) && value is not null ? value : Value;
+    public string Status => PropertyName.Length != 0 && (!VariabeleBinding.TryGet<string>(_variables, PropertyName, out var value) || value is null) ? $"Property '{PropertyName}' must be an available String; using the direct text." : "";
     public string EffectiveFont => FontProperty.Length != 0 && TryFont(out var font) ? font! : Font;
     public string FontStatus => FontProperty.Length != 0 && !TryFont(out _) ? $"Property '{FontProperty}' must be an available nonempty font name; using the direct font." : "";
     public double EffectiveSize => ResolveSize(out _);
@@ -68,7 +68,7 @@ internal sealed class GridCaptionSource : ObservableObject
     public int TitleRow => IsBelow ? 3 : 0;
     public int SubtitleRow => IsBelow ? 4 : 1;
     public HorizontalAlignment Alignment => EffectivePlacement.EndsWith("left", StringComparison.Ordinal) ? HorizontalAlignment.Left : EffectivePlacement.EndsWith("right", StringComparison.Ordinal) ? HorizontalAlignment.Right : HorizontalAlignment.Center;
-    public bool IsAffected(string name) => PropertyBinding.IsAffected(PropertyName, name) || PropertyBinding.IsAffected(FontProperty, name) || PropertyBinding.IsAffected(SizeProperty, name) || PropertyBinding.IsAffected(PlacementProperty, name) || PropertyBinding.IsAffected(Color.PropertyName, name);
+    public bool IsAffected(string name) => VariabeleBinding.IsAffected(PropertyName, name) || VariabeleBinding.IsAffected(FontProperty, name) || VariabeleBinding.IsAffected(SizeProperty, name) || VariabeleBinding.IsAffected(PlacementProperty, name) || VariabeleBinding.IsAffected(Color.PropertyName, name);
     private void Changed() { NotifyResolved(); _changed(); }
     public void NotifyResolved()
     {

@@ -102,9 +102,9 @@ public sealed class ScopeViewModel : BaseControlViewModel
     /// <summary>Seconds on the scope clock at the right edge of the display.</summary>
     public double Time { get => _time; private set => SetProperty(ref _time, value); }
 
-    public IEnumerable<string> NumericPropertyNames => PropertyBinding.GetNames<double>(_variables).Concat(PropertyBinding.GetNames<int>(_variables)).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal);
-    public IEnumerable<string> StringPropertyNames => PropertyBinding.GetNames<string>(_variables).OrderBy(name => name, StringComparer.Ordinal);
-    public IEnumerable<string> ColorPropertyNames => PropertyBinding.GetNames<System.Drawing.Color>(_variables).OrderBy(name => name, StringComparer.Ordinal);
+    public IEnumerable<string> NumericPropertyNames => VariabeleBinding.GetNames<double>(_variables).Concat(VariabeleBinding.GetNames<int>(_variables)).Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.Ordinal);
+    public IEnumerable<string> StringPropertyNames => VariabeleBinding.GetNames<string>(_variables).OrderBy(name => name, StringComparer.Ordinal);
+    public IEnumerable<string> ColorPropertyNames => VariabeleBinding.GetNames<System.Drawing.Color>(_variables).OrderBy(name => name, StringComparer.Ordinal);
 
     public ScopeChannelViewModel AddChannel()
     {
@@ -146,8 +146,8 @@ public sealed class ScopeViewModel : BaseControlViewModel
 
     private double? TryNumber(string property)
     {
-        if (PropertyBinding.TryGet<double>(_variables, property, out var number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, property, out var integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, property, out var number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, property, out var integer)) return integer;
         return null;
     }
 
@@ -164,11 +164,11 @@ public sealed class ScopeViewModel : BaseControlViewModel
         Time = now;
     }
 
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         GetBindingReferences()
-            .Concat(PropertyReference.From((SpeedProperty, "Speed"), (HorizontalDivisionsProperty, "Horizontal divisions"), (VerticalDivisionsProperty, "Vertical divisions")))
-            .Concat(Channels.SelectMany((channel, index) => PropertyReference.From(channel.References.Select(r => ((string?)r.Name, $"Channel {index + 1} {r.Setting}")).ToArray()))),
-        name => PropertyBinding.GetRootName(_variables, name));
+            .Concat(VariabeleReference.From((SpeedProperty, "Speed"), (HorizontalDivisionsProperty, "Horizontal divisions"), (VerticalDivisionsProperty, "Vertical divisions")))
+            .Concat(Channels.SelectMany((channel, index) => VariabeleReference.From(channel.References.Select(r => ((string?)r.Name, $"Channel {index + 1} {r.Setting}")).ToArray()))),
+        name => VariabeleBinding.GetRootName(_variables, name));
 
     public override void OnDocumentItemReattached()
     {
@@ -210,8 +210,8 @@ public sealed class ScopeViewModel : BaseControlViewModel
             if (_detached || version != Volatile.Read(ref _version)) return;
             if (change.OldValue is null || change.NewValue is null || change.OldValue.GetType() != change.NewValue.GetType() || change.NewValue is StructValue || change.OldValue is StructValue)
                 NotifyNames();
-            if (SpeedProperty.Length > 0 && PropertyBinding.IsAffected(SpeedProperty, change.Name)) UpdateSpeed();
-            if ((HorizontalDivisionsProperty.Length > 0 && PropertyBinding.IsAffected(HorizontalDivisionsProperty, change.Name)) || (VerticalDivisionsProperty.Length > 0 && PropertyBinding.IsAffected(VerticalDivisionsProperty, change.Name))) NotifyGrid();
+            if (SpeedProperty.Length > 0 && VariabeleBinding.IsAffected(SpeedProperty, change.Name)) UpdateSpeed();
+            if ((HorizontalDivisionsProperty.Length > 0 && VariabeleBinding.IsAffected(HorizontalDivisionsProperty, change.Name)) || (VerticalDivisionsProperty.Length > 0 && VariabeleBinding.IsAffected(VerticalDivisionsProperty, change.Name))) NotifyGrid();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }

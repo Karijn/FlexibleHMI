@@ -106,14 +106,14 @@ public class VuMeterViewModel : BaseControlViewModel
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
-            if (PropertyBinding.IsAffected(ChannelCount.PropertyName, change.Name) || PropertyBinding.IsAffected(Segments.PropertyName, change.Name) || Channels.SelectMany(c => c.Sources).Any(s => s.PropertyName.Length > 0 && PropertyBinding.IsAffected(s.PropertyName, change.Name))) Update();
+            if (VariabeleBinding.IsAffected(ChannelCount.PropertyName, change.Name) || VariabeleBinding.IsAffected(Segments.PropertyName, change.Name) || Channels.SelectMany(c => c.Sources).Any(s => s.PropertyName.Length > 0 && VariabeleBinding.IsAffected(s.PropertyName, change.Name))) Update();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        GetBindingReferences().Concat(PropertyReference.From((ChannelCount.PropertyName, "Channel count"), (Segments.PropertyName, "LED segments")))
-            .Concat(Channels.SelectMany((channel, index) => PropertyReference.From(channel.References.Select(r => ((string?)r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).ToArray()))),
-        name => PropertyBinding.GetRootName(_variables, name));
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        GetBindingReferences().Concat(VariabeleReference.From((ChannelCount.PropertyName, "Channel count"), (Segments.PropertyName, "LED segments")))
+            .Concat(Channels.SelectMany((channel, index) => VariabeleReference.From(channel.References.Select(r => ((string?)r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).ToArray()))),
+        name => VariabeleBinding.GetRootName(_variables, name));
 
     private sealed record Settings(JsonElement Base, MeterSource.Settings ChannelCount, List<VuMeterChannel.Settings> Channels, MeterSource.Settings? Segments = null);
     public override JsonElement SaveDocumentData() => SaveDocumentData(includeInactiveChannels: true);

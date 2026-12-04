@@ -12,7 +12,7 @@ using System.Windows.Threading;
 namespace Containers.UI;
 
 /// <summary>A container that arranges its child controls in a grid with configurable placement per control.</summary>
-internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IGridDropTarget, IDocumentItemDetached, IPropertyUsageProvider
+internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IGridDropTarget, IDocumentItemDetached, IVariabeleUsageProvider
 {
     private readonly Queue<GridCellPlacement> _pending = new();
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
@@ -54,11 +54,11 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
     public GridColorSource BorderColor { get; }
     public GridLengthSource BorderWidth { get; }
     public GridLengthSource CornerRadius { get; }
-    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        PropertyReference.From((Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.PlacementProperty, "Title placement"), (Title.Color.PropertyName, "Title color"),
+    public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        VariabeleReference.From((Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.PlacementProperty, "Title placement"), (Title.Color.PropertyName, "Title color"),
             (Subtitle.PropertyName, "Subtitle"), (Subtitle.FontProperty, "Subtitle font"), (Subtitle.SizeProperty, "Subtitle font size"), (Subtitle.PlacementProperty, "Subtitle placement"), (Subtitle.Color.PropertyName, "Subtitle color"),
             (OuterColor.PropertyName, "Outer color"), (BackgroundColor.PropertyName, "Background color"), (BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"), (CornerRadius.PropertyName, "Corner radius")),
-        name => PropertyBinding.GetRootName(Variables, name));
+        name => VariabeleBinding.GetRootName(Variables, name));
     private void OnVariableChanged(object? sender, VariableChanged change)
     {
         var version = Volatile.Read(ref _version);
@@ -68,9 +68,9 @@ internal sealed class GridContainerViewModel : TreeItemNode, ITreeItemDocumentDa
             if (Title.IsAffected(change.Name)) Title.NotifyResolved();
             if (Subtitle.IsAffected(change.Name)) Subtitle.NotifyResolved();
             foreach (var color in new[] { OuterColor, BackgroundColor, BorderColor })
-                if (PropertyBinding.IsAffected(color.PropertyName, change.Name)) color.NotifyResolved();
+                if (VariabeleBinding.IsAffected(color.PropertyName, change.Name)) color.NotifyResolved();
             foreach (var length in new[] { BorderWidth, CornerRadius })
-                if (PropertyBinding.IsAffected(length.PropertyName, change.Name)) length.NotifyResolved();
+                if (VariabeleBinding.IsAffected(length.PropertyName, change.Name)) length.NotifyResolved();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }

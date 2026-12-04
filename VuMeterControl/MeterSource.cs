@@ -60,17 +60,17 @@ public sealed class MeterSource : ObservableObject
     internal static MeterSource Number(IVariableHandler vars, double initial, double min, double max, bool integer, Action changed, bool allowBoolean = false)
     {
         bool Valid(string text) => double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out var n) && double.IsFinite(n) && n >= min && n <= max && (!integer || n == Math.Truncate(n));
-        string? Resolve(string name) => PropertyBinding.TryGet<double>(vars, name, out var n) ? n.ToString("R", CultureInfo.InvariantCulture) : PropertyBinding.TryGet<int>(vars, name, out var i) ? i.ToString(CultureInfo.InvariantCulture) : allowBoolean && PropertyBinding.TryGet<bool>(vars, name, out var b) ? (b ? "1" : "0") : null;
+        string? Resolve(string name) => VariabeleBinding.TryGet<double>(vars, name, out var n) ? n.ToString("R", CultureInfo.InvariantCulture) : VariabeleBinding.TryGet<int>(vars, name, out var i) ? i.ToString(CultureInfo.InvariantCulture) : allowBoolean && VariabeleBinding.TryGet<bool>(vars, name, out var b) ? (b ? "1" : "0") : null;
         return new(initial.ToString("R", CultureInfo.InvariantCulture), $"{(integer ? "an integer" : "a number")} between {min} and {max}{(allowBoolean ? " or a Boolean" : "")}", Valid, Resolve, changed, true);
     }
-    internal static MeterSource Boolean(IVariableHandler vars, bool initial, Action changed) => new(initial.ToString(), "a Boolean", s => bool.TryParse(s, out _), name => PropertyBinding.TryGet<bool>(vars, name, out var b) ? b.ToString() : null, changed);
-    internal static MeterSource String(IVariableHandler vars, string initial, Action changed) => new(initial, "a string", s => s is not null, name => PropertyBinding.TryGet<string>(vars, name, out var s) ? s : null, changed);
+    internal static MeterSource Boolean(IVariableHandler vars, bool initial, Action changed) => new(initial.ToString(), "a Boolean", s => bool.TryParse(s, out _), name => VariabeleBinding.TryGet<bool>(vars, name, out var b) ? b.ToString() : null, changed);
+    internal static MeterSource String(IVariableHandler vars, string initial, Action changed) => new(initial, "a string", s => s is not null, name => VariabeleBinding.TryGet<string>(vars, name, out var s) ? s : null, changed);
     internal static MeterSource Choice(IVariableHandler vars, string initial, IReadOnlyList<string> choices, Action changed)
     {
         bool Valid(string text) => choices.Contains(text, StringComparer.Ordinal);
-        string? Resolve(string name) => PropertyBinding.TryGet<string>(vars, name, out var text) && text is not null
+        string? Resolve(string name) => VariabeleBinding.TryGet<string>(vars, name, out var text) && text is not null
             ? choices.FirstOrDefault(choice => string.Equals(choice, text.Trim(), StringComparison.OrdinalIgnoreCase)) : null;
         return new(initial, string.Join(" or ", choices), Valid, Resolve, changed);
     }
-    internal static MeterSource Color(IVariableHandler vars, string initial, Action changed) => new(initial, "a color", s => ColorValue.TryParse(s, out _), name => PropertyBinding.TryGet<System.Drawing.Color>(vars, name, out var c) ? $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}" : null, changed);
+    internal static MeterSource Color(IVariableHandler vars, string initial, Action changed) => new(initial, "a color", s => ColorValue.TryParse(s, out _), name => VariabeleBinding.TryGet<System.Drawing.Color>(vars, name, out var c) ? $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}" : null, changed);
 }

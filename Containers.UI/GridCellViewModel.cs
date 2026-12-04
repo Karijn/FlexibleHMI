@@ -20,7 +20,7 @@ internal sealed class GridCellViewModel : ObservableObject, IDocumentSelectionTa
 
     public TreeItemNode Node { get; }
     public TreeItemNode SelectionTarget => Node;
-    public BaseControlPropertyBinding? FitToGridCell => (Node as BaseControlViewModel)?.Bindings[nameof(BaseControlViewModel.FitToGridCell)];
+    public BaseControlVariabeleBinding? FitToGridCell => (Node as BaseControlViewModel)?.Bindings[nameof(BaseControlViewModel.FitToGridCell)];
     public GridCellPlacement Placement => _placement;
 
     public int Row

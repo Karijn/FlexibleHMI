@@ -22,6 +22,7 @@
   <ItemGroup>
     <ProjectReference Include="..\CommunicationManager\CommunicationManager.csproj" />
     <ProjectReference Include="..\CommunicationManager.Interfaces\CommunicationManager.Interfaces.csproj" />
+    <ProjectReference Include="..\Controls.UI\Controls.UI.csproj" />
     <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
     <ProjectReference Include="..\VariabeleManager.Interfaces\VariabeleManager.Interfaces.csproj" />
   </ItemGroup>

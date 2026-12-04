@@ -66,7 +66,7 @@ public sealed partial class CommunicationMessageFilter : ObservableObject
 }
 
 /// <summary>Coordinates serial connection channels and the communication log shown in the add-in view.</summary>
-public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocumentData, IPropertyUsageProvider
+public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocumentData, IVariabeleUsageProvider
 {
     private const string AllMessageTypes = "All message types";
 
@@ -101,9 +101,9 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     public ObservableCollection<CommunicationChannelViewModel> Channels { get; } = [];
 
     /// <inheritdoc/>
-    public IEnumerable<PropertyReference> GetPropertyReferences() =>
+    public IEnumerable<VariabeleReference> GetPropertyReferences() =>
         Channels.SelectMany((channel, index) => channel.Mappings.SelectMany(mapping =>
-            PropertyReference.From((mapping.PropertyName, $"Connection {index + 1} ({channel.PortName}), mapping {mapping.ExternalName}"))));
+            VariabeleReference.From((mapping.PropertyName, $"Connection {index + 1} ({channel.PortName}), mapping {mapping.ExternalName}"))));
 
     /// <summary>Gets the incoming and outgoing lines displayed in the communication log.</summary>
     public ObservableCollection<CommunicationLogEntry> Messages { get; } = [];

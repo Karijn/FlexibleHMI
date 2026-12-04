@@ -27,7 +27,7 @@
 
             <DockPanel Grid.Column="0">
                 <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8" Orientation="Horizontal">
-                    <Button Padding="10,5" Content="New property" Command="{Binding NewPropertyCommand}" />
+                    <Button Padding="10,5" Content="New variabele" Command="{Binding NewPropertyCommand}" />
                     <Button Margin="8,0,0,0" Padding="10,5" Content="Delete selected"
                             Command="{Binding DeletePropertyCommand}"
                             IsEnabled="{Binding IsEditing}" />
@@ -48,10 +48,51 @@
                         </ListView.View>
                     </ListView>
                 </StackPanel>
-                <ListView ItemsSource="{Binding Properties}" SelectedItem="{Binding SelectedProperty, Mode=TwoWay}">
+                <ListView x:Name="PropertiesList" SelectedItem="{Binding SelectedProperty, Mode=TwoWay}">
+                    <ListView.Resources>
+                        <CollectionViewSource x:Key="GroupedProperties" Source="{Binding Properties}" IsLiveGroupingRequested="True">
+                            <CollectionViewSource.GroupDescriptions>
+                                <PropertyGroupDescription PropertyName="GroupName" />
+                            </CollectionViewSource.GroupDescriptions>
+                        </CollectionViewSource>
+                    </ListView.Resources>
+                    <ListView.ItemsSource>
+                        <Binding Source="{StaticResource GroupedProperties}" />
+                    </ListView.ItemsSource>
+                    <ListView.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.ContainerStyle>
+                                <Style TargetType="GroupItem">
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="GroupItem">
+                                                <Expander IsExpanded="True">
+                                                    <Expander.Header>
+                                                        <TextBlock FontWeight="SemiBold">
+                                                            <TextBlock.Style>
+                                                                <Style TargetType="TextBlock">
+                                                                    <Setter Property="Text" Value="{Binding Name}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Name}" Value="">
+                                                                            <Setter Property="Text" Value="Ungrouped" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </TextBlock.Style>
+                                                        </TextBlock>
+                                                    </Expander.Header>
+                                                    <ItemsPresenter />
+                                                </Expander>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </GroupStyle.ContainerStyle>
+                        </GroupStyle>
+                    </ListView.GroupStyle>
                     <ListView.View>
                         <GridView>
-                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding Name}" Width="150" />
+                            <GridViewColumn Header="Name" DisplayMemberBinding="{Binding DisplayName}" Width="150" />
                             <GridViewColumn Header="Type" DisplayMemberBinding="{Binding Type}" Width="90" />
                             <GridViewColumn Header="Value" DisplayMemberBinding="{Binding DisplayValue}" Width="150" />
                         </GridView>

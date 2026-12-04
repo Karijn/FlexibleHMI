@@ -12,7 +12,7 @@ using System.Windows.Threading;
 
 namespace Inputs.UI;
 
-internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IPropertyUsageProvider
+internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IVariabeleUsageProvider
 {
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private bool _detached = true;
@@ -126,15 +126,15 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     public event EventHandler? DocumentDataChanged;
     public ObservableCollection<string> PropertyNames { get; } = [];
 
-    public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
+    public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         (this is JoystickViewModel
-            ? PropertyReference.From((PropertyName, "Input"), (SavedYPropertyName, "Y input"), (SavedCenterProperty, "X center"), (SavedYCenterProperty, "Y center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "X scale steps"), (SavedYScaleStepsProperty, "Y scale steps"))
+            ? VariabeleReference.From((PropertyName, "Input"), (SavedYPropertyName, "Y input"), (SavedCenterProperty, "X center"), (SavedYCenterProperty, "Y center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "X scale steps"), (SavedYScaleStepsProperty, "Y scale steps"))
             : this is NumericInputViewModel
-                ? PropertyReference.From((PropertyName, "Input"), (SavedCenterProperty, "Center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "Scale steps"))
-                : PropertyReference.From((PropertyName, "Input")))
-        .Concat(PropertyReference.From((Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.PlacementProperty, "Title placement"), (Title.Color.PropertyName, "Title color"),
+                ? VariabeleReference.From((PropertyName, "Input"), (SavedCenterProperty, "Center"), (SavedShowScaleProperty, "Scale visibility"), (SavedScaleStepsProperty, "Scale steps"))
+                : VariabeleReference.From((PropertyName, "Input")))
+        .Concat(VariabeleReference.From((Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.PlacementProperty, "Title placement"), (Title.Color.PropertyName, "Title color"),
             (Subtitle.PropertyName, "Subtitle"), (Subtitle.FontProperty, "Subtitle font"), (Subtitle.SizeProperty, "Subtitle font size"), (Subtitle.PlacementProperty, "Subtitle placement"), (Subtitle.Color.PropertyName, "Subtitle color"))),
-        name => PropertyBinding.GetRootName(Variables, name));
+        name => VariabeleBinding.GetRootName(Variables, name));
 
     public string PropertyName
     {
@@ -175,7 +175,7 @@ internal abstract class InputViewModelBase : TreeItemNode, ITreeItemDocumentData
     }
     protected abstract IEnumerable<string> GetNames();
     protected abstract void RefreshValue();
-    protected virtual bool IsRelevantVariable(string name) => PropertyBinding.IsAffected(PropertyName, name);
+    protected virtual bool IsRelevantVariable(string name) => VariabeleBinding.IsAffected(PropertyName, name);
     protected virtual void SettingsLoaded()
     {
     }

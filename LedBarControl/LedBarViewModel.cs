@@ -101,14 +101,14 @@ public sealed class LedBarViewModel : BaseControlViewModel
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
-            if (Sources.Concat(Channels.SelectMany(c => c.Sources)).Any(s => s.PropertyName.Length > 0 && PropertyBinding.IsAffected(s.PropertyName, change.Name))) Update();
+            if (Sources.Concat(Channels.SelectMany(c => c.Sources)).Any(s => s.PropertyName.Length > 0 && VariabeleBinding.IsAffected(s.PropertyName, change.Name))) Update();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }
-    public override IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
-        GetBindingReferences().Concat(PropertyReference.From((Segments.PropertyName, "Segments"), (LitRows.PropertyName, "Lit rows"), (FallDown.PropertyName, "Fall down"), (FallSpeed.PropertyName, "Fall speed")))
-            .Concat(Channels.SelectMany((channel, index) => PropertyReference.From(channel.References.Select(r => ((string?)r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).ToArray()))),
-        name => PropertyBinding.GetRootName(_variables, name));
+    public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        GetBindingReferences().Concat(VariabeleReference.From((Segments.PropertyName, "Segments"), (LitRows.PropertyName, "Lit rows"), (FallDown.PropertyName, "Fall down"), (FallSpeed.PropertyName, "Fall speed")))
+            .Concat(Channels.SelectMany((channel, index) => VariabeleReference.From(channel.References.Select(r => ((string?)r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).ToArray()))),
+        name => VariabeleBinding.GetRootName(_variables, name));
 
     private sealed record Settings(JsonElement Base, LedBarSource.SourceSettings Segments, LedBarSource.SourceSettings LitRows, LedBarSource.SourceSettings FallDown, LedBarSource.SourceSettings FallSpeed, List<LedBarChannel.Settings> Channels);
     public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), Segments.Save(), LitRows.Save(), FallDown.Save(), FallSpeed.Save(), Channels.Select(c => c.Save()).ToList()));

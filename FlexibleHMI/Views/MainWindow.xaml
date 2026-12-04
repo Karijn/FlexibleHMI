@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:pg="clr-namespace:WpfPropertyGrid;assembly=WpfPropertyGrid"
+        xmlns:pg="clr-namespace:WpfVariabeleGrid;assembly=WpfVariabeleGrid"
         xmlns:converters="clr-namespace:FlexibleHMI.Converters"
         xmlns:local="clr-namespace:FlexibleHMI" xmlns:viewmodels="clr-namespace:FlexibleHMI.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel}"
         mc:Ignorable="d"

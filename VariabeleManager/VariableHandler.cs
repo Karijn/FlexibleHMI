@@ -137,7 +137,7 @@ public sealed class VariableHandler : IVariableHandler
         {
             var key = path[..index];
             var remaining = path[(index + 1)..];
-            if (fields.TryGetValue(key, out var child) && child is StructValue nested && PropertyBinding.TryResolveField(nested, remaining, out _))
+            if (fields.TryGetValue(key, out var child) && child is StructValue nested && VariabeleBinding.TryResolveField(nested, remaining, out _))
             {
                 if (!TryReplaceField(nested, remaining, value, out var replacement)) { updated = structure; return false; }
                 fields[key] = replacement;

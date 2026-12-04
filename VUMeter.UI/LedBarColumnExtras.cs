@@ -61,18 +61,18 @@ internal sealed class LedBarColumnExtras : ObservableObject
         }
     }
 
-    public string EffectiveName => NameProperty.Length > 0 && PropertyBinding.TryGet<string>(_variables, NameProperty, out var text) && text is not null ? text : Name;
+    public string EffectiveName => NameProperty.Length > 0 && VariabeleBinding.TryGet<string>(_variables, NameProperty, out var text) && text is not null ? text : Name;
     public double EffectiveOffset => TryNumber(OffsetProperty, out var value) ? value : Offset;
     public double EffectiveAmplitude => TryNumber(AmplitudeProperty, out var value) ? value : Amplitude;
 
-    public string NameStatus => NameProperty.Length > 0 && !PropertyBinding.TryGet<string>(_variables, NameProperty, out _) ? $"Property '{NameProperty}' must be an available string; using the direct name." : "";
+    public string NameStatus => NameProperty.Length > 0 && !VariabeleBinding.TryGet<string>(_variables, NameProperty, out _) ? $"Property '{NameProperty}' must be an available string; using the direct name." : "";
     public string OffsetStatus => OffsetProperty.Length == 0 ? _offsetError : TryNumber(OffsetProperty, out _) ? "" : $"Property '{OffsetProperty}' must be a finite number; using the direct offset.";
     public string AmplitudeStatus => AmplitudeProperty.Length == 0 ? _amplitudeError : TryNumber(AmplitudeProperty, out _) ? "" : $"Property '{AmplitudeProperty}' must be a finite number; using the direct amplitude.";
 
     public bool IsDefault => Name.Length == 0 && NameProperty.Length == 0 && OffsetProperty.Length == 0 && AmplitudeProperty.Length == 0 && Offset == 0 && Amplitude == 1;
-    public bool IsAffected(string changedName) => PropertyBinding.IsAffected(NameProperty, changedName) || PropertyBinding.IsAffected(OffsetProperty, changedName) || PropertyBinding.IsAffected(AmplitudeProperty, changedName);
-    public bool IsValueAffected(string changedName) => PropertyBinding.IsAffected(OffsetProperty, changedName) || PropertyBinding.IsAffected(AmplitudeProperty, changedName);
-    public bool IsNameAffected(string changedName) => PropertyBinding.IsAffected(NameProperty, changedName);
+    public bool IsAffected(string changedName) => VariabeleBinding.IsAffected(NameProperty, changedName) || VariabeleBinding.IsAffected(OffsetProperty, changedName) || VariabeleBinding.IsAffected(AmplitudeProperty, changedName);
+    public bool IsValueAffected(string changedName) => VariabeleBinding.IsAffected(OffsetProperty, changedName) || VariabeleBinding.IsAffected(AmplitudeProperty, changedName);
+    public bool IsNameAffected(string changedName) => VariabeleBinding.IsAffected(NameProperty, changedName);
 
     public IEnumerable<(string Property, string Label)> References => [(NameProperty, "name"), (OffsetProperty, "offset"), (AmplitudeProperty, "amplitude")];
 
@@ -85,8 +85,8 @@ internal sealed class LedBarColumnExtras : ObservableObject
     {
         value = 0;
         if (property.Length == 0) return false;
-        if (PropertyBinding.TryGet<double>(_variables, property, out var number) && double.IsFinite(number)) { value = number; return true; }
-        if (PropertyBinding.TryGet<int>(_variables, property, out var integer)) { value = integer; return true; }
+        if (VariabeleBinding.TryGet<double>(_variables, property, out var number) && double.IsFinite(number)) { value = number; return true; }
+        if (VariabeleBinding.TryGet<int>(_variables, property, out var integer)) { value = integer; return true; }
         return false;
     }
 }

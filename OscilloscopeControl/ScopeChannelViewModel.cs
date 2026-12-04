@@ -63,21 +63,21 @@ public sealed class ScopeChannelViewModel : ObservableObject
         (SignalProperty, "Signal"), (NameProperty, "Name"), (ColorProperty, "Color"), (OffsetProperty, "Offset"), (AmplitudeProperty, "Amplitude")
     ];
 
-    internal bool IsAffected(string changedName) => References.Any(reference => reference.Name.Length > 0 && PropertyBinding.IsAffected(reference.Name, changedName));
+    internal bool IsAffected(string changedName) => References.Any(reference => reference.Name.Length > 0 && VariabeleBinding.IsAffected(reference.Name, changedName));
 
     /// <summary>Pushes the effective (bound or direct) display settings to the trace.</summary>
     internal void Refresh()
     {
-        Trace.Name = NameProperty.Length > 0 && PropertyBinding.TryGet<string>(_variables, NameProperty, out var name) && name is not null ? name : Name;
-        Trace.Color = ColorProperty.Length > 0 && PropertyBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out var color)
+        Trace.Name = NameProperty.Length > 0 && VariabeleBinding.TryGet<string>(_variables, NameProperty, out var name) && name is not null ? name : Name;
+        Trace.Color = ColorProperty.Length > 0 && VariabeleBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out var color)
             ? Color.FromArgb(color.A, color.R, color.G, color.B) : Color;
         var offset = ResolveNumber(OffsetProperty);
         Trace.Offset = offset is { } o && double.IsFinite(o) ? o : Offset;
         var amplitude = ResolveNumber(AmplitudeProperty);
         Trace.Amplitude = amplitude is { } a && double.IsFinite(a) && a > 0 ? a : Amplitude;
         var errors = new List<string>();
-        if (NameProperty.Length > 0 && (!PropertyBinding.TryGet<string>(_variables, NameProperty, out var named) || named is null)) errors.Add("Name property is unavailable or invalid; using the direct value.");
-        if (ColorProperty.Length > 0 && !PropertyBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out _)) errors.Add("Color property is unavailable or invalid; using the direct value.");
+        if (NameProperty.Length > 0 && (!VariabeleBinding.TryGet<string>(_variables, NameProperty, out var named) || named is null)) errors.Add("Name property is unavailable or invalid; using the direct value.");
+        if (ColorProperty.Length > 0 && !VariabeleBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out _)) errors.Add("Color property is unavailable or invalid; using the direct value.");
         if (OffsetProperty.Length > 0 && (offset is null || !double.IsFinite(offset.Value))) errors.Add("Offset property is unavailable or invalid; using the direct value.");
         if (AmplitudeProperty.Length > 0 && (amplitude is null || !double.IsFinite(amplitude.Value) || amplitude <= 0)) errors.Add("Amplitude property is unavailable or invalid; using the direct value.");
         var signal = SignalProperty.Length == 0 ? DirectSignal : ResolveNumber(SignalProperty);
@@ -95,8 +95,8 @@ public sealed class ScopeChannelViewModel : ObservableObject
     private double? ResolveNumber(string property)
     {
         if (property.Length == 0) return null;
-        if (PropertyBinding.TryGet<double>(_variables, property, out var number)) return number;
-        if (PropertyBinding.TryGet<int>(_variables, property, out var integer)) return integer;
+        if (VariabeleBinding.TryGet<double>(_variables, property, out var number)) return number;
+        if (VariabeleBinding.TryGet<int>(_variables, property, out var integer)) return integer;
         return null;
     }
 

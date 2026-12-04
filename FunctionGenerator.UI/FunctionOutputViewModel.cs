@@ -120,7 +120,7 @@ public partial class FunctionOutputViewModel : ObservableObject
         var fallbackUpdateIntervalMilliseconds = UpdateIntervalMilliseconds;
         var waveform = Waveform;
         var isFieldOutput = !_variableHandler.GetVariableNames().Contains(propertyName, StringComparer.Ordinal) &&
-            (PropertyBinding.TryGet<double>(_variableHandler, propertyName, out _) || PropertyBinding.TryGet<int>(_variableHandler, propertyName, out _));
+            (VariabeleBinding.TryGet<double>(_variableHandler, propertyName, out _) || VariabeleBinding.TryGet<int>(_variableHandler, propertyName, out _));
         var cancellationTokenSource = new CancellationTokenSource();
         _cancellationTokenSource = cancellationTokenSource;
         IsRunning = true;
@@ -157,15 +157,15 @@ public partial class FunctionOutputViewModel : ObservableObject
                     {
                         if (_variableHandler.GetVariableNames().Contains(propertyName, StringComparer.Ordinal))
                             throw new InvalidOperationException("The output field is shadowed by a top-level property.");
-                        if (PropertyBinding.TryGet<double>(_variableHandler, propertyName, out _))
+                        if (VariabeleBinding.TryGet<double>(_variableHandler, propertyName, out _))
                         {
-                            if (!PropertyBinding.TrySet(_variableHandler, propertyName, sample)) throw new InvalidOperationException("The output field is no longer available.");
+                            if (!VariabeleBinding.TrySet(_variableHandler, propertyName, sample)) throw new InvalidOperationException("The output field is no longer available.");
                         }
-                        else if (PropertyBinding.TryGet<int>(_variableHandler, propertyName, out _))
+                        else if (VariabeleBinding.TryGet<int>(_variableHandler, propertyName, out _))
                         {
                             if (!double.IsFinite(sample) || Math.Round(sample) < int.MinValue || Math.Round(sample) > int.MaxValue)
                                 throw new InvalidOperationException("The generated value is outside the Integer range.");
-                            if (!PropertyBinding.TrySet(_variableHandler, propertyName, (int)Math.Round(sample))) throw new InvalidOperationException("The output field is no longer available.");
+                            if (!VariabeleBinding.TrySet(_variableHandler, propertyName, (int)Math.Round(sample))) throw new InvalidOperationException("The output field is no longer available.");
                         }
                         else throw new InvalidOperationException("The output field is missing or is not numeric.");
                     }
@@ -308,13 +308,13 @@ public partial class FunctionOutputViewModel : ObservableObject
             return double.IsFinite(value);
         }
 
-        if (PropertyBinding.TryGet<double>(_variableHandler, propertyName.Trim(), out var number) && double.IsFinite(number))
+        if (VariabeleBinding.TryGet<double>(_variableHandler, propertyName.Trim(), out var number) && double.IsFinite(number))
         {
             value = number;
             return true;
         }
 
-        if (PropertyBinding.TryGet<int>(_variableHandler, propertyName.Trim(), out var integer))
+        if (VariabeleBinding.TryGet<int>(_variableHandler, propertyName.Trim(), out var integer))
         {
             value = integer;
             return true;
