@@ -20,7 +20,7 @@ Messages stack vertically and fade in and out independently. The duration specif
 
 ## Properties
 
-Properties are named values shared by the calculator, function generator, communication manager, and controls. In **Variable Manager**, select **New property**, enter a name, choose a type and value, and select **Save property**. Select an existing property to edit or delete it. Property names are case-sensitive and must be unique. Values and struct definitions are saved with the document. For detailed instructions and add-in integration, see the [Variable Manager README](VariabeleManager/README.md).
+Properties are named values shared by the calculator, function generator, communication manager, and controls. In **Variable Manager**, select **New variabele**, enter a name, choose a type and value, and select **Save variabele**. Select an existing variabele to edit or delete it. Variabele names are case-sensitive and must be unique. Values and struct definitions are saved with the document. For detailed instructions and add-in integration, see the [Variable Manager README](VariabeleManager/README.md).
 
 | Type | Value and example |
 | --- | --- |
@@ -34,7 +34,7 @@ Properties are named values shared by the calculator, function generator, commun
 | Struct | A value of a named struct type, entered as a JSON object. |
 | Array | A typed array entered as a JSON array, for example `[1, 2, 3]`. |
 
-The property editor parses scalar numeric and date/time input using the current culture. Color values inside JSON objects or arrays are JSON strings, for example `["Red", "#80FF0000"]`.
+The variabele editor parses scalar numeric and date/time input using the current culture. Color values inside JSON objects or arrays are JSON strings, for example `["Red", "#80FF0000"]`.
 
 ### Structs and arrays
 
@@ -42,13 +42,13 @@ Use the **Struct types** tab to create a named type and add fields. Fields can u
 
 ## Calculator
 
-Select **Add calculation**, enter an expression and an output property name, and choose its output type. Enabled calculations recalculate when properties change; **Calculate** also recalculates explicitly. Disable a calculation to stop its updates. The result and any error appear on the calculation card. Calculations may create or replace scalar output properties. Avoid using the output as an input to its own calculation, or creating cycles between calculations.
+Select **Add calculation**, enter an expression and an output variabele name, and choose its output type. Enabled calculations recalculate when properties change; **Calculate** also recalculates explicitly. Disable a calculation to stop its updates. The result and any error appear on the calculation card. Calculations may create or replace scalar output properties. Avoid using the output as an input to its own calculation, or creating cycles between calculations.
 
-For **Struct** and **Array** outputs, first create a destination property with the desired struct or element type. The expression must produce a matching JSON object or array; the calculator validates it against that destination type. Integer results are rounded to the nearest integer, with midpoint values rounded to even. Numeric outputs must be finite.
+For **Struct** and **Array** outputs, first create a destination variabele with the desired struct or element type. The expression must produce a matching JSON object or array; the calculator validates it against that destination type. Integer results are rounded to the nearest integer, with midpoint values rounded to even. Numeric outputs must be finite.
 
 ### Expression syntax
 
-- Refer to properties directly: `Temperature`, `MyStruct.Settings.Limit`, `Samples[0]`, or `Devices[1].Temperature`. Use braces for names or paths containing spaces, for example `{Outside Temperature}`. Property and field names are case-sensitive.
+- Refer to properties directly: `Temperature`, `MyStruct.Settings.Limit`, `Samples[0]`, or `Devices[1].Temperature`. Use braces for names or paths containing spaces, for example `{Outside Temperature}`. Variabele and field names are case-sensitive.
 - Numeric literals use a decimal point and may use scientific notation. String literals use single or double quotes; a backslash escapes the next character. Boolean literals include `true` and `false`; numeric constants include `pi` and `e`.
 - Arithmetic operators: `+`, `-`, `*`, `/`, `%`, and `^`; comparisons: `==`, `!=`, `<`, `<=`, `>`, `>=`; Boolean operators: `&&`, `||`, `!`. Parentheses group expressions. A String on the left of `+` concatenates the string representation of the right operand.
 - DateTime plus or minus TimeSpan yields a DateTime; subtracting two DateTimes yields a TimeSpan. TimeSpans can be added or subtracted.
@@ -122,7 +122,7 @@ jsonstring(jsonobject('name', 'Pump', 'values', jsonarray(1, 2, 3)))
 jsonget('{"items":[{"value":42}]}', 'items[0].value')
 ```
 
-The first example uses String output; the second uses Double or Integer output. To extract an object into a struct property, create the destination struct property first, select **Struct** as the output type, and use an expression such as `jsonget(JsonText, 'point')`.
+The first example uses String output; the second uses Double or Integer output. To extract an object into a struct variabele, create the destination struct variabele first, select **Struct** as the output type, and use an expression such as `jsonget(JsonText, 'point')`.
 
 ### Color functions
 
@@ -140,10 +140,10 @@ Example: `colortostring(argb(128, 255, 0, 0))` produces `#80FF0000`. To store `c
 
 The Function Generator writes sampled Double values to named output properties. Use **Add waveform output** to configure multiple outputs, each with its own start and stop buttons. **Start all outputs** and **Stop all outputs** operate on every output. Available waveforms are Sawtooth, Sinus, Cosinus, Block, Triangle, WhiteNoise, GaussianNoise, PinkNoise, and BrownNoise.
 
-For each output, set the output property name, waveform, frequency, amplitude, offset, and update interval. Frequency must be greater than 0 and at most 1000 Hz; amplitude and offset must be finite; the update interval is 1-10000 ms. The generated value is `offset + amplitude * waveform`. Timing is software-based, not a real-time guarantee.
+For each output, set the output variabele name, waveform, frequency, amplitude, offset, and update interval. Frequency must be greater than 0 and at most 1000 Hz; amplitude and offset must be finite; the update interval is 1-10000 ms. The generated value is `offset + amplitude * waveform`. Timing is software-based, not a real-time guarantee.
 
-The optional selectors beneath frequency, amplitude, offset, and interval bind those settings to existing Integer or Double properties. A blank selector uses the manual value; bound values are read while running. An invalid bound value stops the output and displays an error. Stop and restart to apply changes to the waveform, output property, or binding names; values of already-bound properties update live.
+The optional selectors beneath frequency, amplitude, offset, and interval bind those settings to existing Integer or Double properties. A blank selector uses the manual value; bound values are read while running. An invalid bound value stops the output and displays an error. Stop and restart to apply changes to the waveform, output variabele, or binding names; values of already-bound properties update live.
 
-The optional global **Start/stop Boolean property** starts all outputs when true and stops them when false. Each output also has an optional **Running Boolean property** for independent control. If both are configured, both must be true for an automatic start. A missing or non-Boolean control property stops the affected outputs and reports an error. Manual start/stop buttons still act immediately; the next control-property change reapplies its value. An output cannot write to a configured start/stop property. Bindings and settings are saved with the document.
+The optional global **Start/stop Boolean variabele** starts all outputs when true and stops them when false. Each output also has an optional **Running Boolean variabele** for independent control. If both are configured, both must be true for an automatic start. A missing or non-Boolean control variabele stops the affected outputs and reports an error. Manual start/stop buttons still act immediately; the next control-variabele change reapplies its value. An output cannot write to a configured start/stop variabele. Bindings and settings are saved with the document.
 
 Example: create Boolean properties `RunSignals` and `RunMotor`, bind them as the global and per-output running properties, respectively, and use an on-off input bound to either property to control generation. Both must be true for that output to start automatically.
