@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.Reflection;
 using System.Text.Json;
 using System.Windows;
@@ -12,7 +12,7 @@ using Controls.UI;
 using FlexibleHMI.Interfaces;
 using Inputs.UI.Potmeter;
 using Microsoft.Extensions.DependencyInjection;
-using PropertyManager;
+using VariabeleManager;
 using VUMeter.UI;
 
 internal static class Program
@@ -97,7 +97,7 @@ internal static class Program
     {
         vars.Set("level", 0d);
         var services = new ServiceCollection();
-        services.AddSingleton<PropertyManager.Interfaces.IVariableHandler>(vars);
+        services.AddSingleton<VariabeleManager.Interfaces.IVariableHandler>(vars);
         var resources = new ResourceDictionary { ["DefaultDetailsTemplate"] = new DataTemplate() };
         services.AddSingleton(resources);
         var registrator = new AddinRegistrator();
@@ -191,13 +191,9 @@ internal static class Program
         vars.Set("right", "not numeric");
         Check((int)Get(model, "LitSegments")! == 0 && ((string)Get(model, "Status")!).Contains("unavailable"), "wrong property type is reported");
         vars.Set("right", 50d);
-        var columnEditor = (TextBox)details.FindName("ColumnCountEditor");
-        columnEditor.Text = "0";
-        columnEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(Validation.GetHasError(columnEditor) && (int)Get(model, "ColumnCount")! == 1, "invalid column count is reported");
-        columnEditor.Text = "3";
-        columnEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource();
-        Check(!Validation.GetHasError(columnEditor) && (int)Get(model, "ColumnCount")! == 3, "column editor updates count");
+        var addChannel = (System.Windows.Input.ICommand)Get(model, "AddChannelCommand")!;
+        addChannel.Execute(null); addChannel.Execute(null);
+        Check((int)Get(model, "ColumnCount")! == 3, "add button adds channels");
         Set(model, "SelectedColumn", 2);
         Set(model, "PropertyName", "right");
         Set(model, "SelectedColumn", 3);
@@ -364,14 +360,14 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "property-manager-font")
         {
-            PropertyManagerFontChecks.Run();
-            Console.WriteLine("Property Manager font editor verification passed.");
+            VariabeleManagerFontChecks.Run();
+            Console.WriteLine("Variable Manager font editor verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "property-manager-placement")
         {
-            PropertyManagerPlacementChecks.Run();
-            Console.WriteLine("Property Manager placement editor verification passed.");
+            VariabeleManagerPlacementChecks.Run();
+            Console.WriteLine("Variable Manager placement editor verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "grid-appearance")
@@ -420,6 +416,60 @@ internal static class Program
         {
             PotMeterRegistrationChecks.Run();
             Console.WriteLine("PotMeter registration verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "scope-registration")
+        {
+            ScopeRegistrationChecks.Run();
+            Console.WriteLine("Scope registration verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "xy-scope")
+        {
+            XYScopeChecks.Run();
+            Console.WriteLine("XY scope verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "led-bar-control")
+        {
+            LedBarControlChecks.Run();
+            Console.WriteLine("LED bar verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "vu-meter-control")
+        {
+            VuMeterControlChecks.Run();
+            Console.WriteLine("VU meter verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "analog-vu-meter-control")
+        {
+            AnalogVuMeterControlChecks.Run();
+            Console.WriteLine("Analog VU meter verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "base-control-spacing")
+        {
+            BaseControlSpacingChecks.Run();
+            Console.WriteLine("Base control spacing verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "main-document-selection")
+        {
+            MainDocumentSelectionChecks.Run();
+            Console.WriteLine("Main document selection verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "buttons-control")
+        {
+            ButtonsControlChecks.Run();
+            Console.WriteLine("Buttons control verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "leds-control")
+        {
+            LedsControlChecks.Run();
+            Console.WriteLine("LEDs control verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "struct-bindings")

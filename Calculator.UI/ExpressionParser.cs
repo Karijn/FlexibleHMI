@@ -1,4 +1,4 @@
-﻿using PropertyManager.Interfaces;
+﻿using VariabeleManager.Interfaces;
 using System.Globalization;
 using System.Text.Json;
 
@@ -869,7 +869,7 @@ internal sealed class ExpressionParser
 
         if (_variables.TryGet<string>(name, out var text))
         {
-            return ExpressionValue.FromString(text);
+            return ExpressionValue.FromString(text!);
         }
 
         if (_variables.TryGet<DateTime>(name, out var dateTime))

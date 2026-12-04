@@ -19,8 +19,9 @@ public partial class MainWindowViewModel : ObservableObject
     private readonly IConfirmationService _confirmationService;
     private readonly IThemeService _themeService;
     private readonly ITreeDocumentService _treeDocumentService;
-    private readonly ITreeDocumentProperties _treeDocumentProperties;
+    private readonly ITreeDocumentVariabeles _treeDocumentProperties;
     private readonly IUserSettingsService _userSettingsService;
+    private readonly IApplicationLog? _applicationLog;
     private readonly IDictionary<string, TreeItemOption> _creators;
     private static readonly string[] RequiredManagerKinds = ["propertymanager", "calculation", "functiongenerator", "communicationManager"];
     private TreeItemOption? _selectedItemOption;
@@ -49,7 +50,39 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Gets the status text displayed by the main-window panel controls.</summary>
     [ObservableProperty]
-    private string _statusText;
+    private string _statusText = "Ready.";
+
+    public IReadOnlyList<ApplicationLogEntry>? LogEntries => _applicationLog?.Entries;
+    public ICommand ClearLogCommand { get; }
+
+    private const string AllLevels = "All levels";
+    private System.ComponentModel.ICollectionView? _logView;
+    private string _selectedLogLevel = AllLevels;
+    private string _logFilterText = "";
+
+    /// <summary>Gets the application log with the current filter and sort order applied.</summary>
+    public System.ComponentModel.ICollectionView? LogView => _logView ??= CreateLogView();
+    public IReadOnlyList<string> LogLevelFilters { get; } = [AllLevels, .. Enum.GetNames<ApplicationLogLevel>()];
+    public string SelectedLogLevel { get => _selectedLogLevel; set { if (SetProperty(ref _selectedLogLevel, value ?? AllLevels)) LogView?.Refresh(); } }
+    public string LogFilterText { get => _logFilterText; set { if (SetProperty(ref _logFilterText, value ?? "")) LogView?.Refresh(); } }
+
+    private System.ComponentModel.ICollectionView? CreateLogView()
+    {
+        if (_applicationLog is null) return null;
+        var view = new System.Windows.Data.CollectionViewSource { Source = _applicationLog.Entries }.View;
+        view.Filter = item => item is ApplicationLogEntry entry && MatchesLogFilter(entry);
+        return view;
+    }
+
+    private bool MatchesLogFilter(ApplicationLogEntry entry)
+    {
+        if (_selectedLogLevel != AllLevels && !string.Equals(entry.Level.ToString(), _selectedLogLevel, StringComparison.Ordinal)) return false;
+        var text = _logFilterText.Trim();
+        return text.Length == 0
+            || entry.Message.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || entry.Source.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+            || (entry.ExceptionDetails?.Contains(text, StringComparison.CurrentCultureIgnoreCase) ?? false);
+    }
 
     /// <summary>Gets or sets the persisted width of the left panel.</summary>
     public double LeftPanelWidth
@@ -124,9 +157,10 @@ public partial class MainWindowViewModel : ObservableObject
         IConfirmationService confirmationService,
         IThemeService themeService,
         ITreeDocumentService treeDocumentService,
-        ITreeDocumentProperties treeDocumentProperties,
+        ITreeDocumentVariabeles treeDocumentProperties,
         IUserSettingsService userSettingsService,
-        IDictionary<string, TreeItemOption> creators)
+        IDictionary<string, TreeItemOption> creators,
+        IApplicationLog? applicationLog = null)
     {
         _confirmationService = confirmationService;
         _themeService = themeService;
@@ -134,23 +168,12 @@ public partial class MainWindowViewModel : ObservableObject
         _treeDocumentProperties = treeDocumentProperties;
         _treeDocumentProperties.Changed += OnDocumentPropertiesChanged;
         _userSettingsService = userSettingsService;
+        _applicationLog = applicationLog;
         _creators = creators;
+        ClearLogCommand = new RelayCommand(() => _applicationLog?.Clear());
         _autoSaveTimer.Tick += OnAutoSaveTimerTick;
         RecentFiles = new ObservableCollection<string>(_userSettingsService.RecentFiles);
-
-        //var creators = _serviceProvider.GetRequiredService<IDictionary<string, TreeItemOption>>();
-
-
         AvailableItems = new ObservableCollection<TreeItemOption>(creators.Values.Where(option => !IsRequiredManager(option.Kind)));
-        //AvailableItems = new ObservableCollection<TreeItemOption>
-        //{
-        //    new("Leaf", "Leaf item", "Test Nodes", "Cannot contain children", TreeItemOption.CreateDiamondImage(Colors.Red), () => new LeafItemNode()),
-        //    new("SingleChild", "Single-child item", "Test Nodes", "Can contain at most one child", TreeItemOption.CreateDiamondImage(Colors.Blue), () => new SingleChildItemNode()),
-        //    new("Collection", "Collection item", "Test Nodes", "Can contain any number of children", TreeItemOption.CreateDiamondImage(Colors.Silver), () => new CollectionItemNode()),
-        //    new("Grid", "Grid item", "Test Nodes", "Can contain any number of children", TreeItemOption.CreateDiamondImage(Colors.Gold), () => new GridItemNode()),
-        //    new("vu meter", "Vu Meter", "Numeric Controls", "No Children here", TreeItemOption.CreateDiamondImage(Colors.DarkBlue), () => new VuMeterNode()),
-        //};
-
         AddItemCommand = new RelayCommand(() => AddSelectedItem(DropPosition.Child), () => CanAddItemAt(DropPosition.Child));
         AddBeforeItemCommand = new RelayCommand(() => AddSelectedItem(DropPosition.Before), () => CanAddItemAt(DropPosition.Before));
         AddAfterItemCommand = new RelayCommand(() => AddSelectedItem(DropPosition.After), () => CanAddItemAt(DropPosition.After));
@@ -556,7 +579,7 @@ public partial class MainWindowViewModel : ObservableObject
 
     private void NewDocument()
     {
-        if ((IsDirty || HasManagerChanges() || RootItems.Any(item => !IsRequiredManager(item.Kind)) || _treeDocumentProperties.GetProperties().Count > 0) && !_confirmationService.Confirm(
+        if ((IsDirty || HasManagerChanges() || RootItems.Any(item => !IsRequiredManager(item.Kind)) || _treeDocumentProperties.GetVariabeles().Count > 0) && !_confirmationService.Confirm(
                 "Discard the current tree and properties and create a new document? This cannot be undone.",
                 "New document"))
         {
@@ -574,7 +597,7 @@ public partial class MainWindowViewModel : ObservableObject
             DetachDocumentItem(item);
         }
 
-        _treeDocumentProperties.LoadProperties([]);
+        _treeDocumentProperties.LoadVariabeles([]);
         RootItems.Clear();
         EnsureRequiredManagers();
         CaptureManagerData();
@@ -651,7 +674,7 @@ public partial class MainWindowViewModel : ObservableObject
 
             try
             {
-                _treeDocumentProperties.LoadProperties(document.Properties);
+                _treeDocumentProperties.LoadVariabeles(document.Properties);
             }
             catch (Exception exception) when (exception is IOException or JsonException or InvalidOperationException)
             {

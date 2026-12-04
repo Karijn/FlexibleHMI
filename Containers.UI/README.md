@@ -4,7 +4,7 @@ The **Containers** group contains three projects: `Containers.Interfaces` (the `
 
 ## Grid Container
 
-Add a **Grid Container** from the **Containers** group, then add any controls as its children in the tree. The container shows each child's main view in the grid.
+Add a **Grid Container** from the **Containers** group, then add any controls as its children in the tree. The container shows each child's main view in the grid. Click a child or its drag handle to select that child, or an exposed part of the grid to select the container. Normal control interactions and dragging remain available.
 
 The optional title and subtitle each accept direct text or a String property, and independent direct or property-bound font, size, Color, and placement. Font properties contain nonempty font-family names; sizes are Integer or Double values from 1 to 200. Placement can be Above left, Above center, Above right, Below left, Below center, or Below right, directly or from a String property (case-insensitive). Invalid or unavailable properties report an error and use the retained direct value. Uncheck the font, size, or color options to restore the inherited appearance while retaining the settings; the title's original size is 16. Struct fields, persistence, copying, and live updates are supported; live updates do not modify the document. Older documents retain their previous typography, color, and above-left caption placement.
 

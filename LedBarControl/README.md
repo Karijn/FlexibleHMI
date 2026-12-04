@@ -1,0 +1,5 @@
+# LED Bar VU meter
+
+Add **LED Bar** from Controls in the document tree. Width and height default to 240 and can be set independently through the standard control settings. Each channel occupies its own column and has a signal, name, color, offset and amplitude; each can use a direct value or a Variable Manager property. The normalized level is `(signal + offset) / amplitude`, clamped to 0–1.
+
+Segments have rounded, shaded lenses using the channel color; unlit segments remain dimmed. Segments sets the number of LEDs per column (1–200). Lit rows (0–200) set to 0 fills from the bottom to the level; a positive number displays a band centered on the level, limited to the number of segments. A zero level is unlit. Fall down optionally makes decreases travel at the configured speed (0.01–10,000 segments per second); increases are immediate. Amplitude must be positive. All settings support Variable Manager sources, with invalid sources reported in the details panel and the direct value used instead.

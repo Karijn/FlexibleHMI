@@ -14,7 +14,8 @@ public partial class BaseControlViewModel
         BackgroundColor.ToString(), DisabledBackgroundColor.ToString(), BorderColor.ToString(), BorderWidth, BorderCornerRadius,
         SelectedBorderColor.ToString(), ErrorBorderColor.ToString(), IsEnabled, IsSelected, HasError, SelectedBorderWidth, ErrorBorderWidth,
         double.IsNaN(Width) ? null : Width, double.IsNaN(Height) ? null : Height, KeepAspectRatio,
-        BindingSources.Where(binding => binding.PropertyName.Length > 0).ToDictionary(binding => binding.Name, binding => binding.PropertyName)));
+        BindingSources.Where(binding => binding.PropertyName.Length > 0).ToDictionary(binding => binding.Name, binding => binding.PropertyName), FitToGridCell,
+        MarginLeft, MarginTop, MarginRight, MarginBottom, PaddingLeft, PaddingTop, PaddingRight, PaddingBottom));
 
     public virtual void LoadDocumentData(JsonElement data)
     {
@@ -36,7 +37,10 @@ public partial class BaseControlViewModel
                 SelectedBorderColor = ParseColor(settings.SelectedBorderColor), ErrorBorderColor = ParseColor(settings.ErrorBorderColor),
                 IsEnabled = settings.IsEnabled, IsSelected = settings.IsSelected, HasError = settings.HasError,
                 SelectedBorderWidth = settings.SelectedBorderWidth, ErrorBorderWidth = settings.ErrorBorderWidth,
-                Width = settings.Width ?? double.NaN, Height = settings.Height ?? double.NaN, KeepAspectRatio = settings.KeepAspectRatio
+                Width = settings.Width ?? double.NaN, Height = settings.Height ?? double.NaN, KeepAspectRatio = settings.KeepAspectRatio,
+                FitToGridCell = settings.FitToGridCell,
+                MarginLeft = settings.MarginLeft, MarginTop = settings.MarginTop, MarginRight = settings.MarginRight, MarginBottom = settings.MarginBottom,
+                PaddingLeft = settings.PaddingLeft, PaddingTop = settings.PaddingTop, PaddingRight = settings.PaddingRight, PaddingBottom = settings.PaddingBottom
             };
             if (settings.PropertySources is not null)
                 foreach (var source in settings.PropertySources)
@@ -62,6 +66,9 @@ public partial class BaseControlViewModel
             SelectedBorderWidth = candidate.SelectedBorderWidth; ErrorBorderWidth = candidate.ErrorBorderWidth;
             foreach (var binding in BindingSources) binding.PropertyName = "";
             KeepAspectRatio = false; Width = candidate.Width; Height = candidate.Height; KeepAspectRatio = candidate.KeepAspectRatio;
+            FitToGridCell = candidate.FitToGridCell;
+            MarginLeft = candidate.MarginLeft; MarginTop = candidate.MarginTop; MarginRight = candidate.MarginRight; MarginBottom = candidate.MarginBottom;
+            PaddingLeft = candidate.PaddingLeft; PaddingTop = candidate.PaddingTop; PaddingRight = candidate.PaddingRight; PaddingBottom = candidate.PaddingBottom;
             foreach (var binding in BindingSources) binding.PropertyName = candidate.Bindings[binding.Name].PropertyName;
         }
         finally { _loading = false; }
@@ -87,5 +94,6 @@ public partial class BaseControlViewModel
         string SubTitle, string SubTitleFont, double SubTitleFontSize, CaptionPlacement SubTitlePlacement, string SubTitleColor,
         string BackgroundColor, string DisabledBackgroundColor, string BorderColor, double BorderWidth, double BorderCornerRadius,
         string SelectedBorderColor, string ErrorBorderColor, bool IsEnabled, bool IsSelected, bool HasError, double SelectedBorderWidth, double ErrorBorderWidth,
-        double? Width, double? Height, bool KeepAspectRatio, Dictionary<string, string>? PropertySources = null);
+        double? Width, double? Height, bool KeepAspectRatio, Dictionary<string, string>? PropertySources = null, bool FitToGridCell = false,
+        double MarginLeft = 0, double MarginTop = 0, double MarginRight = 0, double MarginBottom = 0, double PaddingLeft = 0, double PaddingTop = 0, double PaddingRight = 0, double PaddingBottom = 0);
 }

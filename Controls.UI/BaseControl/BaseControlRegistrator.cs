@@ -1,6 +1,6 @@
 using FlexibleHMI.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Windows.Media;
 
 namespace Controls.UI;

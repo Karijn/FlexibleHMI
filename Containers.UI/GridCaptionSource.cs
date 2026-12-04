@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Controls.UI;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Media;

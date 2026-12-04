@@ -103,7 +103,8 @@ public partial class App : Application
 
         services.AddSingleton<IConfirmationService, MessageBoxConfirmationService>();
         services.AddSingleton<IThemeService, ThemeService>();
-        services.AddSingleton<ITreeDocumentProperties, EmptyTreeDocumentProperties>();
+        services.AddSingleton<IApplicationLog, ApplicationLogService>();
+        services.AddSingleton<ITreeDocumentVariabeles, EmptyTreeDocumentVariabeles>();
         services.AddSingleton<IPropertyUsageSearch, PropertyUsageSearch>();
         services.AddSingleton<ITreeDocumentService, TreeDocumentService>();
         services.AddSingleton<IUserSettingsService, UserSettingsService>();

@@ -54,7 +54,25 @@
                                 ToolTip="Drag to move; hold Ctrl to copy" PreviewMouseLeftButtonDown="Handle_MouseDown" PreviewMouseMove="Handle_MouseMove">
                             <TextBlock Text="{Binding Node.Name, StringFormat=Move: {0}}" TextTrimming="CharacterEllipsis" />
                         </Border>
-                        <ContentControl Content="{Binding Node}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                        <ContentControl Content="{Binding Node}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch">
+                            <ContentControl.Style>
+                                <Style TargetType="ContentControl">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding FitToGridCell.Effective}" Value="True">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="ContentControl">
+                                                        <Viewbox Stretch="Uniform" StretchDirection="Both">
+                                                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
+                                                        </Viewbox>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </ContentControl.Style>
+                        </ContentControl>
                     </DockPanel>
                 </DataTemplate>
             </ItemsControl.ItemTemplate>

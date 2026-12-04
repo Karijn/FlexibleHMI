@@ -55,6 +55,7 @@ internal static class ContainerChecks
 
     public static void CheckGrid()
     {
+        BaseControlGridFitChecks.Run();
         GridGripperChecks.Run();
         CheckTrackSizing();
         var services = new ServiceCollection();

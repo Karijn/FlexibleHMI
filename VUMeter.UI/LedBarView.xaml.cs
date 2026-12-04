@@ -9,6 +9,6 @@ public partial class LedBarView : UserControl
     public LedBarView()
     {
         InitializeComponent();
-        _ = new PlotResizeController(this, MeterLayout, ResizeGrip);
+        _ = new LedBarResizeController(this, MeterLayout, ResizeGrip);
     }
 }

@@ -1,4 +1,4 @@
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Windows.Media;
 
 namespace Inputs.UI;

@@ -62,7 +62,7 @@ public sealed class UserSettingsService : IUserSettingsService
     public bool AutoSaveOnClose => _settings.AutoSaveOnClose;
 
     /// <inheritdoc/>
-    public IReadOnlyList<string> RecentFiles => _settings.RecentFiles;
+    public IReadOnlyList<string> RecentFiles => _settings?.RecentFiles ?? new List<string>();
 
 
     /// <inheritdoc/>
@@ -80,12 +80,12 @@ public sealed class UserSettingsService : IUserSettingsService
     public void AddRecentFile(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-        _settings.RecentFiles.RemoveAll(path =>
+        _settings?.RecentFiles?.RemoveAll(path =>
             string.Equals(path, filePath, StringComparison.OrdinalIgnoreCase));
-        _settings.RecentFiles.Insert(0, Path.GetFullPath(filePath));
-        if (_settings.RecentFiles.Count > MaximumRecentFiles)
+        _settings?.RecentFiles?.Insert(0, Path.GetFullPath(filePath));
+        if (_settings?.RecentFiles?.Count > MaximumRecentFiles)
         {
-            _settings.RecentFiles.RemoveRange(MaximumRecentFiles, _settings.RecentFiles.Count - MaximumRecentFiles);
+            _settings?.RecentFiles?.RemoveRange(MaximumRecentFiles, _settings.RecentFiles.Count - MaximumRecentFiles);
         }
 
         Save();

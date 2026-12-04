@@ -94,6 +94,89 @@
                     <CheckBox x:Name="KeepAspectRatioEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[KeepAspectRatio].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding KeepAspectRatio, Mode=TwoWay}" />
                 </Grid>
                 <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[KeepAspectRatio].Status}" />
+                <TextBlock Text="Fit to grid cell (preserve aspect ratio)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <local:PropertyValueSelector x:Name="FitToGridCellSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[FitToGridCell].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Fit to grid cell source" />
+                    <CheckBox x:Name="FitToGridCellEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[FitToGridCell].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding FitToGridCell, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[FitToGridCell].Status}" />
+            </StackPanel>
+        </Expander>
+        <Expander Header="Margins and padding" IsExpanded="False">
+            <StackPanel Margin="8,2,0,4">
+                <TextBlock Text="Margin left (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="MarginLeftSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[MarginLeft].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Margin left source" />
+                    <TextBox x:Name="MarginLeftEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[MarginLeft].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding MarginLeft, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=MarginLeftEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[MarginLeft].Status}" />
+                <TextBlock Text="Margin top (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="MarginTopSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[MarginTop].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Margin top source" />
+                    <TextBox x:Name="MarginTopEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[MarginTop].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding MarginTop, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=MarginTopEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[MarginTop].Status}" />
+                <TextBlock Text="Margin right (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="MarginRightSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[MarginRight].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Margin right source" />
+                    <TextBox x:Name="MarginRightEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[MarginRight].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding MarginRight, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=MarginRightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[MarginRight].Status}" />
+                <TextBlock Text="Margin bottom (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="MarginBottomSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[MarginBottom].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Margin bottom source" />
+                    <TextBox x:Name="MarginBottomEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[MarginBottom].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding MarginBottom, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=MarginBottomEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[MarginBottom].Status}" />
+                <TextBlock Text="Padding left (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="PaddingLeftSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[PaddingLeft].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Padding left source" />
+                    <TextBox x:Name="PaddingLeftEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[PaddingLeft].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding PaddingLeft, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=PaddingLeftEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[PaddingLeft].Status}" />
+                <TextBlock Text="Padding top (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="PaddingTopSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[PaddingTop].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Padding top source" />
+                    <TextBox x:Name="PaddingTopEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[PaddingTop].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding PaddingTop, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=PaddingTopEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[PaddingTop].Status}" />
+                <TextBlock Text="Padding right (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="PaddingRightSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[PaddingRight].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Padding right source" />
+                    <TextBox x:Name="PaddingRightEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[PaddingRight].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding PaddingRight, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=PaddingRightEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[PaddingRight].Status}" />
+                <TextBlock Text="Padding bottom (0 or greater)" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <local:PropertyValueSelector x:Name="PaddingBottomSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[PaddingBottom].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Padding bottom source" />
+                    <TextBox x:Name="PaddingBottomEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[PaddingBottom].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding PaddingBottom, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Style="{StaticResource ValidationMessage}" Text="{Binding ElementName=PaddingBottomEditor, Path=(Validation.Errors)[0].ErrorContent}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[PaddingBottom].Status}" />
             </StackPanel>
         </Expander>
         <Expander Header="Title" IsExpanded="True">

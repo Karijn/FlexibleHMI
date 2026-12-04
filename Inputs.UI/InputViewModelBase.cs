@@ -1,6 +1,8 @@
 using FlexibleHMI.Interfaces;
+using Inputs.UI.CheckBox;
 using Inputs.UI.JoyStick;
-using PropertyManager.Interfaces;
+using Inputs.UI.OnOffButton;
+using VariabeleManager.Interfaces;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;

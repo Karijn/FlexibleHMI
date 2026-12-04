@@ -2,13 +2,14 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Controls.UI;
-using PropertyManager;
-using PropertyManager.UI;
+using VariabeleManager;
+using VariabeleManager.UI;
 
 internal static class PropertyManagerFontChecks
 {
     private static void Check(bool condition, string message) { if (!condition) throw new Exception(message); }
     private static void Pump() { var frame = new DispatcherFrame(); Dispatcher.CurrentDispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, new Action(() => frame.Continue = false)); Dispatcher.PushFrame(frame); }
+    private sealed class EmptyProvider : IServiceProvider { public object? GetService(Type serviceType) => null; }
 
     public static void Run()
     {
@@ -24,6 +25,13 @@ internal static class PropertyManagerFontChecks
         window.Show();
         try
         {
+            var option = new PropertyManagerCreator(new EmptyProvider());
+            Check(option.Name == "Variable Manager" && option.Kind == "propertymanager" && editor.Name == option.Name && editor.Kind == option.Kind, "manager display name changes but document kind remains compatible");
+            Check(view.Content is Expander { Header: "Variable Manager" }, "manager view shows the new name");
+            using (var document = System.Text.Json.JsonDocument.Parse("{\"IsExpanded\":false}")) editor.LoadDocumentData(document.RootElement);
+            Check(!editor.IsExpanded && editor.SaveDocumentData().GetProperty("IsExpanded").GetBoolean() == false, "legacy manager settings still load and save");
+            editor.IsExpanded = true;
+            Pump();
             var fontEditor = (ComboBox)view.FindName("FontEditor");
             var valueEditor = (TextBox)view.FindName("ValueEditor");
             editor.SelectedProperty = editor.Properties.Single(row => row.Name == "Global_TitleFont");

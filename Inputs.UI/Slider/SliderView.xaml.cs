@@ -9,6 +9,6 @@ public partial class SliderView : UserControl
     public SliderView()
     {
         InitializeComponent();
-        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+        _ = new SliderResizeController(this, ControlLayout, ResizeGrip);
     }
 }

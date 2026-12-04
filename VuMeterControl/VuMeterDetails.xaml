@@ -1,0 +1,72 @@
+<UserControl x:Class="VuMeterControl.VuMeterDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:local="clr-namespace:VuMeterControl">
+    <UserControl.Resources>
+        <Style x:Key="Status" TargetType="TextBlock"><Setter Property="Foreground" Value="Firebrick" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="8">
+            <TextBlock Text="Name" /><TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <controls:BaseControlDetails />
+            <Expander Header="Channels" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Number of channels (1-32)" />
+                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding ChannelCount.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ChannelCount.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding ChannelCount.Status}" />
+                    <TextBlock Text="LED segments per channel (1-200)" />
+                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding Segments.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Segments.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding Segments.Status}" />
+                    <StackPanel Orientation="Horizontal" Margin="0,4">
+                        <Button Content="Add channel" Padding="8,2" Margin="0,0,6,0" Command="{Binding AddChannelCommand}" />
+                        <Button Content="Remove last channel" Padding="8,2" Command="{Binding RemoveChannelCommand}" />
+                    </StackPanel>
+                    <TextBlock Text="Buttons are available for a direct channel count. Settings for inactive channels are retained." TextWrapping="Wrap" />
+                    <ItemsControl ItemsSource="{Binding Channels}">
+                        <ItemsControl.ItemTemplate><DataTemplate>
+                            <Border BorderBrush="Gray" BorderThickness="1" Margin="0,6,0,0" Padding="6"><StackPanel>
+                                <StackPanel.Resources><Style TargetType="controls:PropertyValueSelector"><Setter Property="Variables" Value="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:VuMeterDetails}}}" /></Style></StackPanel.Resources>
+                                <TextBlock Text="{Binding Number, StringFormat=Channel {0}}" FontWeight="Bold" />
+                                <TextBlock Text="Inactive (increase channel count to show)" Foreground="DarkOrange"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+                                <TextBlock Text="Name (leave empty to hide)" /><controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding Name.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Name.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Name.Status}" />
+                                <TextBlock Text="Color (also used for the name)" /><controls:PropertyValueSelector Kind="Color" PropertyName="{Binding Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Color.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Color.Status}" />
+                                <TextBlock Text="Use LED gradient" /><controls:PropertyValueSelector Kind="Boolean" PropertyName="{Binding UseGradient.PropertyName, Mode=TwoWay}" LiteralValue="{Binding UseGradient.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding UseGradient.Status}" />
+                                <Expander Header="Gradient levels" Margin="0,4">
+                                    <StackPanel>
+                                        <TextBlock Text="Levels are positions from 0 (bottom) to 1 (top)." TextWrapping="Wrap" />
+                                        <Button Content="Add gradient level" HorizontalAlignment="Left" Padding="8,2" Command="{Binding AddGradientStopCommand}" />
+                                        <ItemsControl ItemsSource="{Binding GradientStops}" Tag="{Binding}">
+                                            <ItemsControl.ItemTemplate><DataTemplate>
+                                                <Border BorderBrush="LightGray" BorderThickness="1" Margin="0,4,0,0" Padding="4"><StackPanel>
+                                                    <TextBlock Text="Level (0-1)" />
+                                                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:VuMeterDetails}}}" PropertyName="{Binding Level.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Level.Text, Mode=TwoWay}" />
+                                                    <TextBlock Style="{StaticResource Status}" Text="{Binding Level.Status}" />
+                                                    <TextBlock Text="Color" />
+                                                    <controls:PropertyValueSelector Kind="Color" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:VuMeterDetails}}}" PropertyName="{Binding Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Color.Text, Mode=TwoWay}" />
+                                                    <TextBlock Style="{StaticResource Status}" Text="{Binding Color.Status}" />
+                                                    <Button Content="Remove level" HorizontalAlignment="Left" Padding="8,2" Command="{Binding Tag.RemoveGradientStopCommand, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}" CommandParameter="{Binding}" />
+                                                </StackPanel></Border>
+                                            </DataTemplate></ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </Expander>
+                                <TextBlock Text="Signal" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Signal.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Signal.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Signal.Status}" />
+                                <TextBlock Text="Offset (signal units)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Offset.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Offset.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Offset.Status}" />
+                                <TextBlock Text="Amplitude (full-scale signal units)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Amplitude.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Amplitude.Status}" />
+                                <TextBlock Text="Show peak indicator" /><controls:PropertyValueSelector Kind="Boolean" PropertyName="{Binding ShowPeak.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ShowPeak.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding ShowPeak.Status}" />
+                                <TextBlock Text="Peak hold (seconds)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakHold.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakHold.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakHold.Status}" />
+                                <TextBlock Text="Peak fall speed (full scales per second)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakFallSpeed.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakFallSpeed.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakFallSpeed.Status}" />
+                                <TextBlock Text="Extra peak speed increment (full scales per second)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakFallSpeedIncrement.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakFallSpeedIncrement.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakFallSpeedIncrement.Status}" />
+                                <TextBlock Text="Maximum falling peak indicators (1-16)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakCount.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakCount.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakCount.Status}" />
+                                <TextBlock Text="LED rows per peak indicator (1-200)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakThickness.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakThickness.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakThickness.Status}" />
+                                <TextBlock Text="Peak LED separation speed (full scales per second)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakLedSpeedIncrement.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakLedSpeedIncrement.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakLedSpeedIncrement.Status}" />
+                                <TextBlock Text="LED rows per fall step (1-200)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakFallRows.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakFallRows.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakFallRows.Status}" />
+                            </StackPanel></Border>
+                        </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

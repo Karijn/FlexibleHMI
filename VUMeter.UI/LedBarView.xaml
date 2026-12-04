@@ -13,7 +13,7 @@
         <Grid Grid.Row="{Binding SubtitlePlacement.SubtitleRow}" Width="{Binding ActualWidth, ElementName=MeterBorder}" Margin="8,0" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=MeterLayout}" IsHitTestVisible="False">
             <TextBlock x:Name="SubtitleText" Text="{Binding Subtitle.Effective}" FontFamily="{Binding Subtitle.EffectiveFont}" FontSize="{Binding Subtitle.EffectiveSize}" HorizontalAlignment="{Binding SubtitlePlacement.Alignment}" TextTrimming="CharacterEllipsis"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger><DataTrigger Binding="{Binding Subtitle.Color.Configured}" Value="True"><Setter Property="Foreground" Value="{Binding Subtitle.Color.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
         </Grid>
-        <local:OscilloscopeLayout x:Name="MeterLayout" Grid.Row="2"
+        <local:LedBarLayout x:Name="MeterLayout" Grid.Row="2"
                                   Margin="8" 
                                   PreferredWidth="{Binding WidthSource.Effective}" 
                                   PreferredHeight="{Binding HeightSource.Effective}" 
@@ -46,7 +46,7 @@
                 </Thumb.Style>
             </Thumb>
         </Grid>
-        </local:OscilloscopeLayout>
+        </local:LedBarLayout>
         <ListBox x:Name="LegendList" Grid.Row="5" 
                  ItemsSource="{Binding LegendEntries}" 
                  Visibility="{Binding EffectiveShowLegend, Converter={StaticResource BooleanVisibility}}" 

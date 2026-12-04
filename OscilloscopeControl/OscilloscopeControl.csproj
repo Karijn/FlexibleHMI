@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <OutputPath>..\FlexibleHMI\bin\$(Configuration)\net10.0-windows\Addins\</OutputPath>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Controls.UI\Controls.UI.csproj" />
+    <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -10,6 +10,6 @@ public partial class OscilloscopeView : UserControl
     public OscilloscopeView()
     {
         InitializeComponent();
-        _ = new PlotResizeController(this, PlotLayout, ResizeGrip);
+        _ = new OscilloscopeResizeController(this, PlotLayout, ResizeGrip);
     }
 }

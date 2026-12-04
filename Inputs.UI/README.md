@@ -1,6 +1,6 @@
 # Property-bound input controls
 
-Build the solution (or `Inputs.UI`) to place the input add-in in the application's Addins directory. Add the controls from the **Inputs** group in the document tree. Each control uses an existing property from the property manager; it does not create properties or change their types.
+Build the solution (or `Inputs.UI`) to place the input add-in in the application's Addins directory. Add the controls from the **Inputs** group in the document tree. Each control uses an existing property from the variable manager; it does not create properties or change their types.
 
 - **Combo box** and **radio button set** use a String property. Select the input in the tree to set its property and enter one option per line in the details panel; the selected option is the property value. Blank lines and duplicate options are ignored. If the current property value is not in the list, no option is selected until the user chooses one.
 - **Check box** and **on-off button** use a Boolean property selected in the details panel.

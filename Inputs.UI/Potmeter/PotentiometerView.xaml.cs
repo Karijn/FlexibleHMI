@@ -9,6 +9,6 @@ public partial class PotentiometerView : UserControl
     public PotentiometerView()
     {
         InitializeComponent();
-        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+        _ = new PotentiometerResizeController(this, ControlLayout, ResizeGrip);
     }
 }

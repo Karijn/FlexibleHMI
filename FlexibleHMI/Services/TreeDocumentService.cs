@@ -12,14 +12,14 @@ public sealed class TreeDocumentService : ITreeDocumentService
     private const int MaximumTreeDepth = 256;
     private const int MaximumItemCount = 100_000;
 
-    private readonly ITreeDocumentProperties _treeDocumentProperties;
+    private readonly ITreeDocumentVariabeles _treeDocumentProperties;
 
     /// <summary>Initializes a document service using the registered item creators and property provider.</summary>
     /// <param name="creators">The creators keyed by tree-item kind.</param>
     /// <param name="treeDocumentProperties">The provider for document-level properties.</param>
     public TreeDocumentService(
         IDictionary<string, TreeItemOption> creators,
-        ITreeDocumentProperties treeDocumentProperties)
+        ITreeDocumentVariabeles treeDocumentProperties)
     {
         _creators = creators;
         _treeDocumentProperties = treeDocumentProperties;
@@ -30,7 +30,7 @@ public sealed class TreeDocumentService : ITreeDocumentService
         WriteIndented = true,
         PropertyNameCaseInsensitive = true
     };
-    private static IDictionary<string, TreeItemOption> _creators;
+    private static IDictionary<string, TreeItemOption>? _creators;
 
     /// <inheritdoc/>
     public string? Save(IReadOnlyCollection<TreeItemNode> items, string? currentFilePath, bool saveAs)
@@ -48,7 +48,7 @@ public sealed class TreeDocumentService : ITreeDocumentService
         {
             Version = CurrentDocumentVersion,
             Items = items.Select(ToDocumentItem).ToList(),
-            Properties = _treeDocumentProperties.GetProperties().ToList()
+            Properties = _treeDocumentProperties.GetVariabeles().ToList()
         };
 
         var json = JsonSerializer.Serialize(document, SerializerOptions);
@@ -84,7 +84,11 @@ public sealed class TreeDocumentService : ITreeDocumentService
         var items = new List<TreeItemNode>(document.Items.Count);
         foreach (var item in document.Items)
         {
-            items.Add(FromDocumentItem(item, 1, ref itemCount));
+            var node = FromDocumentItem(item, 1, ref itemCount);
+            if (node is not null)
+            {
+                items.Add(node);
+            }
         }
 
         return new LoadedTreeDocument(filePath, items, document.Properties ?? []);
@@ -108,7 +112,7 @@ public sealed class TreeDocumentService : ITreeDocumentService
         return documentItem;
     }
 
-    private static TreeItemNode FromDocumentItem(HmiTreeItem? item, int depth, ref int itemCount)
+    private static TreeItemNode? FromDocumentItem(HmiTreeItem? item, int depth, ref int itemCount)
     {
         if (item is null)
         {
@@ -137,8 +141,8 @@ public sealed class TreeDocumentService : ITreeDocumentService
         }
 
         string kind = item.Kind;
-        TreeItemNode node = null;
-        if (_creators.TryGetValue(kind, out TreeItemOption creator))
+        TreeItemNode? node = null;
+        if (_creators?.TryGetValue(kind, out TreeItemOption? creator) == true)
         {
             node = creator.Create();
             node.Name = creator.Name;
@@ -167,7 +171,10 @@ public sealed class TreeDocumentService : ITreeDocumentService
                 var childNode = FromDocumentItem(child, depth + 1, ref itemCount);
                 try
                 {
-                    node.Children.Add(childNode);
+                    if (childNode is not null)
+                    {
+                        node.Children.Add(childNode);
+                    }
                 }
                 catch (InvalidOperationException exception)
                 {
@@ -188,7 +195,7 @@ public sealed class TreeDocumentService : ITreeDocumentService
 
         public List<HmiTreeItem>? Items { get; set; }
 
-        public List<TreeDocumentProperty>? Properties { get; set; } = [];
+        public List<TreeDocumentVariabele>? Properties { get; set; } = [];
     }
 
     private sealed class HmiTreeItem
@@ -199,7 +206,7 @@ public sealed class TreeDocumentService : ITreeDocumentService
 
         public string Kind { get; set; } = "";
 
-        public string Name { get; set; }
+        public string Name { get; set; } = "";
 
         public string Description { get; set; } = "";
 

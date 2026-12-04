@@ -1,4 +1,4 @@
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Globalization;
 using System.Windows.Data;
 

@@ -1,4 +1,4 @@
-﻿using PropertyManager.Interfaces;
+﻿using VariabeleManager.Interfaces;
 using System.Drawing;
 using System.Globalization;
 using System.Text.Json;

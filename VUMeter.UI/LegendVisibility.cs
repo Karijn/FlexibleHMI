@@ -1,4 +1,4 @@
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace VUMeter.UI;
 

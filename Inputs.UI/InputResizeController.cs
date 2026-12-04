@@ -14,10 +14,11 @@ internal interface IInputSizeSettings
     void SetSize(double width, double height);
 }
 
-internal sealed class InputResizeController
+
+internal sealed class JoyStickResizeController
 {
     private readonly UserControl _view;
-    private readonly SliderLayout _layout;
+    private readonly JoyStickLayout _layout;
     private readonly Thumb _grip;
     private IInputSizeSettings? _dragModel;
     private double _initialWidth;
@@ -25,7 +26,7 @@ internal sealed class InputResizeController
     private double _dragWidth;
     private double _dragHeight;
 
-    public InputResizeController(UserControl view, SliderLayout layout, Thumb grip)
+    public JoyStickResizeController(UserControl view, JoyStickLayout layout, Thumb grip)
     {
         _view = view;
         _layout = layout;

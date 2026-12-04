@@ -1,6 +1,6 @@
-using CommunityToolkit.Mvvm.Input;
+﻿using CommunityToolkit.Mvvm.Input;
 using FlexibleHMI.Interfaces;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
@@ -16,7 +16,8 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
     private bool _detached = true;
     private int _version;
     private readonly Dictionary<int, string> _columnProperties = new();
-    private readonly Dictionary<string, int> _levels = new(StringComparer.Ordinal);
+    private readonly Dictionary<int, LedBarColumnExtras> _columnExtras = new();
+    private readonly Dictionary<int, int> _levels = new();
     private int _selectedColumn = 1;
     private int _legacyColumnCount;
     private string _legacyPropertyName = "";
@@ -65,6 +66,8 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         Image = TreeItemOption.CreateDiamondImage(Colors.LimeGreen);
         AddColorStopCommand = new RelayCommand(AddColorStop, () => HeightUnit != LedBarHeightUnit.PropertyValue || HasValidRange);
         RemoveColorStopCommand = new RelayCommand<LedBarColorStop>(RemoveColorStop);
+        AddChannelCommand = new RelayCommand(() => ColumnCount++, () => ColumnCount < MaximumColumns);
+        RemoveChannelCommand = new RelayCommand<LedBarColumn>(column => { if (column is not null) RemoveChannel(column.Number); }, _ => ColumnCount > 1);
         RefreshColors();
         RefreshNames();
     }
@@ -106,6 +109,28 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
     public IReadOnlyList<LedBarHeightUnit> HeightUnits { get; } = Enum.GetValues<LedBarHeightUnit>();
     public IRelayCommand AddColorStopCommand { get; }
     public IRelayCommand<LedBarColorStop> RemoveColorStopCommand { get; }
+    public IRelayCommand AddChannelCommand { get; }
+    public IRelayCommand<LedBarColumn> RemoveChannelCommand { get; }
+
+    private void RemoveChannel(int number)
+    {
+        if (ColumnCount <= 1 || number < 1 || number > ColumnCount) return;
+        // Make legacy shared assignments explicit so the remaining channels keep their properties after shifting.
+        for (var column = 1; column <= ColumnCount; column++)
+        {
+            var name = GetColumnProperty(column);
+            if (name.Length > 0) _columnProperties[column] = name;
+        }
+        _legacyColumnCount = 0; _legacyPropertyName = "";
+        static Dictionary<int, T> Shift<T>(Dictionary<int, T> source, int removed) =>
+            source.Where(entry => entry.Key != removed).ToDictionary(entry => entry.Key > removed ? entry.Key - 1 : entry.Key, entry => entry.Value);
+        var properties = Shift(_columnProperties, number); _columnProperties.Clear();
+        foreach (var entry in properties) _columnProperties[entry.Key] = entry.Value;
+        var extras = Shift(_columnExtras, number); _columnExtras.Clear();
+        foreach (var entry in extras) _columnExtras[entry.Key] = entry.Value;
+        ColumnCount--;
+        OnPropertyChanged(nameof(PropertyName));
+    }
     public override string Kind => LedBarCreator.KindName;
     public override int MaxChildren => 0;
     public override string ChildRule => "No Children here";
@@ -116,7 +141,7 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         get => _selectedColumn;
         set
         {
-            if (value < 1 || value > ColumnCount) throw new ArgumentOutOfRangeException(nameof(value), "Select an existing column.");
+            if (value < 1 || value > ColumnCount) throw new ArgumentOutOfRangeException(nameof(value), "Select an existing channel.");
             if (SetProperty(ref _selectedColumn, value))
             {
                 OnPropertyChanged(nameof(PropertyName));
@@ -145,17 +170,30 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         SettingsChanged();
     }
 
-    internal string GetColumnStatus(int column) => ResolveValue(GetColumnProperty(column)).Status;
+    internal string GetColumnStatus(int column) => ResolveValue(column).Status;
+
+    internal LedBarColumnExtras GetColumnExtras(int column)
+    {
+        if (column < 1 || column > MaximumColumns) throw new ArgumentOutOfRangeException(nameof(column));
+        if (!_columnExtras.TryGetValue(column, out var extras)) _columnExtras[column] = extras = new LedBarColumnExtras(_variables, ExtrasChanged);
+        return extras;
+    }
+    private bool _loadingExtras;
+    private void ExtrasChanged() { if (!_loadingExtras) SettingsChanged(); }
+    internal LedBarColumnExtras? PeekColumnExtras(int column) => _columnExtras.GetValueOrDefault(column);
+    private double ColumnAmplitude(int column) => PeekColumnExtras(column)?.EffectiveAmplitude ?? 1;
+    private double ColumnOffset(int column) => PeekColumnExtras(column)?.EffectiveOffset ?? 0;
 
     public IEnumerable<PropertyReference> GetPropertyReferences() => PropertyReference.WithRoots(
         Enumerable.Range(1, Math.Max(ColumnCount, _legacyColumnCount)).Union(_columnProperties.Keys).Order()
-            .SelectMany(column => PropertyReference.From((GetColumnProperty(column), $"Column {column}")))
+            .SelectMany(column => PropertyReference.From((GetColumnProperty(column), $"Channel {column}")))
+            .Concat(_columnExtras.OrderBy(entry => entry.Key).SelectMany(entry => PropertyReference.From(entry.Value.References.Select(r => ((string?)r.Property, $"Channel {entry.Key} {r.Label}")).ToArray())))
             .Concat(PropertyReference.From((BorderColor.PropertyName, "Border color"), (BorderWidth.PropertyName, "Border width"),
                 (Title.PropertyName, "Title"), (Title.FontProperty, "Title font"), (Title.SizeProperty, "Title font size"), (Title.Color.PropertyName, "Title color"),
                 (Subtitle.PropertyName, "Subtitle"), (Subtitle.FontProperty, "Subtitle font"), (Subtitle.SizeProperty, "Subtitle font size"), (Subtitle.Color.PropertyName, "Subtitle color"), (TitlePlacement.PropertyName, "Title placement"), (SubtitlePlacement.PropertyName, "Subtitle placement"), (ShowLegendProperty, "Legend visibility"),
                 (ForegroundColor.PropertyName, "Foreground color"), (BackgroundColor.PropertyName, "Background color"),
                 (WidthSource.PropertyName, "Meter width"), (HeightSource.PropertyName, "Meter height"), (AspectProperty, "Meter aspect ratio"),
-                (SegmentSource.PropertyName, "Bars per column"), (RowsSource.PropertyName, "Lit rows"), (FadeSource.PropertyName, "Fade duration"),
+                (SegmentSource.PropertyName, "Bars per channel"), (RowsSource.PropertyName, "Lit rows"), (FadeSource.PropertyName, "Fade duration"),
                 (MinimumSource.PropertyName, "Minimum"), (MaximumSource.PropertyName, "Maximum")))
             .Concat(ColorStops.SelectMany((stop, index) => PropertyReference.From((stop.HeightProperty, $"Color stop {index + 1} height"), (stop.ColorProperty, $"Color stop {index + 1} color")))),
         name => PropertyBinding.GetRootName(_variables, name));
@@ -217,11 +255,12 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         get => _columnCount;
         set
         {
-            if (value is < 1 or > MaximumColumns) throw new ArgumentOutOfRangeException(nameof(value), $"The column count must be between 1 and {MaximumColumns}.");
+            if (value is < 1 or > MaximumColumns) throw new ArgumentOutOfRangeException(nameof(value), $"The channel count must be between 1 and {MaximumColumns}.");
             if (SetProperty(ref _columnCount, value))
             {
                 if (SelectedColumn > value) SelectedColumn = value;
                 Columns.Reset();
+                AddChannelCommand.NotifyCanExecuteChanged(); RemoveChannelCommand.NotifyCanExecuteChanged();
                 SettingsChanged();
             }
         }
@@ -343,7 +382,7 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         AddColorStopCommand.NotifyCanExecuteChanged();
     }
 
-    internal int GetColumnLevel(int column) => _levels.TryGetValue(GetColumnProperty(column), out var level) ? level : 0;
+    internal int GetColumnLevel(int column) => _levels.TryGetValue(column, out var level) ? level : 0;
 
     private void RefreshLegendEntries()
     {
@@ -353,13 +392,17 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         {
             last = Math.Min(last, Math.Min(ColumnCount, _legacyColumnCount));
             if (first > last || string.IsNullOrEmpty(_legacyPropertyName)) return;
-            entries.Add(first == last ? $"Column {first}: {_legacyPropertyName}" : $"Columns {first}-{last}: {_legacyPropertyName}");
+            entries.Add(first == last ? $"Channel {first}: {_legacyPropertyName}" : $"Channels {first}-{last}: {_legacyPropertyName}");
         }
-        foreach (var column in _columnProperties.Keys.Where(column => column <= ColumnCount).Order())
+        var named = _columnExtras.Where(entry => entry.Value.EffectiveName.Length > 0).Select(entry => entry.Key);
+        foreach (var column in _columnProperties.Keys.Union(named).Where(column => column <= ColumnCount).Order())
         {
             AddLegacy(previous + 1, column - 1);
-            var name = _columnProperties[column];
-            if (!string.IsNullOrEmpty(name)) entries.Add($"Column {column}: {name}");
+            var name = GetColumnProperty(column);
+            var caption = PeekColumnExtras(column)?.EffectiveName ?? "";
+            var label = caption.Length > 0 ? $"Column {column} ({caption})" : $"Channel {column}";
+            if (!string.IsNullOrEmpty(name)) entries.Add($"{label}: {name}");
+            else if (caption.Length > 0) entries.Add(label);
             previous = column;
         }
         if (previous < ColumnCount) AddLegacy(previous + 1, ColumnCount);
@@ -369,17 +412,20 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
     private void RefreshLevels()
     {
         _levels.Clear();
-        foreach (var name in _columnProperties.Values.Append(_legacyPropertyName).Where(name => !string.IsNullOrEmpty(name)).Distinct(StringComparer.Ordinal))
-            _levels[name] = ResolveLevel(name);
+        for (var column = 1; column <= ColumnCount; column++) _levels[column] = ResolveLevel(column);
     }
 
-    private int ResolveLevel(string name)
+    private int ResolveLevel(int column)
     {
         if (!HasValidRange) return 0;
+        var name = GetColumnProperty(column);
+        if (string.IsNullOrEmpty(name)) return 0;
         double value;
         if (PropertyBinding.TryGet<double>(_variables, name, out var number) && double.IsFinite(number)) value = number;
         else if (PropertyBinding.TryGet<int>(_variables, name, out var integer)) value = integer;
         else return 0;
+        value = value * ColumnAmplitude(column) + ColumnOffset(column);
+        if (!double.IsFinite(value)) return 0;
         var min = MinimumSource.Effective; var max = MaximumSource.Effective;
         var fraction = (Math.Clamp(value, min, max) - min) / (max - min);
         return (int)Math.Floor(fraction * SegmentSource.Effective);
@@ -387,19 +433,22 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
 
     private void UpdateValue()
     {
-        var result = ResolveValue(PropertyName);
+        var result = ResolveValue(SelectedColumn);
         LitSegments = result.Level;
         Status = result.Status;
     }
 
-    private (int Level, string Status) ResolveValue(string propertyName)
+    private (int Level, string Status) ResolveValue(int column)
     {
+        var propertyName = GetColumnProperty(column);
         if (!HasValidRange) return (0, "Minimum must be less than maximum and the range must be finite.");
         if (string.IsNullOrEmpty(propertyName)) return (0, "Select a numeric property.");
         double value;
         if (PropertyBinding.TryGet<double>(_variables, propertyName, out var number) && double.IsFinite(number)) value = number;
         else if (PropertyBinding.TryGet<int>(_variables, propertyName, out var integer)) value = integer;
         else return (0, $"Property '{propertyName}' is unavailable or not a finite number.");
+        value = value * ColumnAmplitude(column) + ColumnOffset(column);
+        if (!double.IsFinite(value)) return (0, $"{propertyName}: the scaled value is not finite.");
         var min = MinimumSource.Effective; var max = MaximumSource.Effective;
         var fraction = (Math.Clamp(value, min, max) - min) / (max - min);
         var status = value < min || value > max ? $"{propertyName}: {value:0.##} (outside range; display clamped)." : $"{propertyName}: {value:0.##}";
@@ -441,9 +490,11 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
             if (SubtitlePlacement.IsAffected(change.Name)) SubtitlePlacement.NotifyResolved();
             if (PropertyBinding.IsAffected(ShowLegendProperty, change.Name)) NotifyLegend();
             Columns.RefreshStatuses(namesChanged);
-            foreach (var name in _levels.Keys.Where(name => PropertyBinding.IsAffected(name, change.Name)).ToArray())
+            if (_columnExtras.Values.Any(extras => extras.IsNameAffected(change.Name))) RefreshLegendEntries();
+            foreach (var column in _levels.Keys.Where(column => PropertyBinding.IsAffected(GetColumnProperty(column), change.Name) || (PeekColumnExtras(column)?.IsValueAffected(change.Name) ?? false)).ToArray())
             {
-                _levels[name] = ResolveLevel(name);
+                _levels[column] = ResolveLevel(column);
+                if (column == SelectedColumn) UpdateValue();
                 DisplayRevision = unchecked(DisplayRevision + 1);
             }
         }
@@ -487,13 +538,19 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
 
     public JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(_legacyPropertyName, SegmentCount, Minimum, Maximum,
         ColumnCount, BaseColor.ToString(), UseGradient, HeightUnit, ColorStops.Select(stop => new StopSettings(stop.Height, stop.Color.ToString(), stop.HeightProperty, stop.ColorProperty)).ToList(),
-        _columnProperties.OrderBy(entry => entry.Key).Select(entry => new ColumnSettings(entry.Key, entry.Value)).ToList(), _legacyColumnCount, VisibleRows, FadeMilliseconds, PlotWidth, PlotHeight, KeepAspectRatio, BorderColor.Save(), BorderWidth.Save(), Title.Save(), Subtitle.Save(), ShowLegend, ShowLegendProperty, ForegroundColor.PropertyName, BackgroundColor.Save(), WidthSource.PropertyName, HeightSource.PropertyName, AspectProperty, SegmentSource.PropertyName, RowsSource.PropertyName, FadeSource.PropertyName, MinimumSource.PropertyName, MaximumSource.PropertyName, TitlePlacement.Save(), SubtitlePlacement.Save()));
+        _columnProperties.Keys.Union(_columnExtras.Where(entry => !entry.Value.IsDefault).Select(entry => entry.Key)).Order().Select(column =>
+        {
+            var extras = PeekColumnExtras(column);
+            return extras is null || extras.IsDefault
+                ? new ColumnSettings(column, GetColumnProperty(column))
+                : new ColumnSettings(column, GetColumnProperty(column), extras.Name, extras.NameProperty, extras.Offset, extras.OffsetProperty, extras.Amplitude, extras.AmplitudeProperty);
+        }).ToList(), _legacyColumnCount, VisibleRows, FadeMilliseconds, PlotWidth, PlotHeight, KeepAspectRatio, BorderColor.Save(), BorderWidth.Save(), Title.Save(), Subtitle.Save(), ShowLegend, ShowLegendProperty, ForegroundColor.PropertyName, BackgroundColor.Save(), WidthSource.PropertyName, HeightSource.PropertyName, AspectProperty, SegmentSource.PropertyName, RowsSource.PropertyName, FadeSource.PropertyName, MinimumSource.PropertyName, MaximumSource.PropertyName, TitlePlacement.Save(), SubtitlePlacement.Save()));
 
     public void LoadDocumentData(JsonElement data)
     {
         var settings = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid LED bar settings.");
         if (settings.ColumnCount is < 1 or > MaximumColumns)
-            throw new InvalidDataException($"LED bar column count must be between 1 and {MaximumColumns}.");
+            throw new InvalidDataException($"LED bar channel count must be between 1 and {MaximumColumns}.");
         if (settings.PropertyName is null || settings.SegmentCount < 1 || settings.VisibleRows < 0 ||
             !ValidPlotSize(settings.PlotWidth) || !ValidPlotSize(settings.PlotHeight) || !MeterColorSource.IsValid(settings.BorderColor) || !BorderWidthSource.IsValid(settings.BorderWidth) ||
             settings.ForegroundColorProperty is null || !MeterColorSource.IsValid(settings.BackgroundColor) ||
@@ -502,9 +559,9 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
             !double.IsFinite(settings.FadeMilliseconds) || settings.FadeMilliseconds < 0 || settings.LegacyColumnCount < 0 ||
             !double.IsFinite(settings.Minimum) || !double.IsFinite(settings.Maximum) || !Enum.IsDefined(settings.HeightUnit) ||
             settings.Stops?.Any(stop => stop is null || !double.IsFinite(stop.Height) || stop.Color is null || stop.HeightProperty is null || stop.ColorProperty is null) == true ||
-            settings.Columns?.Any(column => column is null || column.Column < 1 || column.PropertyName is null) == true ||
+            settings.Columns?.Any(column => column is null || column.Column < 1 || column.Column > MaximumColumns || column.PropertyName is null || column.Name is null || column.NameProperty is null || column.OffsetProperty is null || column.AmplitudeProperty is null || !double.IsFinite(column.Offset) || !double.IsFinite(column.Amplitude)) == true ||
             (settings.Columns is not null && settings.Columns.Select(column => column.Column).Distinct().Count() != settings.Columns.Count))
-            throw new InvalidDataException("Invalid LED bar settings, including caption, legend, column, color, fade, size, or range.");
+            throw new InvalidDataException("Invalid LED bar settings, including caption, legend, channel, color, fade, size, or range.");
         Color baseColor;
         Color[] colors;
         try
@@ -525,10 +582,23 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         ShowLegend = settings.ShowLegend; ShowLegendProperty = settings.ShowLegendProperty;
         ColorStops.Clear();
         _columnProperties.Clear();
+        _columnExtras.Clear();
         _legacyPropertyName = settings.PropertyName;
         _legacyColumnCount = settings.Columns is null ? settings.ColumnCount : settings.LegacyColumnCount;
         if (settings.Columns is not null)
-            foreach (var column in settings.Columns) _columnProperties.Add(column.Column, column.PropertyName);
+            foreach (var column in settings.Columns)
+            {
+                _columnProperties.Add(column.Column, column.PropertyName);
+                _loadingExtras = true;
+                LedBarColumnExtras extras;
+                try
+                {
+                    extras = new LedBarColumnExtras(_variables, ExtrasChanged)
+                    { Name = column.Name, NameProperty = column.NameProperty, Offset = column.Offset, OffsetProperty = column.OffsetProperty, Amplitude = column.Amplitude, AmplitudeProperty = column.AmplitudeProperty };
+                }
+                finally { _loadingExtras = false; }
+                if (!extras.IsDefault) _columnExtras[column.Column] = extras;
+            }
         _heightUnit = settings.HeightUnit;
         OnPropertyChanged(nameof(HeightUnit));
         OnPropertyChanged(nameof(PropertyName));
@@ -561,5 +631,5 @@ internal sealed partial class LedBarViewModel : TreeItemNode, ITreeItemDocumentD
         string ForegroundColorProperty = "", MeterColorSettings? BackgroundColor = null,
         string WidthProperty = "", string HeightProperty = "", string AspectProperty = "", string SegmentProperty = "", string RowsProperty = "", string FadeProperty = "", string MinimumProperty = "", string MaximumProperty = "", CaptionPlacementSettings? TitlePlacement = null, CaptionPlacementSettings? SubtitlePlacement = null);
     private sealed record StopSettings(double Height, string Color, string HeightProperty = "", string ColorProperty = "");
-    private sealed record ColumnSettings(int Column, string PropertyName);
+    private sealed record ColumnSettings(int Column, string PropertyName, string Name = "", string NameProperty = "", double Offset = 0, string OffsetProperty = "", double Amplitude = 1, string AmplitudeProperty = "");
 }

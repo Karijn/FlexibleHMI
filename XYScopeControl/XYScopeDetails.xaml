@@ -1,0 +1,83 @@
+<UserControl x:Class="OscilloscopeControl.XYScopeDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:local="clr-namespace:OscilloscopeControl">
+    <UserControl.Resources>
+        <local:XYScopeBooleanTextConverter x:Key="BooleanText" />
+        <local:XYScopeColorTextConverter x:Key="ColorText" />
+        <Style x:Key="Status" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="Firebrick" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="8">
+            <TextBlock Text="Name" />
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <controls:BaseControlDetails />
+            <Expander Header="XY oscilloscope" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Horizontal grid lines (0-100)" />
+                    <controls:PropertyValueSelector x:Name="HorizontalLinesSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding HorizontalLinesProperty, Mode=TwoWay}" LiteralValue="{Binding HorizontalLinesEditor.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding HorizontalLinesEditor.Status}" />
+                    <TextBlock Text="Vertical grid lines (0-100)" />
+                    <controls:PropertyValueSelector x:Name="VerticalLinesSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding VerticalLinesProperty, Mode=TwoWay}" LiteralValue="{Binding VerticalLinesEditor.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding VerticalLinesEditor.Status}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding GridStatus}" />
+                </StackPanel>
+            </Expander>
+            <Expander Header="Channels" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <Button Content="Add channel" HorizontalAlignment="Left" Padding="8,2" Command="{Binding AddChannelCommand}" />
+                    <ItemsControl ItemsSource="{Binding Channels}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border BorderBrush="Gray" BorderThickness="1" Margin="0,6,0,0" Padding="6">
+                                    <StackPanel>
+                                        <StackPanel.Resources>
+                                            <Style TargetType="controls:PropertyValueSelector">
+                                                <Setter Property="Variables" Value="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:XYScopeDetails}}}" />
+                                            </Style>
+                                        </StackPanel.Resources>
+                                        <TextBlock Text="Name" />
+                                        <controls:PropertyValueSelector x:Name="NameSelector" Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding NameProperty, Mode=TwoWay}" LiteralValue="{Binding Name, Mode=TwoWay}" />
+                                        <TextBlock Text="Color" />
+                                        <controls:PropertyValueSelector x:Name="ColorSelector" Kind="Color" PropertyName="{Binding ColorProperty, Mode=TwoWay}" LiteralValue="{Binding Color, Mode=TwoWay, Converter={StaticResource ColorText}}" />
+                                        <TextBlock Text="X" />
+                                        <controls:PropertyValueSelector x:Name="XSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding XProperty, Mode=TwoWay}" LiteralValue="{Binding XEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding XEditor.Status}" />
+                                        <TextBlock Text="Y" />
+                                        <controls:PropertyValueSelector x:Name="YSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding YProperty, Mode=TwoWay}" LiteralValue="{Binding YEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding YEditor.Status}" />
+                                        <TextBlock Text="X offset (signal units)" />
+                                        <controls:PropertyValueSelector x:Name="XOffsetSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding XOffsetProperty, Mode=TwoWay}" LiteralValue="{Binding XOffsetEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding XOffsetEditor.Status}" />
+                                        <TextBlock Text="Y offset (signal units)" />
+                                        <controls:PropertyValueSelector x:Name="YOffsetSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding YOffsetProperty, Mode=TwoWay}" LiteralValue="{Binding YOffsetEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding YOffsetEditor.Status}" />
+                                        <TextBlock Text="X amplitude (units per division)" />
+                                        <controls:PropertyValueSelector x:Name="XAmplitudeSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding XAmplitudeProperty, Mode=TwoWay}" LiteralValue="{Binding XAmplitudeEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding XAmplitudeEditor.Status}" />
+                                        <TextBlock Text="Y amplitude (units per division)" />
+                                        <controls:PropertyValueSelector x:Name="YAmplitudeSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding YAmplitudeProperty, Mode=TwoWay}" LiteralValue="{Binding YAmplitudeEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding YAmplitudeEditor.Status}" />
+                                        <TextBlock Text="Show fading trail" />
+                                        <controls:PropertyValueSelector x:Name="ShowTrailSelector" Kind="Boolean" PropertyName="{Binding ShowTrailProperty, Mode=TwoWay}" LiteralValue="{Binding ShowTrail, Mode=TwoWay, Converter={StaticResource BooleanText}}" />
+                                        <TextBlock Text="Trail fade time (seconds, 0.02-100)" />
+                                        <controls:PropertyValueSelector x:Name="TrailSecondsSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding TrailSecondsProperty, Mode=TwoWay}" LiteralValue="{Binding TrailSecondsEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding TrailSecondsEditor.Status}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding Status}" />
+                                        <Button Content="Remove channel" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="8,2"
+                                                Command="{Binding DataContext.RemoveChannelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:XYScopeDetails}}}" CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -9,7 +9,7 @@ namespace FlexibleHMI.Services;
 public sealed record LoadedTreeDocument(
     string FilePath,
     IReadOnlyList<TreeItemNode> Items,
-    IReadOnlyList<TreeDocumentProperty> Properties);
+    IReadOnlyList<TreeDocumentVariabele> Properties);
 
 /// <summary>Loads and saves HMI tree documents.</summary>
 public interface ITreeDocumentService

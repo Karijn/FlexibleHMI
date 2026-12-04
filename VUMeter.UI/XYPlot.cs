@@ -1,4 +1,4 @@
-﻿using PropertyManager.Interfaces;
+﻿using VariabeleManager.Interfaces;
 using System.Windows;
 using System.Windows.Media;
 

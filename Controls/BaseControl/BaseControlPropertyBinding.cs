@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Controls.Interfaces;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Windows.Media;
 
 namespace Controls.UI;
@@ -35,7 +35,7 @@ public sealed class BaseControlPropertyBinding : ObservableObject
     }
     public object Effective => TryResolve(out var value) ? value! : _literal();
     public string Status => PropertyName.Length > 0 && !TryResolve(out _) ? $"Property '{PropertyName}' is unavailable or has an invalid value; using the direct value." : "";
-    public void NotifyResolved() { OnPropertyChanged(nameof(Effective)); OnPropertyChanged(nameof(Status)); }
+    public void NotifyResolved() { OnPropertyChanged(nameof(Effective)); OnPropertyChanged(nameof(Status)); _owner.BindingResolved(Name); }
 
     private bool TryResolve(out object? result)
     {
@@ -55,9 +55,13 @@ public sealed class BaseControlPropertyBinding : ObservableObject
                 }
                 break;
             case BaseControlPropertyKind.Placement:
+                if (PropertyBinding.TryGet<CaptionPlacement>(variables, PropertyName, out var typedPlacement) && Enum.IsDefined(typedPlacement))
+                {
+                    result = typedPlacement; return true;
+                }
                 if (PropertyBinding.TryGet<string>(variables, PropertyName, out var placement) && !string.IsNullOrWhiteSpace(placement))
                 {
-                    var compact = placement.Trim().Replace(" ", "", StringComparison.Ordinal);
+                    var compact = placement.Trim().Replace(" ", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal);
                     foreach (var choice in Enum.GetValues<CaptionPlacement>())
                         if (string.Equals(compact, choice.ToString(), StringComparison.OrdinalIgnoreCase)) { result = choice; return true; }
                 }

@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Windows;
 
 namespace VUMeter.UI;
@@ -26,8 +26,14 @@ internal sealed class CaptionPlacementSource : ObservableObject
     public string PropertyName { get => _propertyName; set { if (SetProperty(ref _propertyName, value?.Trim() ?? "")) Changed(); } }
     private string? BoundValue()
     {
-        if (!PropertyBinding.TryGet<string>(_variables, PropertyName, out var value)) return null;
-        return Values.FirstOrDefault(choice => string.Equals(choice, value?.Trim(), StringComparison.OrdinalIgnoreCase));
+        if (PropertyName.Length == 0) return null;
+        string? text = null;
+        if (PropertyBinding.TryGet<string>(_variables, PropertyName, out var value)) text = value;
+        else if (PropertyBinding.TryGet<Controls.Interfaces.CaptionPlacement>(_variables, PropertyName, out var placement) && Enum.IsDefined(placement)) text = placement.ToString();
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        static string Compact(string s) => s.Replace(" ", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal).Replace("-", "", StringComparison.Ordinal);
+        var compact = Compact(text.Trim());
+        return Values.FirstOrDefault(choice => string.Equals(Compact(choice), compact, StringComparison.OrdinalIgnoreCase));
     }
     public string Effective => PropertyName.Length != 0 ? BoundValue() ?? Value : Value;
     public string Status => PropertyName.Length != 0 && BoundValue() is null ? $"Property '{PropertyName}' must contain a valid placement; using the direct placement." : "";

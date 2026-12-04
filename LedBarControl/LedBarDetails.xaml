@@ -1,0 +1,50 @@
+<UserControl x:Class="LedBarControl.LedBarDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:local="clr-namespace:LedBarControl">
+    <UserControl.Resources>
+        <Style x:Key="Status" TargetType="TextBlock"><Setter Property="Foreground" Value="Firebrick" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="8">
+            <TextBlock Text="Name" /><TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <controls:BaseControlDetails />
+            <Expander Header="LED bar" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="LED segments per column (1-200)" />
+                    <controls:PropertyValueSelector x:Name="SegmentsSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding Segments.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Segments.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding Segments.Status}" />
+                    <TextBlock Text="Lit rows (0 = full bar)" />
+                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding LitRows.PropertyName, Mode=TwoWay}" LiteralValue="{Binding LitRows.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding LitRows.Status}" />
+                    <TextBlock Text="Fall down effect" />
+                    <controls:PropertyValueSelector Kind="Boolean" Variables="{Binding Variables}" PropertyName="{Binding FallDown.PropertyName, Mode=TwoWay}" LiteralValue="{Binding FallDown.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding FallDown.Status}" />
+                    <TextBlock Text="Fall speed (segments per second)" />
+                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding FallSpeed.PropertyName, Mode=TwoWay}" LiteralValue="{Binding FallSpeed.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding FallSpeed.Status}" />
+                </StackPanel>
+            </Expander>
+            <Expander Header="Channels" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <Button Content="Add channel" HorizontalAlignment="Left" Padding="8,2" Command="{Binding AddChannelCommand}" />
+                    <ItemsControl ItemsSource="{Binding Channels}">
+                        <ItemsControl.ItemTemplate><DataTemplate>
+                            <Border BorderBrush="Gray" BorderThickness="1" Margin="0,6,0,0" Padding="6"><StackPanel>
+                                <StackPanel.Resources><Style TargetType="controls:PropertyValueSelector"><Setter Property="Variables" Value="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}" /></Style></StackPanel.Resources>
+                                <TextBlock Text="Name" /><controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding Name.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Name.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Name.Status}" />
+                                <TextBlock Text="Show name" /><controls:PropertyValueSelector Kind="Boolean" PropertyName="{Binding ShowName.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ShowName.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding ShowName.Status}" />
+                                <TextBlock Text="Color" /><controls:PropertyValueSelector Kind="Color" PropertyName="{Binding Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Color.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Color.Status}" />
+                                <TextBlock Text="Signal" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Signal.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Signal.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Signal.Status}" />
+                                <TextBlock Text="Offset (signal units)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Offset.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Offset.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Offset.Status}" />
+                                <TextBlock Text="Amplitude (full-scale signal units)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Amplitude.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Amplitude.Status}" />
+                                <Button Content="Remove channel" HorizontalAlignment="Left" Margin="0,6,0,0" Padding="8,2" Command="{Binding DataContext.RemoveChannelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}" CommandParameter="{Binding}" />
+                            </StackPanel></Border>
+                        </DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

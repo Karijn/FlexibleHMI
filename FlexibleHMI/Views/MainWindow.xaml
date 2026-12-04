@@ -216,7 +216,7 @@
 
     <Grid Margin="16"
           Background="{DynamicResource WindowBackgroundBrush}"
-          RowDefinitions="Auto 50 Auto * Auto">
+          RowDefinitions="Auto 50 Auto * 5 Auto Auto">
 
         <!-- Menu -->
         <Menu Grid.Row="0" 
@@ -717,7 +717,8 @@
             <TabControl Grid.Column="2">
 
                 <TabItem Header="Main document">
-                    <ItemsControl ItemsSource="{Binding RootItems}" ItemContainerStyle="{StaticResource MainDocumentItemStyle}">
+                    <ItemsControl x:Name="MainDocument" ItemsSource="{Binding RootItems}" ItemContainerStyle="{StaticResource MainDocumentItemStyle}"
+                                  PreviewMouseLeftButtonDown="MainDocument_PreviewMouseLeftButtonDown">
                         <ItemsControl.Template>
                             <ControlTemplate TargetType="ItemsControl">
                                 <ScrollViewer>
@@ -728,7 +729,7 @@
                     </ItemsControl>
                 </TabItem>
 
-                <TabItem Header="Properties">
+                <TabItem Header="Variable Manager">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <ItemsControl ItemsSource="{Binding RootItems}"
                                       ItemContainerStyle="{StaticResource PropertiesStyle}" />
@@ -841,7 +842,38 @@
         </Grid>
 
 
-        <StatusBar Grid.Row="4" Margin="-16,8,-16,-16"
+        <GridSplitter Grid.Row="4" Height="5" HorizontalAlignment="Stretch"
+                      Background="Gray" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" />
+
+        <Expander Grid.Row="5" IsExpanded="True" Background="{DynamicResource SurfaceBrush}">
+            <Expander.Header>
+                <DockPanel LastChildFill="True">
+                    <Button DockPanel.Dock="Right" Content="Clear" Padding="8,2" Command="{Binding ClearLogCommand}" />
+                    <TextBox DockPanel.Dock="Right" Width="180" Margin="0,0,8,0" VerticalContentAlignment="Center" ToolTip="Filter by source, message or exception text"
+                             AutomationProperties.Name="Log filter text" Text="{Binding LogFilterText, UpdateSourceTrigger=PropertyChanged}" />
+                    <ComboBox DockPanel.Dock="Right" MinWidth="110" Margin="0,0,8,0" AutomationProperties.Name="Log level filter"
+                              ItemsSource="{Binding LogLevelFilters}" SelectedItem="{Binding SelectedLogLevel}" />
+                    <TextBlock Text="Application log" VerticalAlignment="Center" />
+                </DockPanel>
+            </Expander.Header>
+            <ListView x:Name="LogListView" ItemsSource="{Binding LogView}" MinHeight="80" BorderThickness="0" GridViewColumnHeader.Click="OnLogHeaderClick">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Time" Width="105" DisplayMemberBinding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" />
+                        <GridViewColumn Header="Level" Width="85" DisplayMemberBinding="{Binding Level}" />
+                        <GridViewColumn Header="Source" Width="170" DisplayMemberBinding="{Binding Source}" />
+                        <GridViewColumn Header="Message" Width="600" DisplayMemberBinding="{Binding Message}" />
+                    </GridView>
+                </ListView.View>
+                <ListView.ItemContainerStyle>
+                    <Style TargetType="ListViewItem">
+                        <Setter Property="ToolTip" Value="{Binding ExceptionDetails}" />
+                    </Style>
+                </ListView.ItemContainerStyle>
+            </ListView>
+        </Expander>
+
+        <StatusBar Grid.Row="6" Margin="-16,8,-16,-16"
                    Background="{DynamicResource SurfaceBrush}"
                    BorderBrush="{DynamicResource BorderBrush}"
                    BorderThickness="0,1,0,0">

@@ -12,6 +12,6 @@ public partial class XYControlView : UserControl
     public XYControlView()
     {
         InitializeComponent();
-        _ = new PlotResizeController(this, PlotLayout, ResizeGrip);
+        _ = new OscilloscopeResizeController(this, PlotLayout, ResizeGrip);
     }
 }

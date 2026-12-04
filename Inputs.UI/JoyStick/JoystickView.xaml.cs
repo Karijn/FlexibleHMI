@@ -9,6 +9,6 @@ public partial class JoystickView : UserControl
     public JoystickView()
     {
         InitializeComponent();
-        _ = new InputResizeController(this, ControlLayout, ResizeGrip);
+        _ = new JoyStickResizeController(this, ControlLayout, ResizeGrip);
     }
 }

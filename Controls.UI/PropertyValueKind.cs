@@ -18,5 +18,7 @@ public enum PropertyValueKind
     /// <summary>A TimeSpan value.</summary>
     TimeSpan,
     /// <summary>A System.Drawing.Color value.</summary>
-    Color
+    Color,
+    /// <summary>A Boolean, Integer or Double property with a numeric direct value.</summary>
+    NumberOrBoolean
 }

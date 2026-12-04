@@ -1,6 +1,6 @@
 using Containers.Interfaces;
 using FlexibleHMI.Interfaces;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.IO;

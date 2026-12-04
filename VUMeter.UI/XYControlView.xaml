@@ -31,7 +31,7 @@
         <Grid Grid.Row="2">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
         <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BoundsStatus}" />
-        <local:OscilloscopeLayout x:Name="PlotLayout" Grid.Row="1" Margin="0,4,0,8" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}">
+            <local:XYControlLayout x:Name="PlotLayout" Grid.Row="1" Margin="0,4,0,8" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}">
         <Grid x:Name="PlotContent">
             <Border x:Name="PlotBackground" BorderBrush="{Binding Bindings[BorderColor].Effective, Converter={StaticResource BaseValue}}" BorderThickness="{Binding Bindings[BorderWidth].Effective, Converter={StaticResource BaseValue}}" CornerRadius="{Binding Bindings[BorderCornerRadius].Effective, Converter={StaticResource BaseValue}}">
                 <Border.Style>
@@ -76,7 +76,7 @@
                 </Thumb.Style>
             </Thumb>
         </Grid>
-        </local:OscilloscopeLayout>
+        </local:XYControlLayout>
         </Grid>
         <!--<TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding LegendStatus}" />
         <Button Content="Clear trails" Command="{Binding ClearTrailsCommand}" Padding="8,4" HorizontalAlignment="Left" />-->

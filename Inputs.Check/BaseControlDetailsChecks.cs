@@ -20,7 +20,7 @@ internal static class BaseControlDetailsChecks
         var model = new BaseControlViewModel();
         var details = new BaseControlDetails();
         var control = new BaseControl { Content = new Button { Content = "Content" } };
-        foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(model).Cast<PropertyDescriptor>().Where(p => p.ComponentType == typeof(BaseControlViewModel) && p.IsReadOnly == false))
+        foreach (PropertyDescriptor property in TypeDescriptor.GetProperties(model).Cast<PropertyDescriptor>().Where(p => p.ComponentType == typeof(BaseControlViewModel) && p.IsReadOnly == false && p.Name != nameof(BaseControlViewModel.FitToGridCell)))
         {
             var dp = DependencyPropertyDescriptor.FromName(property.Name, typeof(BaseControl), typeof(BaseControl))!;
             BindingOperations.SetBinding(control, dp.DependencyProperty, new Binding(property.Name));

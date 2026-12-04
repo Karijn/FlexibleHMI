@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Windows.Threading;
 using FlexibleHMI.Interfaces;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace Controls.UI;
 
@@ -44,7 +44,22 @@ public partial class BaseControlViewModel
         Add(nameof(Width), BaseControlPropertyKind.Size, () => Width);
         Add(nameof(Height), BaseControlPropertyKind.Size, () => Height);
         Add(nameof(KeepAspectRatio), BaseControlPropertyKind.Boolean, () => KeepAspectRatio);
+        Add(nameof(FitToGridCell), BaseControlPropertyKind.Boolean, () => FitToGridCell);
+        Add(nameof(MarginLeft), BaseControlPropertyKind.Number, () => MarginLeft);
+        Add(nameof(MarginTop), BaseControlPropertyKind.Number, () => MarginTop);
+        Add(nameof(MarginRight), BaseControlPropertyKind.Number, () => MarginRight);
+        Add(nameof(MarginBottom), BaseControlPropertyKind.Number, () => MarginBottom);
+        Add(nameof(PaddingLeft), BaseControlPropertyKind.Number, () => PaddingLeft);
+        Add(nameof(PaddingTop), BaseControlPropertyKind.Number, () => PaddingTop);
+        Add(nameof(PaddingRight), BaseControlPropertyKind.Number, () => PaddingRight);
+        Add(nameof(PaddingBottom), BaseControlPropertyKind.Number, () => PaddingBottom);
         Bindings = new ReadOnlyDictionary<string, BaseControlPropertyBinding>(bindings);
+    }
+
+    internal void BindingResolved(string name)
+    {
+        if (name.StartsWith("Margin", StringComparison.Ordinal)) OnPropertyChanged(nameof(EffectiveMargin));
+        else if (name.StartsWith("Padding", StringComparison.Ordinal)) OnPropertyChanged(nameof(EffectivePadding));
     }
 
     internal void BindingChanged() { if (!_loading) DocumentDataChanged?.Invoke(this, EventArgs.Empty); }

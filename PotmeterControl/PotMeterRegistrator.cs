@@ -1,7 +1,7 @@
 using System.Windows.Media;
 using FlexibleHMI.Interfaces;
 using Microsoft.Extensions.DependencyInjection;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace PotmeterControl;
 

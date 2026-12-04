@@ -4,7 +4,7 @@ using FlexibleHMI.Templates;
 using FlexibleHMI.ViewModels;
 using FlexibleHMI.Views;
 using Microsoft.Extensions.DependencyInjection;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.ComponentModel;
 using System.IO;
 using System.Windows;
@@ -32,6 +32,20 @@ public partial class MainWindow : Window
     private GridLength _rightEditWidth;
 
     private MainWindowViewModel ViewModel { get => (MainWindowViewModel)DataContext; }
+
+    private string? _logSortProperty;
+    private ListSortDirection _logSortDirection;
+
+    private void OnLogHeaderClick(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is not GridViewColumnHeader { Column: { } column } || ViewModel.LogView is not { } view) return;
+        var property = (column.Header as string) switch { "Time" => "Timestamp", "Level" => "Level", "Source" => "Source", "Message" => "Message", _ => null };
+        if (property is null) return;
+        _logSortDirection = _logSortProperty == property && _logSortDirection == ListSortDirection.Ascending ? ListSortDirection.Descending : ListSortDirection.Ascending;
+        _logSortProperty = property;
+        view.SortDescriptions.Clear();
+        view.SortDescriptions.Add(new SortDescription(property, _logSortDirection));
+    }
 
     /// <summary>Initializes the window, applies persisted dimensions, and connects view-model events.</summary>
     /// <param name="viewModel">The view model supplying the window's data and commands.</param>
@@ -85,6 +99,7 @@ public partial class MainWindow : Window
             {
                 LeftPanelColumn.Width = _leftEditWidth;
                 RightPanelColumn.Width = _rightEditWidth;
+                ScheduleTreeReveal(editViewModel);
             }
             else
             {
@@ -94,16 +109,19 @@ public partial class MainWindow : Window
                 RightPanelColumn.Width = GridLength.Auto;
             }
         }
-        if (e.PropertyName == nameof(MainWindowViewModel.SelectedTreeItem) &&
-            sender is MainWindowViewModel { SelectedTreeItem: { } selectedItem } viewModel)
-        {
-            Dispatcher.BeginInvoke(
-                new Action(() =>
-                {
-                    if (ReferenceEquals(viewModel.SelectedTreeItem, selectedItem)) RevealTreeItem(selectedItem);
-                }),
-                System.Windows.Threading.DispatcherPriority.Loaded);
-        }
+        if (e.PropertyName == nameof(MainWindowViewModel.SelectedTreeItem) && sender is MainWindowViewModel viewModel)
+            ScheduleTreeReveal(viewModel);
+    }
+
+    private void ScheduleTreeReveal(MainWindowViewModel viewModel)
+    {
+        if (viewModel.SelectedTreeItem is not { } selectedItem) return;
+        Dispatcher.BeginInvoke(
+            new Action(() =>
+            {
+                if (ReferenceEquals(viewModel.SelectedTreeItem, selectedItem)) RevealTreeItem(selectedItem);
+            }),
+            System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     private void RevealTreeItem(TreeItemNode item)
@@ -183,6 +201,41 @@ public partial class MainWindow : Window
             viewModel.SelectedTreeItem = e.NewValue as TreeItemNode;
         }
     }
+
+    private void MainDocument_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is not MainWindowViewModel viewModel) return;
+
+        for (var current = e.OriginalSource as DependencyObject; current is not null && !ReferenceEquals(current, sender); current = GetParent(current))
+        {
+            var context = current switch
+            {
+                FrameworkElement element => element.DataContext,
+                FrameworkContentElement content => content.DataContext,
+                _ => null
+            };
+            var node = context switch
+            {
+                TreeItemNode item => item,
+                IDocumentSelectionTarget target => target.SelectionTarget,
+                _ => null
+            };
+            if (node is null) continue;
+
+            var root = node;
+            while (root.Parent is not null) root = root.Parent;
+            if (!viewModel.RootItems.Contains(root)) continue;
+            viewModel.SelectedTreeItem = node;
+            return;
+        }
+    }
+
+    private static DependencyObject? GetParent(DependencyObject current) => current switch
+    {
+        Visual or Visual3D => VisualTreeHelper.GetParent(current),
+        FrameworkContentElement content => content.Parent,
+        _ => LogicalTreeHelper.GetParent(current)
+    };
 
     private void DragSource_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
@@ -447,6 +500,7 @@ public partial class MainWindow : Window
     {
         LeftPanelColumn.Width = new GridLength(ViewModel.LeftPanelWidth);
         ViewModel.StatusText = "Left panel opened";
+        if (ReferenceEquals(e.OriginalSource, sender)) ScheduleTreeReveal(ViewModel);
     }
     
     private void LeftPanelSplitter_DragDelta(object sender, DragDeltaEventArgs e)

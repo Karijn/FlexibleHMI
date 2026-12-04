@@ -13,7 +13,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\CommunicationManager.Interfaces\CommunicationManager.Interfaces.csproj" />
-    <ProjectReference Include="..\PropertyManager.Interfaces\PropertyManager.Interfaces.csproj" />
+    <ProjectReference Include="..\VariabeleManager.Interfaces\VariabeleManager.Interfaces.csproj" />
   </ItemGroup>
 
 </Project>

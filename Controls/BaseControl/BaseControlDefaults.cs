@@ -1,10 +1,10 @@
 using System.Windows;
 using Controls.Interfaces;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace Controls.UI;
 
-/// <summary>Default Property Manager variables that new base controls bind their settings to.</summary>
+/// <summary>Default Variable Manager variables that new base controls bind their settings to.</summary>
 public static class BaseControlDefaults
 {
     public const string Prefix = "Global_";
@@ -35,7 +35,7 @@ public static class BaseControlDefaults
         (nameof(BaseControlViewModel.KeepAspectRatio), false)
     ];
 
-    /// <summary>Settings that have a default Property Manager variable.</summary>
+    /// <summary>Settings that have a default Variable Manager variable.</summary>
     public static IEnumerable<string> Settings => Definitions.Select(item => item.Setting);
 
     public static string GetPropertyName(string setting) => Prefix + setting;

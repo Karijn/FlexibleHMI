@@ -15,7 +15,7 @@ namespace VUMeter.UI
             InitializeComponent();
             DataContextChanged += (_, _) => { if (IsLoaded) AttachScaleModel(); };
             Unloaded += (_, _) => DetachScaleModel();
-            _ = new PlotResizeController(this, MeterLayout, ResizeGrip);
+            _ = new VUMeterResizeController(this, MeterLayout, ResizeGrip);
         }
     }
 }

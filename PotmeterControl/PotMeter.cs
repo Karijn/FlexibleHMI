@@ -12,22 +12,14 @@ public class PotMeter : BaseControl
     private const double EndAngle = 135;
     private readonly Dial _dial;
 
-    public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(
-        nameof(Minimum), typeof(double), typeof(PotMeter), new FrameworkPropertyMetadata(0d, OnRangeChanged), IsFinite);
-    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(
-        nameof(Maximum), typeof(double), typeof(PotMeter), new FrameworkPropertyMetadata(100d, OnRangeChanged, CoerceMaximum), IsFinite);
-    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
-        nameof(Value), typeof(double), typeof(PotMeter), new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnDialChanged, CoerceValue), IsFinite);
-    public static readonly DependencyProperty StepProperty = DependencyProperty.Register(
-        nameof(Step), typeof(double), typeof(PotMeter), new PropertyMetadata(1d), value => value is double number && double.IsFinite(number) && number > 0);
-    public static readonly DependencyProperty ShowScaleProperty = DependencyProperty.Register(
-        nameof(ShowScale), typeof(bool), typeof(PotMeter), new PropertyMetadata(false, OnDialChanged));
-    public static readonly DependencyProperty ScaleStepsProperty = DependencyProperty.Register(
-        nameof(ScaleSteps), typeof(int), typeof(PotMeter), new PropertyMetadata(10, OnDialChanged), value => value is int steps && steps is >= 1 and <= 50);
-    public static readonly DependencyProperty NeedleColorProperty = DependencyProperty.Register(
-        nameof(NeedleColor), typeof(Color), typeof(PotMeter), new PropertyMetadata(Colors.Red, OnDialChanged));
-    public static readonly DependencyProperty ScaleColorProperty = DependencyProperty.Register(
-        nameof(ScaleColor), typeof(Color), typeof(PotMeter), new PropertyMetadata(Colors.Black, OnDialChanged));
+    public static readonly DependencyProperty MinimumProperty = DependencyProperty.Register(nameof(Minimum), typeof(double), typeof(PotMeter), new FrameworkPropertyMetadata(0d, OnRangeChanged), IsFinite);
+    public static readonly DependencyProperty MaximumProperty = DependencyProperty.Register(nameof(Maximum), typeof(double), typeof(PotMeter), new FrameworkPropertyMetadata(100d, OnRangeChanged, CoerceMaximum), IsFinite);
+    public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(nameof(Value), typeof(double), typeof(PotMeter), new FrameworkPropertyMetadata(0d, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnDialChanged, CoerceValue), IsFinite);
+    public static readonly DependencyProperty StepProperty = DependencyProperty.Register(nameof(Step), typeof(double), typeof(PotMeter), new PropertyMetadata(1d), value => value is double number && double.IsFinite(number) && number > 0);
+    public static readonly DependencyProperty ShowScaleProperty = DependencyProperty.Register(nameof(ShowScale), typeof(bool), typeof(PotMeter), new PropertyMetadata(false, OnDialChanged));
+    public static readonly DependencyProperty ScaleStepsProperty = DependencyProperty.Register(nameof(ScaleSteps), typeof(int), typeof(PotMeter), new PropertyMetadata(10, OnDialChanged), value => value is int steps && steps is >= 1 and <= 50);
+    public static readonly DependencyProperty NeedleColorProperty = DependencyProperty.Register(nameof(NeedleColor), typeof(Color), typeof(PotMeter), new PropertyMetadata(Colors.Red, OnDialChanged));
+    public static readonly DependencyProperty ScaleColorProperty = DependencyProperty.Register(nameof(ScaleColor), typeof(Color), typeof(PotMeter), new PropertyMetadata(Colors.Black, OnDialChanged));
 
     /// <summary>Lower bound of the range.</summary>
     public double Minimum { get => (double)GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }

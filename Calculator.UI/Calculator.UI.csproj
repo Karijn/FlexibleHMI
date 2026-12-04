@@ -22,7 +22,7 @@
     <ProjectReference Include="..\Calculator.Interfaces\Calculator.Interfaces.csproj" />
     <ProjectReference Include="..\Calculator\Calculator.csproj" />
     <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
-    <ProjectReference Include="..\PropertyManager.Interfaces\PropertyManager.Interfaces.csproj" />
+    <ProjectReference Include="..\VariabeleManager.Interfaces\VariabeleManager.Interfaces.csproj" />
   </ItemGroup>
 
   <ItemGroup>

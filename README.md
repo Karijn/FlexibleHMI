@@ -1,6 +1,10 @@
 # Flexible HMI
 
-Flexible HMI is a plugin-based application for building documents with live properties, calculations, signal generators, and visual controls. The Property Manager, Calculator, and Function Generator are available on the properties/calculator/function-generator tab.
+Flexible HMI is a plugin-based application for building documents with live properties, calculations, signal generators, and visual controls. The Variable Manager, Calculator, and Function Generator are available on their respective tabs.
+
+## Selecting document objects
+
+Click an object in **Main document** to select it in the document tree and show its settings in the right panel. For nested grids, the object under the pointer is selected; click an exposed part of a grid to select the grid itself. Clicking does not suppress the object's normal interaction, so a button or slider can still operate. Selection also works outside edit mode; the tree reflects it when the editing panel is shown again.
 
 ## Message popups
 
@@ -16,7 +20,7 @@ Messages stack vertically and fade in and out independently. The duration specif
 
 ## Properties
 
-Properties are named values shared by the calculator, function generator, communication manager, and controls. In **Property Manager**, select **New property**, enter a name, choose a type and value, and select **Save property**. Select an existing property to edit or delete it. Property names are case-sensitive and must be unique. Values and struct definitions are saved with the document. For detailed instructions and add-in integration, see the [Property Manager README](PropertyManager/README.md).
+Properties are named values shared by the calculator, function generator, communication manager, and controls. In **Variable Manager**, select **New property**, enter a name, choose a type and value, and select **Save property**. Select an existing property to edit or delete it. Property names are case-sensitive and must be unique. Values and struct definitions are saved with the document. For detailed instructions and add-in integration, see the [Variable Manager README](VariabeleManager/README.md).
 
 | Type | Value and example |
 | --- | --- |

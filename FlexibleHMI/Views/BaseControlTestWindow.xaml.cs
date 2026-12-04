@@ -1,7 +1,7 @@
 using System.Windows;
 using System.Windows.Media;
 using global::Controls.UI;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace FlexibleHMI.Views;
 

@@ -12,8 +12,9 @@ internal sealed class LedBarColumn : ObservableObject
     public int Number { get; }
     public string PropertyName { get => _owner.GetColumnProperty(Number); set => _owner.SetColumnProperty(Number, value); }
     public string Status => _owner.GetColumnStatus(Number);
-    internal void Refresh() { OnPropertyChanged(nameof(PropertyName)); OnPropertyChanged(nameof(Status)); }
-    internal void RefreshStatus() => OnPropertyChanged(nameof(Status));
+    public LedBarColumnExtras Extras => _owner.GetColumnExtras(Number);
+    internal void Refresh() { OnPropertyChanged(nameof(PropertyName)); RefreshStatus(); }
+    internal void RefreshStatus() { OnPropertyChanged(nameof(Status)); _owner.PeekColumnExtras(Number)?.NotifyResolved(); }
     internal bool BelongsTo(LedBarViewModel owner) => ReferenceEquals(_owner, owner);
 }
 

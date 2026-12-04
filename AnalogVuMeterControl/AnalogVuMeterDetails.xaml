@@ -1,0 +1,44 @@
+<UserControl x:Class="AnalogVuMeterControl.AnalogVuMeterDetails"
+			 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+			 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+			 xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+			 xmlns:local="clr-namespace:AnalogVuMeterControl">
+	<UserControl.Resources>
+		<Style x:Key="Status" TargetType="TextBlock"><Setter Property="Foreground" Value="Firebrick" /><Setter Property="TextWrapping" Value="Wrap" /></Style>
+	</UserControl.Resources>
+	<ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+		<StackPanel Margin="8">
+			<TextBlock Text="Name" /><TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+			<controls:BaseControlDetails />
+			<Expander Header="Channels" IsExpanded="True">
+				<StackPanel Margin="8,2,0,4">
+					<TextBlock Text="Number of channels (1-32)" />
+					<controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding ChannelCount.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ChannelCount.Text, Mode=TwoWay}" />
+					<TextBlock Style="{StaticResource Status}" Text="{Binding ChannelCount.Status}" />
+					<StackPanel Orientation="Horizontal" Margin="0,4">
+						<Button Content="Add channel" Padding="8,2" Margin="0,0,6,0" Command="{Binding AddChannelCommand}" />
+						<Button Content="Remove last channel" Padding="8,2" Command="{Binding RemoveChannelCommand}" />
+					</StackPanel>
+					<TextBlock Text="Buttons are available for a direct channel count. Inactive channels are retained while editing but are not saved." TextWrapping="Wrap" />
+					<ItemsControl ItemsSource="{Binding Channels}">
+						<ItemsControl.ItemTemplate><DataTemplate>
+							<Border BorderBrush="Gray" BorderThickness="1" Margin="0,6,0,0" Padding="6"><StackPanel>
+								<StackPanel.Resources><Style TargetType="controls:PropertyValueSelector"><Setter Property="Variables" Value="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:AnalogVuMeterDetails}}}" /></Style></StackPanel.Resources>
+								<TextBlock Text="{Binding Number, StringFormat=Channel {0}}" FontWeight="Bold" />
+								<TextBlock Text="Inactive (increase channel count to show)" Foreground="DarkOrange"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="False"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+								<TextBlock Text="Name (leave empty to hide)" /><controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding Name.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Name.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Name.Status}" />
+								<TextBlock Text="Color" /><controls:PropertyValueSelector Kind="Color" PropertyName="{Binding Color.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Color.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Color.Status}" />
+								<TextBlock Text="Signal" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Signal.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Signal.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Signal.Status}" />
+								<TextBlock Text="Offset (signal units)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Offset.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Offset.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Offset.Status}" />
+								<TextBlock Text="Amplitude (full-scale signal units)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Amplitude.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding Amplitude.Status}" />
+								<TextBlock Text="Show peak indicator" /><controls:PropertyValueSelector Kind="Boolean" PropertyName="{Binding ShowPeak.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ShowPeak.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding ShowPeak.Status}" />
+								<TextBlock Text="Peak hold (seconds)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakHold.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakHold.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakHold.Status}" />
+								<TextBlock Text="Peak fall speed (full scales per second)" /><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding PeakFallSpeed.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakFallSpeed.Text, Mode=TwoWay}" /><TextBlock Style="{StaticResource Status}" Text="{Binding PeakFallSpeed.Status}" />
+							</StackPanel></Border>
+						</DataTemplate></ItemsControl.ItemTemplate>
+					</ItemsControl>
+				</StackPanel>
+			</Expander>
+		</StackPanel>
+	</ScrollViewer>
+</UserControl>

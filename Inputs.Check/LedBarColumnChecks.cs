@@ -62,9 +62,10 @@ internal static class LedBarColumnChecks
             Check(Enumerable.Range(1, 3).All(number => Editor(list, number).Text == "first"), "legacy shared property appears on each row");
             Edit(Editor(list, 2), "third"); Check(Editor(list, 1).Text == "first" && Editor(list, 3).Text == "first", "editing a legacy column leaves others unchanged");
             group.IsExpanded = false; Pump(); Check(!list.IsVisible, "column group collapses"); group.IsExpanded = true; Pump();
-            var countEditor = (TextBox)details.FindName("ColumnCountEditor");
-            countEditor.Text = "15"; countEditor.GetBindingExpression(TextBox.TextProperty)!.UpdateSource(); Pump();
-            Check(!Validation.GetHasError(countEditor) && list.Items.Count == 15 && details.FindName("ColumnPageEditor") is null, "maximum count appears in one list");
+            var addChannel = (System.Windows.Input.ICommand)Get(model, "AddChannelCommand")!;
+            while ((int)Get(model, "ColumnCount")! < 15) addChannel.Execute(null);
+            Pump();
+            Check(!addChannel.CanExecute(null) && list.Items.Count == 15 && details.FindName("ColumnPageEditor") is null, "maximum count appears in one list");
             var savedBeforeScrolling = ((ITreeItemDocumentData)model).SaveDocumentData().GetRawText();
             var last = ((IList)Get(model, "Columns"))[14]!;
             list.ScrollIntoView(last); Pump();

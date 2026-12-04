@@ -1,4 +1,4 @@
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace Inputs.UI;
 

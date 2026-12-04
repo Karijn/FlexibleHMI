@@ -1,6 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Diagnostics;
 
 namespace FunctionGenerator.UI;

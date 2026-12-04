@@ -1,4 +1,4 @@
-﻿using Controls.Interfaces;
+using Controls.Interfaces;
 using FlexibleHMI.Interfaces;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
@@ -18,14 +18,15 @@ public partial class BaseControlViewModel : TreeItemNode, ITreeItemDocumentData,
     private Color _borderColor = Colors.Black, _selectedBorderColor = Colors.DodgerBlue, _errorBorderColor = Colors.Red;
     private double _borderWidth = 1, _borderCornerRadius, _selectedBorderWidth = 2, _errorBorderWidth = 2;
     private double _width = double.NaN, _height = double.NaN;
-    private bool _isEnabled = true, _isSelected, _hasError, _keepAspectRatio;
+    private bool _isEnabled = true, _isSelected, _hasError, _keepAspectRatio, _fitToGridCell;
     private bool _loading;
+    private double _marginLeft, _marginTop, _marginRight, _marginBottom, _paddingLeft, _paddingTop, _paddingRight, _paddingBottom;
 
     public BaseControlViewModel() : this(null) { }
 
-    public BaseControlViewModel(PropertyManager.Interfaces.IVariableHandler? variables) : this(variables, true) { }
+    public BaseControlViewModel(VariabeleManager.Interfaces.IVariableHandler? variables) : this(variables, true) { }
 
-    protected BaseControlViewModel(PropertyManager.Interfaces.IVariableHandler? variables, bool bindDefaults)
+    protected BaseControlViewModel(VariabeleManager.Interfaces.IVariableHandler? variables, bool bindDefaults)
     {
         Variables = variables;
         InitializeBindings();
@@ -47,6 +48,7 @@ public partial class BaseControlViewModel : TreeItemNode, ITreeItemDocumentData,
     public double Width { get => _width; set => SetSize(value, true); }
     public double Height { get => _height; set => SetSize(value, false); }
     public bool KeepAspectRatio { get => _keepAspectRatio; set => SetProperty(ref _keepAspectRatio, value); }
+    public bool FitToGridCell { get => _fitToGridCell; set => SetProperty(ref _fitToGridCell, value); }
 
     public string Title { get => _title; set => SetProperty(ref _title, value ?? throw new ArgumentNullException(nameof(value))); }
     public FontFamily TitleFont { get => _titleFont; set => SetProperty(ref _titleFont, value ?? throw new ArgumentNullException(nameof(value))); }
@@ -70,6 +72,16 @@ public partial class BaseControlViewModel : TreeItemNode, ITreeItemDocumentData,
     public bool HasError { get => _hasError; set => SetProperty(ref _hasError, value); }
     public double SelectedBorderWidth { get => _selectedBorderWidth; set => SetWidth(ref _selectedBorderWidth, value); }
     public double ErrorBorderWidth { get => _errorBorderWidth; set => SetWidth(ref _errorBorderWidth, value); }
+    public double MarginLeft { get => _marginLeft; set => SetWidth(ref _marginLeft, value); }
+    public double MarginTop { get => _marginTop; set => SetWidth(ref _marginTop, value); }
+    public double MarginRight { get => _marginRight; set => SetWidth(ref _marginRight, value); }
+    public double MarginBottom { get => _marginBottom; set => SetWidth(ref _marginBottom, value); }
+    public double PaddingLeft { get => _paddingLeft; set => SetWidth(ref _paddingLeft, value); }
+    public double PaddingTop { get => _paddingTop; set => SetWidth(ref _paddingTop, value); }
+    public double PaddingRight { get => _paddingRight; set => SetWidth(ref _paddingRight, value); }
+    public double PaddingBottom { get => _paddingBottom; set => SetWidth(ref _paddingBottom, value); }
+    [System.ComponentModel.Browsable(false)] public Thickness EffectiveMargin => new((double)Bindings[nameof(MarginLeft)].Effective, (double)Bindings[nameof(MarginTop)].Effective, (double)Bindings[nameof(MarginRight)].Effective, (double)Bindings[nameof(MarginBottom)].Effective);
+    [System.ComponentModel.Browsable(false)] public Thickness EffectivePadding => new((double)Bindings[nameof(PaddingLeft)].Effective, (double)Bindings[nameof(PaddingTop)].Effective, (double)Bindings[nameof(PaddingRight)].Effective, (double)Bindings[nameof(PaddingBottom)].Effective);
 
     protected override void OnPropertyChanged(PropertyChangedEventArgs e)
     {

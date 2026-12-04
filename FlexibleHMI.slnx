@@ -37,14 +37,21 @@
   <Folder Name="/Layout/">
     <Project Path="WpfPropertyGrid/WpfPropertyGrid.csproj" />
   </Folder>
-  <Folder Name="/Property Manager/">
-    <Project Path="PropertyManager.Interfaces/PropertyManager.Interfaces.csproj" />
-    <Project Path="PropertyManager.UI/PropertyManager.UI.csproj" Id="49e5646e-af44-4c10-82fc-ab2cfb8c41cf" />
-    <Project Path="PropertyManager/PropertyManager.csproj" />
-  </Folder>
   <Folder Name="/Solution Items/" />
+  <Folder Name="/Variabele Manager/">
+    <Project Path="VariabeleManager.Interfaces/VariabeleManager.Interfaces.csproj" />
+    <Project Path="VariabeleManager.UI/VariabeleManager.UI.csproj" Id="49e5646e-af44-4c10-82fc-ab2cfb8c41cf" />
+    <Project Path="VariabeleManager/VariabeleManager.csproj" />
+  </Folder>
   <Folder Name="/VUMeter/">
     <Project Path="VUMeter.UI/VUMeter.UI.csproj" Id="50866dfb-2e69-4950-84e7-892f77169a74" />
   </Folder>
+  <Project Path="AnalogVuMeterControl/AnalogVuMeterControl.csproj" />
+  <Project Path="ButtonsControl/ButtonsControl.csproj" />
+  <Project Path="LedBarControl/LedBarControl.csproj" />
+  <Project Path="LedsControl/LedsControl.csproj" />
+  <Project Path="OscilloscopeControl/OscilloscopeControl.csproj" />
   <Project Path="PotmeterControl/PotmeterControl.csproj" Id="33c60ff3-5caa-4645-9a91-cf9592f1998a" />
+  <Project Path="VuMeterControl/VuMeterControl.csproj" />
+  <Project Path="XYScopeControl/XYScopeControl.csproj" />
 </Solution>

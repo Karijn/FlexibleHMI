@@ -7,7 +7,7 @@
                     Title="{Binding Bindings[Title].Effective}" TitleFont="{Binding Bindings[TitleFont].Effective}" TitleFontSize="{Binding Bindings[TitleFontSize].Effective}" TitlePlacement="{Binding Bindings[TitlePlacement].Effective}" TitleColor="{Binding Bindings[TitleColor].Effective}"
                     SubTitle="{Binding Bindings[SubTitle].Effective}" SubTitleFont="{Binding Bindings[SubTitleFont].Effective}" SubTitleFontSize="{Binding Bindings[SubTitleFontSize].Effective}" SubTitlePlacement="{Binding Bindings[SubTitlePlacement].Effective}" SubTitleColor="{Binding Bindings[SubTitleColor].Effective}"
                     BackgroundColor="{Binding Bindings[BackgroundColor].Effective}" DisabledBackgroundColor="{Binding Bindings[DisabledBackgroundColor].Effective}"
-                    BorderColor="{Binding Bindings[BorderColor].Effective}" BorderWidth="{Binding Bindings[BorderWidth].Effective}" BorderCornerRadius="{Binding Bindings[BorderCornerRadius].Effective}"
+                    BorderColor="{Binding Bindings[BorderColor].Effective}" BorderWidth="{Binding Bindings[BorderWidth].Effective}" BorderCornerRadius="{Binding Bindings[BorderCornerRadius].Effective}" Margin="{Binding EffectiveMargin}" Padding="{Binding EffectivePadding}"
                     SelectedBorderColor="{Binding Bindings[SelectedBorderColor].Effective}" SelectedBorderWidth="{Binding Bindings[SelectedBorderWidth].Effective}"
                     ErrorBorderColor="{Binding Bindings[ErrorBorderColor].Effective}" ErrorBorderWidth="{Binding Bindings[ErrorBorderWidth].Effective}"
                     IsEnabled="{Binding Bindings[IsEnabled].Effective}" IsSelected="{Binding Bindings[IsSelected].Effective}" HasError="{Binding Bindings[HasError].Effective}"

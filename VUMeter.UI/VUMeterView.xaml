@@ -23,7 +23,7 @@
         <Grid Grid.Row="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}, ConverterParameter=SubTitleRow}" Width="{Binding ActualWidth, ElementName=MeterBorder}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=MeterLayout}" IsHitTestVisible="False">
             <TextBlock x:Name="ExternalSubtitleText" Text="{Binding Bindings[SubTitle].Effective}" FontFamily="{Binding Bindings[SubTitleFont].Effective}" FontSize="{Binding Bindings[SubTitleFontSize].Effective}" FontWeight="SemiBold" Foreground="{Binding Bindings[SubTitleColor].Effective, Converter={StaticResource BaseValue}}" TextTrimming="CharacterEllipsis" HorizontalAlignment="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}}"><TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
         </Grid>
-    <local:OscilloscopeLayout x:Name="MeterLayout" Grid.Row="2" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}">
+        <local:VUMeterLayout x:Name="MeterLayout" Grid.Row="2" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}">
         <Grid>
             <Border x:Name="MeterBorder" Padding="{Binding Bindings[BorderWidth].Effective, Converter={StaticResource BaseValue}}" CornerRadius="{Binding Bindings[BorderCornerRadius].Effective, Converter={StaticResource BaseValue}}" Background="{Binding Bindings[BorderColor].Effective, Converter={StaticResource BaseValue}}">
                 <Grid x:Name="MeterFace" ClipToBounds="True">
@@ -111,6 +111,6 @@
                 </Thumb.Style>
             </Thumb>
         </Grid>
-    </local:OscilloscopeLayout>
+    </local:VUMeterLayout>
     </Grid>
 </UserControl>

@@ -1,11 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using Containers.Interfaces;
+using Controls.UI;
 using FlexibleHMI.Interfaces;
 
 namespace Containers.UI;
 
 /// <summary>Places one child control in a grid container.</summary>
-internal sealed class GridCellViewModel : ObservableObject
+internal sealed class GridCellViewModel : ObservableObject, IDocumentSelectionTarget
 {
     private readonly GridContainerViewModel _owner;
     private GridCellPlacement _placement;
@@ -18,6 +19,8 @@ internal sealed class GridCellViewModel : ObservableObject
     }
 
     public TreeItemNode Node { get; }
+    public TreeItemNode SelectionTarget => Node;
+    public BaseControlPropertyBinding? FitToGridCell => (Node as BaseControlViewModel)?.Bindings[nameof(BaseControlViewModel.FitToGridCell)];
     public GridCellPlacement Placement => _placement;
 
     public int Row

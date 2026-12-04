@@ -1,9 +1,13 @@
 using FlexibleHMI.Interfaces;
+using Inputs.UI.CheckBox;
+using Inputs.UI.ComboBox;
 using Inputs.UI.JoyStick;
+using Inputs.UI.OnOffButton;
 using Inputs.UI.Potmeter;
+using Inputs.UI.RadioButton;
 using Inputs.UI.Slider;
 using Microsoft.Extensions.DependencyInjection;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Windows.Media;
 
 namespace Inputs.UI;

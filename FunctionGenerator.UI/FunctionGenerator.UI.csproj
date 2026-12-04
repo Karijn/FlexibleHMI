@@ -27,7 +27,7 @@
     <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
     <ProjectReference Include="..\FunctionGenerator.Interfaces\FunctionGenerator.Interfaces.csproj" />
     <ProjectReference Include="..\FunctionGenerator\FunctionGenerator.csproj" />
-    <ProjectReference Include="..\PropertyManager.Interfaces\PropertyManager.Interfaces.csproj" />
+    <ProjectReference Include="..\VariabeleManager.Interfaces\VariabeleManager.Interfaces.csproj" />
   </ItemGroup>
 
 </Project>

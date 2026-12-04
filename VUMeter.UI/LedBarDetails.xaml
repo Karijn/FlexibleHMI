@@ -1,4 +1,4 @@
-<UserControl x:Class="VUMeter.UI.LedBarDetails"
+﻿<UserControl x:Class="VUMeter.UI.LedBarDetails"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker"
@@ -135,15 +135,13 @@
                     <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Subtitle.Color.Status}" />
                 </StackPanel>
             </Expander>
-            <Expander x:Name="ColumnsGroup" Header="Columns" IsExpanded="True" Margin="0,0,0,4">
+            <Expander x:Name="ColumnsGroup" Header="Channels" IsExpanded="True" Margin="0,0,0,4">
                 <StackPanel Margin="8,2,0,4">
-                    <TextBlock Text="Number of columns (1-15)" />
-                    <TextBox x:Name="ColumnCountEditor" Text="{Binding ColumnCount, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding ElementName=ColumnCountEditor, Path=(Validation.Errors)[0].ErrorContent}" />
-                    <TextBlock Text="Numeric property for each column" Margin="0,4,0,0" />
-                    <ListBox x:Name="ColumnSettingsList" ItemsSource="{Binding Columns}" MaxHeight="250"
-                         ScrollViewer.CanContentScroll="True" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                         VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+                    <Button Content="Add channel" HorizontalAlignment="Left" Padding="8,2" Command="{Binding AddChannelCommand}" />
+                    <TextBlock Text="Numeric property for each channel" Margin="0,4,0,0" />
+                    <ListBox x:Name="ColumnSettingsList" ItemsSource="{Binding Columns}"
+                         ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         VirtualizingPanel.IsVirtualizing="False">
                         <ListBox.ItemContainerStyle>
                             <Style TargetType="ListBoxItem">
                                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
@@ -153,11 +151,26 @@
                         <ListBox.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Margin="0,2">
-                                    <TextBlock Text="{Binding Number, StringFormat=Column {0}}" />
+                                    <StackPanel.Resources>
+                                        <Style TargetType="controls:PropertyValueSelector">
+                                            <Setter Property="Variables" Value="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}" />
+                                        </Style>
+                                    </StackPanel.Resources>
+                                    <TextBlock Text="{Binding Number, StringFormat=Channel {0}}" />
                                     <ComboBox x:Name="PropertySelector" IsEditable="True"
                                           ItemsSource="{Binding DataContext.NumericPropertyNames, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}"
                                           Text="{Binding PropertyName, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
                                     <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
+                                    <TextBlock Text="Name (optional)" Margin="0,2,0,0" />
+                                    <controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding Extras.NameProperty, Mode=TwoWay}" LiteralValue="{Binding Extras.Name, Mode=TwoWay}" />
+                                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Extras.NameStatus}" />
+                                    <TextBlock Text="Offset (added after amplitude)" />
+                                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Extras.OffsetProperty, Mode=TwoWay}" LiteralValue="{Binding Extras.OffsetText, Mode=TwoWay}" />
+                                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Extras.OffsetStatus}" />
+                                    <TextBlock Text="Amplitude (multiplier)" />
+                                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Extras.AmplitudeProperty, Mode=TwoWay}" LiteralValue="{Binding Extras.AmplitudeText, Mode=TwoWay}" />
+                                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Extras.AmplitudeStatus}" />
+                                    <Button Content="Remove channel" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="8,2" Command="{Binding DataContext.RemoveChannelCommand, RelativeSource={RelativeSource AncestorType={x:Type local:LedBarDetails}}}" CommandParameter="{Binding}" />
                                 </StackPanel>
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -166,7 +179,7 @@
             </Expander>
             <Expander x:Name="ScaleGroup" Header="Scale and display" IsExpanded="True" Margin="0,0,0,4">
               <StackPanel Margin="8,2,0,4">
-            <TextBlock Text="Bars per column" />
+            <TextBlock Text="Bars per channel" />
             <controls:PropertyValueSelector x:Name="SegmentSelector" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding SegmentSource.PropertyName, Mode=TwoWay}" LiteralValue="{Binding SegmentSource.Text, Mode=TwoWay}" />
             <TextBlock Style="{StaticResource CompactStatus}" Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding SegmentSource.Status}" />
             <TextBlock Text="Lit rows around level (0 = all below)" />

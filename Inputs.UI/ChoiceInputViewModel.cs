@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.Input;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Collections.ObjectModel;
 
 namespace Inputs.UI;

@@ -48,9 +48,9 @@ internal static class BaseControlBindingChecks
                     _ => "number"
                 };
             Pump();
-            Check(model.Bindings.Count == 25 && dirty == 25, "all source edits dirty document");
+            Check(model.Bindings.Count == 26 && dirty == 26, "all source edits dirty document");
             var control = Descendants(view).OfType<BaseControl>().Single();
-            foreach (var binding in model.BindingSources)
+            foreach (var binding in model.BindingSources.Where(binding => binding.Name != nameof(BaseControlViewModel.FitToGridCell)))
             {
                 var actual = typeof(BaseControl).GetProperty(binding.Name)!.GetValue(control);
                 var expected = binding.Kind switch
@@ -66,7 +66,7 @@ internal static class BaseControlBindingChecks
                 Check(Equals(actual, expected), binding.Name + " renders property value");
             }
             var selectors = Descendants(details).OfType<PropertyValueSelector>().ToArray();
-            Check(selectors.Length == 25, "source selector for each setting");
+            Check(selectors.Length == 26, "source selector for each setting");
             foreach (var binding in model.BindingSources)
             {
                 var selector = (PropertyValueSelector)details.FindName((binding.Name == "KeepAspectRatio" ? "KeepAspectRatio" : binding.Name) + "Source");
@@ -85,9 +85,9 @@ internal static class BaseControlBindingChecks
             choices.SelectedIndex = 0; Pump();
             Check(model.Bindings["Title"].PropertyName == "" && control.Title == "Fallback" && titleSelector.IsValid, "selecting direct value restores fallback");
             choices.SelectedIndex = selectedIndex; Pump();
-            Check(model.Bindings["Title"].PropertyName == "text" && control.Title == "Live" && dirty == 27, "selecting a property updates model and view");
+            Check(model.Bindings["Title"].PropertyName == "text" && control.Title == "Live" && dirty == 28, "selecting a property updates model and view");
             variables.Set("text", "Changed"); Pump();
-            Check(control.Title == "Changed" && model.Title == "Fallback" && dirty == 27, "live update leaves literal and dirty state alone");
+            Check(control.Title == "Changed" && model.Title == "Fallback" && dirty == 28, "live update leaves literal and dirty state alone");
             variables.Set("number", -1d); Pump();
             Check(control.TitleFontSize == model.TitleFontSize && model.Bindings["Width"].Status.Length > 0, "invalid number falls back with status");
             variables.Set("number", 30d); Pump();

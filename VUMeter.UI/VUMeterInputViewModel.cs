@@ -1,5 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace VUMeter.UI;
 

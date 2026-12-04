@@ -1,4 +1,4 @@
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -109,6 +109,7 @@ public partial class PropertyValueSelector : UserControl
     private IEnumerable<string> GetNames(IVariableHandler variables) => Kind switch
     {
         PropertyValueKind.Number => PropertyBinding.GetNames<int>(variables).Concat(PropertyBinding.GetNames<double>(variables)),
+        PropertyValueKind.NumberOrBoolean => PropertyBinding.GetNames<int>(variables).Concat(PropertyBinding.GetNames<double>(variables)).Concat(PropertyBinding.GetNames<bool>(variables)),
         PropertyValueKind.Integer => PropertyBinding.GetNames<int>(variables),
         PropertyValueKind.Double => PropertyBinding.GetNames<double>(variables),
         PropertyValueKind.Boolean => PropertyBinding.GetNames<bool>(variables),
@@ -186,7 +187,7 @@ public partial class PropertyValueSelector : UserControl
             var culture = CultureInfo.CurrentCulture;
             var valid = Kind switch
             {
-                PropertyValueKind.Number or PropertyValueKind.Double => double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var number) && double.IsFinite(number),
+                PropertyValueKind.Number or PropertyValueKind.NumberOrBoolean or PropertyValueKind.Double => double.TryParse(text, NumberStyles.Float | NumberStyles.AllowThousands, culture, out var number) && double.IsFinite(number),
                 PropertyValueKind.Integer => int.TryParse(text, NumberStyles.Integer, culture, out _),
                 PropertyValueKind.Boolean => BooleanValueParser.TryParse(text, out _),
                 PropertyValueKind.String => true,

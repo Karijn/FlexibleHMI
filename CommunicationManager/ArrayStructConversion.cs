@@ -1,5 +1,5 @@
 using CommunicationManager.Interfaces;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 

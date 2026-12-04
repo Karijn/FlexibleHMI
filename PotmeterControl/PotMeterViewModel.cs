@@ -4,7 +4,7 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using Controls.UI;
 using FlexibleHMI.Interfaces;
-using PropertyManager.Interfaces;
+using VariabeleManager.Interfaces;
 
 namespace PotmeterControl;
 
