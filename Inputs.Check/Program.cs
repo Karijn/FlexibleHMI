@@ -413,6 +413,12 @@ internal static class Program
             Console.WriteLine("Display control brush verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "grid-control")
+        {
+            GridControlChecks.Run();
+            Console.WriteLine("Grid control verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "grid-appearance")
         {
             GridAppearanceChecks.Run();
@@ -725,7 +731,7 @@ internal static class Program
         var vu = New("VUMeterViewModel", vars);
         var life = (IDocumentItemDetached)vu;
         life.OnDocumentItemReattached();
-        var inputs = (IList)Get(vu, "Inputs")!;
+        var inputs = (IList)Get(vu, "Inputs-old")!;
         var first = inputs[0]!;
         Set(first, "PropertyName", "left");
         ((ICommand)Get(vu, "AddInputCommand")!).Execute(null);

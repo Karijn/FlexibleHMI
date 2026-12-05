@@ -1443,6 +1443,28 @@ public partial class MainWindowViewModel : ObservableObject
         return true;
     }
 
+    public bool DropOnCell(TreeDragData data, TreeItemNode target, object cell, bool copy)
+    {
+        if (target is not ICellDropTarget container || !IsInTree(target) || !container.ContainsCell(cell))
+        {
+            SetDropStatus("Drop is not allowed at this position.");
+            return false;
+        }
+
+        TreeItemNode? item;
+        if (!copy && data.Node is { } moving && ReferenceEquals(moving.Parent, target) && IsInTree(moving))
+            item = moving;
+        else if (!Drop(data, target, DropPosition.Child, copy, out item))
+        {
+            SetDropStatus("Drop is not allowed at this position.");
+            return false;
+        }
+
+        container.PlaceInCell(item!, cell);
+        SetDropStatus($"{(copy ? "Copied" : "Moved")} {item!.Name} into the cell.");
+        return true;
+    }
+
     /// <summary>Applies a valid tree drag-and-drop operation.</summary>
     /// <param name="data">The dragged node or available-item option.</param>
     /// <param name="target">The target node, or <see langword="null"/> to target the root.</param>

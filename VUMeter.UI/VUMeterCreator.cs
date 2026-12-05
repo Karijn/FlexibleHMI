@@ -11,7 +11,7 @@ internal class VUMeterCreator : TreeItemOption
     /// Initializes a new instance of VUMeterCreator.
     /// </summary>
     public VUMeterCreator(IServiceProvider serviceProvider)
-        : base(jsonkey, "Simple VU Meter", "VU Meters", "Simple VU Meter", GetIcon(), serviceProvider)
+        : base(jsonkey, "Simple VU Meter", "OLD-VU Meters", "Simple VU Meter", GetIcon(), serviceProvider)
     {
     }
 

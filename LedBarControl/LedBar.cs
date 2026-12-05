@@ -51,9 +51,10 @@ public sealed class LedBar : BaseControl
                 int band = Math.Min(model.EffectiveLitRows, segments);
                 int start = band == 0 ? 1 : Math.Clamp(level - (band - 1) / 2, 1, segments - band + 1);
                 int end = band == 0 ? level : start + band - 1;
+                int peakRow = model.PeakRow.BooleanValue ? Math.Clamp((int)Math.Ceiling(channel.Peak * segments), 0, segments) : 0;
                 for (int row = 1; row <= segments; row++)
                 {
-                    bool on = level > 0 && row >= start && row <= end;
+                    bool on = level > 0 && row >= start && row <= end || row == peakRow;
                     double gapX = Math.Min(2, columnWidth / 4), gapY = Math.Min(2, height / 4);
                     var rect = new Rect(c * columnWidth + gapX / 2, (segments - row) * height + gapY / 2, Math.Max(0, columnWidth - gapX), Math.Max(0, height - gapY));
                     double radius = Math.Min(2, Math.Min(rect.Width, rect.Height) / 2);

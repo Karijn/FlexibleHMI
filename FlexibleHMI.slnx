@@ -49,6 +49,7 @@
   <Project Path="AnalogVuMeterControl/AnalogVuMeterControl.csproj" />
   <Project Path="ButtonsControl/ButtonsControl.csproj" />
   <Project Path="CheckListControl/CheckListControl.csproj" />
+  <Project Path="GridControl/GridControl.csproj" />
   <Project Path="JoystickControl/JoystickControl.csproj" />
   <Project Path="LedBarControl/LedBarControl.csproj" />
   <Project Path="LedsControl/LedsControl.csproj" />

@@ -35,6 +35,9 @@ public sealed class LedBarViewModel : BaseControlViewModel
         LitRows = LedBarSource.Number(variables, 0, 0, 200, true, Changed);
         FallDown = LedBarSource.Boolean(variables, false, Changed);
         FallSpeed = LedBarSource.Number(variables, 10, 0.01, 10000, false, Changed);
+        PeakRow = LedBarSource.Boolean(variables, false, Changed);
+        PeakHold = LedBarSource.Number(variables, 1, 0, 100, false, Changed);
+        PeakFallSpeed = LedBarSource.Number(variables, 5, 0.01, 10000, false, Changed);
         foreach (var source in Sources) source.Refresh();
         Channels.CollectionChanged += (_, _) => Changed();
         AddChannelCommand = new RelayCommand(() => AddChannel());
@@ -49,7 +52,10 @@ public sealed class LedBarViewModel : BaseControlViewModel
     public LedBarSource LitRows { get; }
     public LedBarSource FallDown { get; }
     public LedBarSource FallSpeed { get; }
-    private IEnumerable<LedBarSource> Sources => [Segments, LitRows, FallDown, FallSpeed];
+    public LedBarSource PeakRow { get; }
+    public LedBarSource PeakHold { get; }
+    public LedBarSource PeakFallSpeed { get; }
+    private IEnumerable<LedBarSource> Sources => [Segments, LitRows, FallDown, FallSpeed, PeakRow, PeakHold, PeakFallSpeed];
     public ObservableCollection<LedBarChannel> Channels { get; } = [];
     public ICommand AddChannelCommand { get; }
     public ICommand RemoveChannelCommand { get; }
@@ -75,7 +81,7 @@ public sealed class LedBarViewModel : BaseControlViewModel
         double elapsed = _detached ? 0 : Math.Max(0, now - _lastUpdate);
         _lastUpdate = now;
         foreach (var source in Sources) source.Refresh();
-        foreach (var channel in Channels) channel.Update(EffectiveSegments, FallDown.BooleanValue, FallSpeed.NumberValue, elapsed);
+        foreach (var channel in Channels) channel.Update(EffectiveSegments, FallDown.BooleanValue, FallSpeed.NumberValue, elapsed, PeakRow.BooleanValue, PeakHold.NumberValue, PeakFallSpeed.NumberValue);
         DisplayChanged?.Invoke(this, EventArgs.Empty);
     }
     public override void OnDocumentItemReattached()
@@ -106,12 +112,12 @@ public sealed class LedBarViewModel : BaseControlViewModel
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }
     public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
-        GetBindingReferences().Concat(VariabeleReference.From((Segments.PropertyName, "Segments"), (LitRows.PropertyName, "Lit rows"), (FallDown.PropertyName, "Fall down"), (FallSpeed.PropertyName, "Fall speed")))
+        GetBindingReferences().Concat(VariabeleReference.From((Segments.PropertyName, "Segments"), (LitRows.PropertyName, "Lit rows"), (FallDown.PropertyName, "Fall down"), (FallSpeed.PropertyName, "Fall speed"), (PeakRow.PropertyName, "Peak row"), (PeakHold.PropertyName, "Peak hold"), (PeakFallSpeed.PropertyName, "Peak fall speed")))
             .Concat(Channels.SelectMany((channel, index) => VariabeleReference.From(channel.References.Select(r => ((string?)r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).ToArray()))),
         name => VariabeleBinding.GetRootName(_variables, name));
 
-    private sealed record Settings(JsonElement Base, LedBarSource.SourceSettings Segments, LedBarSource.SourceSettings LitRows, LedBarSource.SourceSettings FallDown, LedBarSource.SourceSettings FallSpeed, List<LedBarChannel.Settings> Channels);
-    public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), Segments.Save(), LitRows.Save(), FallDown.Save(), FallSpeed.Save(), Channels.Select(c => c.Save()).ToList()));
+    private sealed record Settings(JsonElement Base, LedBarSource.SourceSettings Segments, LedBarSource.SourceSettings LitRows, LedBarSource.SourceSettings FallDown, LedBarSource.SourceSettings FallSpeed, List<LedBarChannel.Settings> Channels, LedBarSource.SourceSettings? PeakRow = null, LedBarSource.SourceSettings? PeakHold = null, LedBarSource.SourceSettings? PeakFallSpeed = null);
+    public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), Segments.Save(), LitRows.Save(), FallDown.Save(), FallSpeed.Save(), Channels.Select(c => c.Save()).ToList(), PeakRow.Save(), PeakHold.Save(), PeakFallSpeed.Save()));
     public override void LoadDocumentData(JsonElement data)
     {
         Settings saved;
@@ -120,12 +126,19 @@ public sealed class LedBarViewModel : BaseControlViewModel
         if (saved.Base.ValueKind != JsonValueKind.Object || saved.Channels is null) throw new InvalidDataException("Invalid LED bar settings.");
         var validation = new LedBarViewModel(_variables);
         validation.Segments.Restore(saved.Segments); validation.LitRows.Restore(saved.LitRows); validation.FallDown.Restore(saved.FallDown); validation.FallSpeed.Restore(saved.FallSpeed);
+        if (saved.PeakRow is not null) validation.PeakRow.Restore(saved.PeakRow);
+        if (saved.PeakHold is not null) validation.PeakHold.Restore(saved.PeakHold);
+        if (saved.PeakFallSpeed is not null) validation.PeakFallSpeed.Restore(saved.PeakFallSpeed);
+
         var channels = saved.Channels.Select(c => LedBarChannel.Restore(c, _variables, Changed)).ToList();
         _loading = true;
         try
         {
             base.LoadDocumentData(saved.Base);
             Segments.Restore(saved.Segments); LitRows.Restore(saved.LitRows); FallDown.Restore(saved.FallDown); FallSpeed.Restore(saved.FallSpeed);
+            if (saved.PeakRow is not null) PeakRow.Restore(saved.PeakRow); else PeakRow.Restore(new LedBarViewModel(_variables).PeakRow.Save());
+            if (saved.PeakHold is not null) PeakHold.Restore(saved.PeakHold); else PeakHold.Restore(new LedBarViewModel(_variables).PeakHold.Save());
+            if (saved.PeakFallSpeed is not null) PeakFallSpeed.Restore(saved.PeakFallSpeed); else PeakFallSpeed.Restore(new LedBarViewModel(_variables).PeakFallSpeed.Save());
             Channels.Clear(); foreach (var channel in channels) Channels.Add(channel);
         }
         finally { _loading = false; }
@@ -159,13 +172,18 @@ public sealed class LedBarChannel
     internal IEnumerable<LedBarSource> Sources => [Name, ShowName, Color, Signal, Offset, Amplitude];
     internal IEnumerable<(LedBarSource Source, string Label)> References => [(Name, "name"), (ShowName, "show name"), (Color, "color"), (Signal, "signal"), (Offset, "offset"), (Amplitude, "amplitude")];
     public double Level { get; private set; }
-    internal void Update(int segments, bool fall, double speed, double elapsed)
+    public double Peak { get; private set; }
+    private double _peakAge;
+    internal void Update(int segments, bool fall, double speed, double elapsed, bool peakRow, double hold, double peakSpeed)
     {
         foreach (var source in Sources) source.Refresh();
         double target = Math.Clamp((Signal.NumberValue + Offset.NumberValue) / Amplitude.NumberValue, 0, 1);
         Level = !fall || target >= Level ? target : Math.Max(target, Level - speed * elapsed / segments);
+        if (!peakRow || Level >= Peak) { Peak = Level; _peakAge = 0; return; }
+        _peakAge += elapsed;
+        if (_peakAge > hold) Peak = Math.Max(Level, Peak - peakSpeed * elapsed / segments);
     }
-    internal void Reset() => Level = 0;
+    internal void Reset() { Level = 0; Peak = 0; _peakAge = 0; }
     internal sealed record Settings(LedBarSource.SourceSettings Name, LedBarSource.SourceSettings Color, LedBarSource.SourceSettings Signal, LedBarSource.SourceSettings Offset, LedBarSource.SourceSettings Amplitude, LedBarSource.SourceSettings? ShowName = null);
     internal Settings Save() => new(Name.Save(), Color.Save(), Signal.Save(), Offset.Save(), Amplitude.Save(), ShowName.Save());
     internal static LedBarChannel Restore(Settings? settings, IVariableHandler vars, Action changed)

@@ -13,6 +13,7 @@
                     IsEnabled="{Binding Bindings[IsEnabled].Effective}" IsSelected="{Binding Bindings[IsSelected].Effective}" HasError="{Binding Bindings[HasError].Effective}"
                     Minimum="{Binding EffectiveMinimum}" Maximum="{Binding EffectiveMaximum}" Value="{Binding Value, Mode=TwoWay}" Step="{Binding EffectiveStep}"
                     ShowScale="{Binding EffectiveShowScale}" ScaleSteps="{Binding EffectiveScaleSteps}" NeedleColor="{Binding EffectiveNeedleColor}" ScaleColor="{Binding EffectiveScaleColor}"
+                    ClockfaceColor="{Binding EffectiveClockfaceColor}" NeedleBrush="{Binding Bindings[NeedleColor].EffectiveBrush}" ScaleBrush="{Binding Bindings[ScaleColor].EffectiveBrush}" ClockfaceBrush="{Binding Bindings[ClockfaceColor].EffectiveBrush}"
                     Center="{Binding EffectiveCenter}" ReturnToCenter="{Binding EffectiveReturnToCenter}" ReturnSpeed="{Binding EffectiveReturnSpeed}"
                     MinimumAngle="{Binding EffectiveMinimumAngle}" MaximumAngle="{Binding EffectiveMaximumAngle}" />
 </UserControl>

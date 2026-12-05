@@ -377,7 +377,9 @@ public partial class MainWindow : Window
     private void GridDrop_Requested(object? sender, GridDropRequest e)
     {
         if (DataContext is not MainWindowViewModel viewModel) return;
-        e.Succeeded = viewModel.DropOnGrid(e.Data, e.Target, e.Row, e.Column, e.Copy);
+        e.Succeeded = e.Cell is not null
+            ? viewModel.DropOnCell(e.Data, e.Target, e.Cell, e.Copy)
+            : viewModel.DropOnGrid(e.Data, e.Target, e.Row, e.Column, e.Copy);
         e.Handled = true;
     }
 

@@ -35,6 +35,10 @@ public class PotMeter : BaseControl
     public static readonly DependencyProperty ScaleStepsProperty = DependencyProperty.Register(nameof(ScaleSteps), typeof(int), typeof(PotMeter), new PropertyMetadata(10, OnDialChanged), value => value is int steps && steps is >= 1 and <= 50);
     public static readonly DependencyProperty NeedleColorProperty = DependencyProperty.Register(nameof(NeedleColor), typeof(Color), typeof(PotMeter), new PropertyMetadata(Colors.Red, OnDialChanged));
     public static readonly DependencyProperty ScaleColorProperty = DependencyProperty.Register(nameof(ScaleColor), typeof(Color), typeof(PotMeter), new PropertyMetadata(Colors.Black, OnDialChanged));
+    public static readonly DependencyProperty ClockfaceColorProperty = DependencyProperty.Register(nameof(ClockfaceColor), typeof(Color), typeof(PotMeter), new PropertyMetadata(Colors.Transparent, OnDialChanged));
+    public static readonly DependencyProperty NeedleBrushProperty = DependencyProperty.Register(nameof(NeedleBrush), typeof(Brush), typeof(PotMeter), new PropertyMetadata(null, OnDialChanged));
+    public static readonly DependencyProperty ScaleBrushProperty = DependencyProperty.Register(nameof(ScaleBrush), typeof(Brush), typeof(PotMeter), new PropertyMetadata(null, OnDialChanged));
+    public static readonly DependencyProperty ClockfaceBrushProperty = DependencyProperty.Register(nameof(ClockfaceBrush), typeof(Brush), typeof(PotMeter), new PropertyMetadata(null, OnDialChanged));
 
     public static readonly DependencyProperty CenterProperty = DependencyProperty.Register(nameof(Center), typeof(double), typeof(PotMeter), new PropertyMetadata(50d), IsFinite);
     public static readonly DependencyProperty ReturnToCenterProperty = DependencyProperty.Register(nameof(ReturnToCenter), typeof(bool), typeof(PotMeter), new PropertyMetadata(false, OnReturnChanged));
@@ -90,6 +94,14 @@ public class PotMeter : BaseControl
     public int ScaleSteps { get => (int)GetValue(ScaleStepsProperty); set => SetValue(ScaleStepsProperty, value); }
     public Color NeedleColor { get => (Color)GetValue(NeedleColorProperty); set => SetValue(NeedleColorProperty, value); }
     public Color ScaleColor { get => (Color)GetValue(ScaleColorProperty); set => SetValue(ScaleColorProperty, value); }
+    /// <summary>Fill of the dial face; transparent by default.</summary>
+    public Color ClockfaceColor { get => (Color)GetValue(ClockfaceColorProperty); set => SetValue(ClockfaceColorProperty, value); }
+    /// <summary>Brush that replaces <see cref="NeedleColor"/> when set.</summary>
+    public Brush? NeedleBrush { get => (Brush?)GetValue(NeedleBrushProperty); set => SetValue(NeedleBrushProperty, value); }
+    /// <summary>Brush that replaces <see cref="ScaleColor"/> when set.</summary>
+    public Brush? ScaleBrush { get => (Brush?)GetValue(ScaleBrushProperty); set => SetValue(ScaleBrushProperty, value); }
+    /// <summary>Brush that replaces <see cref="ClockfaceColor"/> when set.</summary>
+    public Brush? ClockfaceBrush { get => (Brush?)GetValue(ClockfaceBrushProperty); set => SetValue(ClockfaceBrushProperty, value); }
 
     public PotMeter()
     {
@@ -223,10 +235,10 @@ public class PotMeter : BaseControl
                 var radians = angle * Math.PI / 180;
                 return new(center.X + Math.Sin(radians) * radius * fraction, center.Y - Math.Cos(radians) * radius * fraction);
             }
-            var scalePen = new Pen(new SolidColorBrush(owner.ScaleColor), 1);
+            var scalePen = new Pen(owner.ScaleBrush ?? new SolidColorBrush(owner.ScaleColor), 1);
             var start = owner.StartAngle;
             var sweep = owner.Sweep;
-            dc.DrawEllipse(null, scalePen, center, radius, radius);
+            dc.DrawEllipse(owner.ClockfaceBrush ?? new SolidColorBrush(owner.ClockfaceColor), scalePen, center, radius, radius);
             if (owner.ShowScale)
             {
                 var steps = Math.Max(1, owner.ScaleSteps);
@@ -241,7 +253,7 @@ public class PotMeter : BaseControl
             var fraction = range <= 0 ? 0 : double.IsFinite(range)
                 ? (owner.Value - owner.Minimum) / range
                 : (owner.Value / 2 - owner.Minimum / 2) / (owner.Maximum / 2 - owner.Minimum / 2);
-            var needleBrush = new SolidColorBrush(owner.NeedleColor);
+            var needleBrush = owner.NeedleBrush ?? new SolidColorBrush(owner.NeedleColor);
             dc.DrawLine(new Pen(needleBrush, 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, center, PointAt(start + Math.Clamp(fraction, 0, 1) * sweep, .75));
             dc.DrawEllipse(needleBrush, null, center, 4, 4);
             if (owner.IsKeyboardFocused)

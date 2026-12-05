@@ -1,0 +1,150 @@
+<UserControl x:Class="GridControl.GridDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:GridControl"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker">
+    <UserControl.Resources>
+        <controls:PropertySourceVisibilityConverter x:Key="SourceVisibility" />
+        <Style x:Key="ValidationMessage" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="Firebrick" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers>
+        </Style>
+        <Style x:Key="SourceBase" TargetType="controls:PropertyValueSelector">
+            <Setter Property="Variables" Value="{Binding Binding.Variables}" />
+            <Setter Property="PropertyName" Value="{Binding Binding.PropertyName, Mode=TwoWay}" />
+            <Setter Property="HideDirectEditor" Value="True" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="NumberSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Number" />
+            <Setter Property="LiteralValue" Value="0" />
+        </Style>
+        <Style x:Key="BooleanSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Boolean" />
+            <Setter Property="LiteralValue" Value="false" />
+        </Style>
+        <Style x:Key="StringSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="String" />
+            <Setter Property="LiteralValue" Value="" />
+        </Style>
+        <Style x:Key="ColorSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="ColorOrBrush" />
+            <Setter Property="LiteralValue" Value="#FF000000" />
+        </Style>
+        <Style x:Key="ValueEditor" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="110" />
+            <Setter Property="Margin" Value="8,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+
+        <DataTemplate DataType="{x:Type local:GridTextField}">
+            <StackPanel>
+                <TextBlock Text="{Binding Label}" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <controls:PropertyValueSelector Style="{StaticResource NumberSource}" AutomationProperties.Name="{Binding Label, StringFormat={}{0} source}" />
+                    <TextBox Style="{StaticResource ValueEditor}" Visibility="{Binding Binding.PropertyName, Converter={StaticResource SourceVisibility}}"
+                             Text="{Binding Text, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Binding.Status}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:GridChoiceField}">
+            <StackPanel>
+                <TextBlock Text="{Binding Label}" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <controls:PropertyValueSelector Style="{StaticResource StringSource}" AutomationProperties.Name="{Binding Label, StringFormat={}{0} source}" />
+                    <ComboBox Grid.Column="1" Width="110" Margin="8,2,0,0" VerticalAlignment="Top" Visibility="{Binding Binding.PropertyName, Converter={StaticResource SourceVisibility}}"
+                              ItemsSource="{Binding Choices}" SelectedItem="{Binding Value, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Binding.Status}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:GridBoolField}">
+            <StackPanel>
+                <TextBlock Text="{Binding Label}" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <controls:PropertyValueSelector Style="{StaticResource BooleanSource}" AutomationProperties.Name="{Binding Label, StringFormat={}{0} source}" />
+                    <CheckBox Grid.Column="1" Margin="8,6,0,0" VerticalAlignment="Top" Visibility="{Binding Binding.PropertyName, Converter={StaticResource SourceVisibility}}"
+                              IsChecked="{Binding Value, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Binding.Status}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type local:GridColorField}">
+            <StackPanel>
+                <TextBlock Text="{Binding Label}" />
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <controls:PropertyValueSelector Style="{StaticResource ColorSource}" AutomationProperties.Name="{Binding Label, StringFormat={}{0} source}" />
+                    <controls:SingleColorPicker Grid.Column="1" Width="80" Height="24" Margin="8,2,0,0" VerticalAlignment="Top" Visibility="{Binding Binding.PropertyName, Converter={StaticResource SourceVisibility}}"
+                                                colorpicker:PickerControlBase.SelectedColor="{Binding Value, Mode=TwoWay}" />
+                </Grid>
+                <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Binding.Status}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="8">
+            <TextBlock Text="Name" />
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <controls:BaseControlDetails />
+            <Expander Header="Grid" IsExpanded="True">
+                <ItemsControl Margin="8,2,0,4" ItemsSource="{Binding GridFields}" Focusable="False" />
+            </Expander>
+            <Expander Header="Row heights (blank = content, a number, Auto or 2*)">
+                <ItemsControl Margin="8,2,0,4" ItemsSource="{Binding RowTracks}" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate><ContentControl Content="{Binding Field}" Focusable="False" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+            <Expander Header="Column widths (blank = content, a number, Auto or 2*)">
+                <ItemsControl Margin="8,2,0,4" ItemsSource="{Binding ColumnTracks}" Focusable="False">
+                    <ItemsControl.ItemTemplate><DataTemplate><ContentControl Content="{Binding Field}" Focusable="False" /></DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </Expander>
+            <Expander Header="Cells (sorted by row, then column)" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <Button Content="Add cell" HorizontalAlignment="Left" Command="{Binding AddCellCommand}" Margin="0,2,0,4" />
+                    <ItemsControl ItemsSource="{Binding Cells}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Expander Margin="0,2,0,2">
+                                    <Expander.Header>
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                            <Button Content="Remove" Margin="8,0,0,0" Padding="6,0"
+                                                    Command="{Binding DataContext.RemoveCellCommand, RelativeSource={RelativeSource AncestorType=local:GridDetails}}" CommandParameter="{Binding}" />
+                                        </StackPanel>
+                                    </Expander.Header>
+                                    <ItemsControl Margin="8,2,0,4" ItemsSource="{Binding Fields}" Focusable="False" />
+                                </Expander>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+            <Expander Header="Controls in cells" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Add controls as children of this item in the tree, then choose their cell here. Controls in one cell follow the tree order." TextWrapping="Wrap" Opacity="0.7" />
+                    <ItemsControl ItemsSource="{Binding Assignments}" Focusable="False">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,4,0,0">
+                                    <TextBlock Text="{Binding Node.Name}" TextTrimming="CharacterEllipsis" />
+                                    <ComboBox ItemsSource="{Binding DataContext.Cells, RelativeSource={RelativeSource AncestorType=local:GridDetails}}"
+                                              SelectedItem="{Binding Cell, Mode=TwoWay}" DisplayMemberPath="Label" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

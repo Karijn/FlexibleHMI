@@ -30,6 +30,17 @@ public sealed class GridDropRequest : RoutedEventArgs
     public bool Copy { get; }
     /// <summary>Whether the host completed the operation.</summary>
     public bool Succeeded { get; set; }
+    /// <summary>The destination cell when the grid addresses cells by identity instead of row and column.</summary>
+    public object? Cell { get; init; }
+}
+
+/// <summary>A container whose cells hold any number of children and accept drops directly.</summary>
+public interface ICellDropTarget
+{
+    /// <summary>Checks whether the cell belongs to this container.</summary>
+    bool ContainsCell(object cell);
+    /// <summary>Puts a child of the container into a cell, after the controls already there.</summary>
+    void PlaceInCell(TreeItemNode child, object cell);
 }
 
 /// <summary>Allows the host to position an item after it has been added to a grid.</summary>

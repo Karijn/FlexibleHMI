@@ -39,7 +39,7 @@ public sealed class AddInRegistrator : IAddInRegistrator
     private static void Register<T>(IServiceCollection services, string key, string title, Func<IVariableHandler, T> create) where T : InputViewModelBase
     {
         services.AddKeyedTransient<TreeItemOption>(key, (provider, _) =>
-            new TreeItemOption(key, title, "Inputs", "Property-bound input control", TreeItemOption.CreateDiamondImage(Colors.SteelBlue), provider));
+            new TreeItemOption(key, title, "OLD-Inputs", "Property-bound input control", TreeItemOption.CreateDiamondImage(Colors.SteelBlue), provider));
         services.AddKeyedTransient<TreeItemNode>(key, (provider, _) => create(provider.GetRequiredService<IVariableHandler>()));
     }
 

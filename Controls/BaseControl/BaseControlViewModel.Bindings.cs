@@ -65,6 +65,9 @@ public partial class BaseControlViewModel
         return binding;
     }
 
+    /// <summary>Creates a binding that is not part of <see cref="Bindings"/>; the derived control saves and resolves it itself.</summary>
+    protected BaseControlVariabeleBinding CreateUnregisteredBinding(string name, BaseControlVariabeleKind kind, Func<object> literal) => new(this, name, kind, literal);
+
     protected internal virtual void BindingResolved(string name)
     {
         if (name.StartsWith("Margin", StringComparison.Ordinal)) OnPropertyChanged(nameof(EffectiveMargin));

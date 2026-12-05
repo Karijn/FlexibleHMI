@@ -25,7 +25,7 @@
             <Setter Property="LiteralValue" Value="false" />
         </Style>
         <Style x:Key="ColorSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
-            <Setter Property="Kind" Value="Color" />
+            <Setter Property="Kind" Value="ColorOrBrush" />
             <Setter Property="LiteralValue" Value="#FF000000" />
         </Style>
         <Style x:Key="ValueEditor" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
@@ -111,6 +111,13 @@
                         <controls:SingleColorPicker x:Name="ScaleColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[ScaleColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding ScaleColor, Mode=TwoWay}" />
                     </Grid>
                     <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ScaleColor].Status}" />
+                    <TextBlock Text="Clockface color" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="ClockfaceColorSource" Style="{StaticResource ColorSource}" LiteralValue="#00FFFFFF" PropertyName="{Binding Bindings[ClockfaceColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Clockface color source" />
+                        <controls:SingleColorPicker x:Name="ClockfaceColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[ClockfaceColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding ClockfaceColor, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ClockfaceColor].Status}" />
                     <TextBlock Text="Center value" />
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>

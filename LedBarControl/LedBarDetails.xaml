@@ -24,6 +24,15 @@
                     <TextBlock Text="Fall speed (segments per second)" />
                     <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding FallSpeed.PropertyName, Mode=TwoWay}" LiteralValue="{Binding FallSpeed.Text, Mode=TwoWay}" />
                     <TextBlock Style="{StaticResource Status}" Text="{Binding FallSpeed.Status}" />
+                    <TextBlock Text="Falling peak row" />
+                    <controls:PropertyValueSelector Kind="Boolean" Variables="{Binding Variables}" PropertyName="{Binding PeakRow.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakRow.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding PeakRow.Status}" />
+                    <TextBlock Text="Peak hold time (seconds)" />
+                    <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding PeakHold.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakHold.Text, Mode=TwoWay}" />
+                    <TextBlock Style="{StaticResource Status}" Text="{Binding PeakHold.Status}" />
+                                        <TextBlock Text="Peak fall speed (segments per second)" />
+                                        <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding Variables}" PropertyName="{Binding PeakFallSpeed.PropertyName, Mode=TwoWay}" LiteralValue="{Binding PeakFallSpeed.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding PeakFallSpeed.Status}" />
                 </StackPanel>
             </Expander>
             <Expander Header="Channels" IsExpanded="True">

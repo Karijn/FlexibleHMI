@@ -23,6 +23,7 @@
     <ProjectReference Include="..\FormattedTextControl\FormattedTextControl.csproj" />
     <ProjectReference Include="..\SevenSegmentControl\SevenSegmentControl.csproj" />
     <ProjectReference Include="..\JoystickControl\JoystickControl.csproj" />
+    <ProjectReference Include="..\GridControl\GridControl.csproj" />
     <ProjectReference Include="..\OscilloscopeControl\OscilloscopeControl.csproj" />
     <ProjectReference Include="..\XYScopeControl\XYScopeControl.csproj" />
     <ProjectReference Include="..\PotmeterControl\PotmeterControl.csproj" />

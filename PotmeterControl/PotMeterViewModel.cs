@@ -20,7 +20,7 @@ public sealed class PotMeterViewModel : BaseControlViewModel
     private double _center = 50, _returnSpeed = 100, _minimumAngle = 225, _maximumAngle = 135;
     private bool _returnToCenter;
     private int _scaleSteps = 10;
-    private Color _needleColor = Colors.Red, _scaleColor = Colors.Black;
+    private Color _needleColor = Colors.Red, _scaleColor = Colors.Black, _clockfaceColor = Colors.Transparent;
     private string _valueProperty = "";
     private string _status = "";
 
@@ -36,8 +36,9 @@ public sealed class PotMeterViewModel : BaseControlViewModel
         AddBinding(nameof(Step), BaseControlVariabeleKind.Number, () => Step);
         AddBinding(nameof(ShowScale), BaseControlVariabeleKind.Boolean, () => ShowScale);
         AddBinding(nameof(ScaleSteps), BaseControlVariabeleKind.Number, () => ScaleSteps);
-        AddBinding(nameof(NeedleColor), BaseControlVariabeleKind.Color, () => NeedleColor);
-        AddBinding(nameof(ScaleColor), BaseControlVariabeleKind.Color, () => ScaleColor);
+        AddBinding(nameof(NeedleColor), BaseControlVariabeleKind.ColorOrBrush, () => NeedleColor);
+        AddBinding(nameof(ScaleColor), BaseControlVariabeleKind.ColorOrBrush, () => ScaleColor);
+        AddBinding(nameof(ClockfaceColor), BaseControlVariabeleKind.ColorOrBrush, () => ClockfaceColor);
         AddBinding(nameof(Center), BaseControlVariabeleKind.Signed, () => Center);
         AddBinding(nameof(ReturnToCenter), BaseControlVariabeleKind.Boolean, () => ReturnToCenter);
         AddBinding(nameof(ReturnSpeed), BaseControlVariabeleKind.Number, () => ReturnSpeed);
@@ -59,6 +60,7 @@ public sealed class PotMeterViewModel : BaseControlViewModel
     public int EffectiveScaleSteps => (int)Math.Clamp(Math.Round(Number(nameof(ScaleSteps), _scaleSteps)), 1, 50);
     public Color EffectiveNeedleColor => Bindings[nameof(NeedleColor)].Effective is Color color ? color : _needleColor;
     public Color EffectiveScaleColor => Bindings[nameof(ScaleColor)].Effective is Color color ? color : _scaleColor;
+    public Color EffectiveClockfaceColor => Bindings[nameof(ClockfaceColor)].Effective is Color color ? color : _clockfaceColor;
 
     protected override void BindingResolved(string name)
     {
@@ -72,6 +74,7 @@ public sealed class PotMeterViewModel : BaseControlViewModel
             case nameof(ScaleSteps): OnPropertyChanged(nameof(EffectiveScaleSteps)); break;
             case nameof(NeedleColor): OnPropertyChanged(nameof(EffectiveNeedleColor)); break;
             case nameof(ScaleColor): OnPropertyChanged(nameof(EffectiveScaleColor)); break;
+            case nameof(ClockfaceColor): OnPropertyChanged(nameof(EffectiveClockfaceColor)); break;
             case nameof(Center): OnPropertyChanged(nameof(EffectiveCenter)); break;
             case nameof(ReturnToCenter): OnPropertyChanged(nameof(EffectiveReturnToCenter)); break;
             case nameof(ReturnSpeed): OnPropertyChanged(nameof(EffectiveReturnSpeed)); break;
@@ -100,6 +103,7 @@ public sealed class PotMeterViewModel : BaseControlViewModel
     public double EffectiveReturnSpeed { get { var speed = Number(nameof(ReturnSpeed), _returnSpeed); return speed > 0 ? speed : _returnSpeed; } }
     public Color NeedleColor { get => _needleColor; set { if (SetProperty(ref _needleColor, value)) RaiseDocumentDataChanged(); } }
     public Color ScaleColor { get => _scaleColor; set { if (SetProperty(ref _scaleColor, value)) RaiseDocumentDataChanged(); } }
+    public Color ClockfaceColor { get => _clockfaceColor; set { if (SetProperty(ref _clockfaceColor, value)) RaiseDocumentDataChanged(); } }
     public string ValueProperty
     {
         get => _valueProperty;
@@ -178,30 +182,31 @@ public sealed class PotMeterViewModel : BaseControlViewModel
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }
 
-    private sealed record Settings(JsonElement Base, double Minimum, double Maximum, double Value, double Step, bool ShowScale, int ScaleSteps, string NeedleColor, string ScaleColor, string ValueProperty, double Center = 50, bool ReturnToCenter = false, double ReturnSpeed = 100, double MinimumAngle = 225, double MaximumAngle = 135);
-    public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), Minimum, Maximum, _value, Step, ShowScale, ScaleSteps, NeedleColor.ToString(), ScaleColor.ToString(), ValueProperty, Center, ReturnToCenter, ReturnSpeed, MinimumAngle, MaximumAngle));
+    private sealed record Settings(JsonElement Base, double Minimum, double Maximum, double Value, double Step, bool ShowScale, int ScaleSteps, string NeedleColor, string ScaleColor, string ValueProperty, double Center = 50, bool ReturnToCenter = false, double ReturnSpeed = 100, double MinimumAngle = 225, double MaximumAngle = 135, string? ClockfaceColor = null);
+    public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), Minimum, Maximum, _value, Step, ShowScale, ScaleSteps, NeedleColor.ToString(), ScaleColor.ToString(), ValueProperty, Center, ReturnToCenter, ReturnSpeed, MinimumAngle, MaximumAngle, ClockfaceColor.ToString()));
     public override void LoadDocumentData(JsonElement data)
     {
         var saved = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid PotMeter settings.");
         if (saved.Base.ValueKind != JsonValueKind.Object || !double.IsFinite(saved.Minimum) || !double.IsFinite(saved.Maximum) || saved.Minimum >= saved.Maximum || !double.IsFinite(saved.Value) || !double.IsFinite(saved.Step) || saved.Step <= 0 || saved.ScaleSteps is < 1 or > 50 || saved.ValueProperty is null || string.IsNullOrWhiteSpace(saved.NeedleColor) || string.IsNullOrWhiteSpace(saved.ScaleColor))
             throw new InvalidDataException("Invalid PotMeter range or settings.");
-        Color needle, scale;
+        Color needle, scale, clockface = Colors.Transparent;
         try
         {
             needle = (Color)ColorConverter.ConvertFromString(saved.NeedleColor);
             scale = (Color)ColorConverter.ConvertFromString(saved.ScaleColor);
+            if (saved.ClockfaceColor is not null) clockface = (Color)ColorConverter.ConvertFromString(saved.ClockfaceColor);
         }
         catch (Exception ex) when (ex is ArgumentException or FormatException or NotSupportedException) { throw new InvalidDataException("Invalid PotMeter color.", ex); }
         base.LoadDocumentData(saved.Base);
         _minimum = saved.Minimum; _maximum = saved.Maximum; _value = saved.Value; _step = saved.Step;
-        _showScale = saved.ShowScale; _scaleSteps = saved.ScaleSteps; _needleColor = needle; _scaleColor = scale; _valueProperty = saved.ValueProperty.Trim();
+        _showScale = saved.ShowScale; _scaleSteps = saved.ScaleSteps; _needleColor = needle; _scaleColor = scale; _clockfaceColor = clockface; _valueProperty = saved.ValueProperty.Trim();
         _center = double.IsFinite(saved.Center) ? saved.Center : 50; _returnToCenter = saved.ReturnToCenter; _returnSpeed = double.IsFinite(saved.ReturnSpeed) && saved.ReturnSpeed > 0 ? saved.ReturnSpeed : 100;
         OnPropertyChanged(nameof(Center)); OnPropertyChanged(nameof(ReturnToCenter)); OnPropertyChanged(nameof(ReturnSpeed));
         _minimumAngle = saved.MinimumAngle is >= 0 and <= 360 ? saved.MinimumAngle : 225; _maximumAngle = saved.MaximumAngle is >= 0 and <= 360 ? saved.MaximumAngle : 135;
         OnPropertyChanged(nameof(MinimumAngle)); OnPropertyChanged(nameof(MaximumAngle));
         OnPropertyChanged(nameof(Minimum)); OnPropertyChanged(nameof(Maximum)); OnPropertyChanged(nameof(Step));
         OnPropertyChanged(nameof(ShowScale)); OnPropertyChanged(nameof(ScaleSteps)); OnPropertyChanged(nameof(NeedleColor));
-        OnPropertyChanged(nameof(ScaleColor)); OnPropertyChanged(nameof(ValueProperty)); NotifyValue();
+        OnPropertyChanged(nameof(ScaleColor)); OnPropertyChanged(nameof(ClockfaceColor)); OnPropertyChanged(nameof(ValueProperty)); NotifyValue();
     }
     public override TreeItemNode Copy()
     {
