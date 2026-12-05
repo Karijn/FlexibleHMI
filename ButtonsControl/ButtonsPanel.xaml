@@ -1,4 +1,4 @@
-<UserControl x:Class="ButtonsControl.ButtonsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ButtonsControl" xmlns:converters="clr-namespace:Controls.Converters;assembly=Controls">
+<UserControl x:Class="ButtonsControl.ButtonsPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:ButtonsControl" xmlns:converters="clr-namespace:Controls.Converters;assembly=Controls" xmlns:layout="clr-namespace:Controls.Layout;assembly=Controls">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="Visible" />
         <converters:ColorBrushConverter x:Key="Brush" />
@@ -33,7 +33,7 @@
         </Style>
     </UserControl.Resources>
     <ItemsControl ItemsSource="{Binding Channels}">
-        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><layout:ColumnGrid Columns="{Binding EffectiveColumnCount}" FillDirection="{Binding FillDirection.Effective}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding IsActive, Converter={StaticResource Visible}}" /></Style></ItemsControl.ItemContainerStyle>
         <ItemsControl.ItemTemplate><DataTemplate>
             <Button Style="{StaticResource ChannelButton}" Command="{Binding PressCommand}" Background="{Binding Color.Effective, Converter={StaticResource Brush}}" Foreground="{Binding Color.Effective, Converter={StaticResource TextBrush}}" Margin="2" ToolTip="{Binding WriteStatus}">

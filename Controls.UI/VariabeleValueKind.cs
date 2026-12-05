@@ -20,5 +20,7 @@ public enum VariabeleValueKind
     /// <summary>A System.Drawing.Color value.</summary>
     Color,
     /// <summary>A Boolean, Integer or Double property with a numeric direct value.</summary>
-    NumberOrBoolean
+    NumberOrBoolean,
+    /// <summary>A Color or WPF Brush property, with a color direct value.</summary>
+    ColorOrBrush
 }

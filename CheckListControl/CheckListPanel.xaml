@@ -1,0 +1,72 @@
+<UserControl x:Class="CheckListControl.CheckListPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:CheckListControl" xmlns:converters="clr-namespace:Controls.Converters;assembly=Controls" xmlns:layout="clr-namespace:Controls.Layout;assembly=Controls">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="Visible" />
+        <converters:ColorBrushConverter x:Key="Brush" />
+        <converters:LedLensBrushConverter x:Key="LensBrush" />
+        <local:PositionAlignmentConverter x:Key="Align" />
+        <Style x:Key="CheckItem" TargetType="local:CheckItemToggle">
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Stretch" />
+            <Setter Property="Foreground" Value="{Binding UncheckedColor.Effective, Converter={StaticResource Brush}}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="local:CheckItemToggle">
+                        <Grid SnapsToDevicePixels="True" Background="Transparent">
+                            <Grid Margin="{TemplateBinding Padding}">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                <Grid MinWidth="32" Margin="0,0,6,0" VerticalAlignment="Center">
+                                    <Border x:Name="Box" Width="18" Height="18" CornerRadius="2" BorderThickness="1.5" BorderBrush="{TemplateBinding Foreground}">
+                                        <Grid>
+                                            <Path x:Name="BoxTick" Data="M3,9 L7,13 L15,4" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" Stretch="Uniform" Margin="2" />
+                                            <Path x:Name="BoxCross" Data="M3,3 L13,13 M13,3 L3,13" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed" Stretch="Uniform" Margin="3" />
+                                            <Border x:Name="BoxDash" Width="9" Height="2" CornerRadius="1" Background="{TemplateBinding Foreground}" Visibility="Collapsed" />
+                                        </Grid>
+                                    </Border>
+                                    <Path x:Name="Tick" Width="18" Height="18" Data="M3,9 L7,13 L15,4" Stroke="{TemplateBinding Foreground}" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Visibility="Collapsed" Stretch="Uniform" />
+                                    <Path x:Name="Cross" Width="14" Height="14" Data="M3,3 L13,13 M13,3 L3,13" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed" Stretch="Uniform" />
+                                    <Border x:Name="Dash" Width="12" Height="2" CornerRadius="1" Background="{TemplateBinding Foreground}" Visibility="Collapsed" />
+                                    <Ellipse x:Name="Led" Width="18" Height="18" Stroke="#66000000" StrokeThickness="1" Visibility="Collapsed">
+                                        <Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="{Binding UncheckedColor.Effective, Converter={StaticResource LensBrush}}" /><Style.Triggers><DataTrigger Binding="{Binding IsChecked}" Value="True"><Setter Property="Fill" Value="{Binding CheckedColor.Effective, Converter={StaticResource LensBrush}}" /></DataTrigger></Style.Triggers></Style></Ellipse.Style>
+                                    </Ellipse>
+                                    <TextBlock x:Name="StateText" Text="Off" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+                                    <TextBlock x:Name="CustomText" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" FontFamily="{Binding FontFamily.Effective}" FontSize="{Binding EffectiveFontSize}" MaxWidth="160" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
+                                        <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Text" Value="{Binding UncheckedText.Effective}" /><Style.Triggers><DataTrigger Binding="{Binding IsChecked}" Value="True"><Setter Property="Text" Value="{Binding CheckedText.Effective}" /></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                                <ContentPresenter Grid.Column="1" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                            </Grid>
+                            <Border x:Name="FocusOutline" Margin="1" BorderThickness="1" BorderBrush="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" Visibility="Collapsed" IsHitTestVisible="False" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True"><Setter TargetName="BoxTick" Property="Visibility" Value="Visible" /><Setter TargetName="StateText" Property="Text" Value="On" /></Trigger>
+                            <DataTrigger Binding="{Binding Indicator.Effective}" Value="Tick"><Setter TargetName="Box" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Indicator.Effective}" Value="Tick" /><Condition Binding="{Binding IsChecked}" Value="True" /></MultiDataTrigger.Conditions><Setter TargetName="Tick" Property="Visibility" Value="Visible" /></MultiDataTrigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Indicator.Effective}" Value="Tick" /><Condition Binding="{Binding IsChecked}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="Dash" Property="Visibility" Value="Visible" /></MultiDataTrigger>
+                            <DataTrigger Binding="{Binding Indicator.Effective}" Value="Tick/Cross"><Setter TargetName="Box" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Indicator.Effective}" Value="Tick/Cross" /><Condition Binding="{Binding IsChecked}" Value="True" /></MultiDataTrigger.Conditions><Setter TargetName="Tick" Property="Visibility" Value="Visible" /></MultiDataTrigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Indicator.Effective}" Value="Tick/Cross" /><Condition Binding="{Binding IsChecked}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="Cross" Property="Visibility" Value="Visible" /></MultiDataTrigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Indicator.Effective}" Value="Tick/Cross in a box" /><Condition Binding="{Binding IsChecked}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="BoxCross" Property="Visibility" Value="Visible" /></MultiDataTrigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Indicator.Effective}" Value="Tick/- in a box" /><Condition Binding="{Binding IsChecked}" Value="False" /></MultiDataTrigger.Conditions><Setter TargetName="BoxDash" Property="Visibility" Value="Visible" /></MultiDataTrigger>
+                            <DataTrigger Binding="{Binding Indicator.Effective}" Value="LED"><Setter TargetName="Box" Property="Visibility" Value="Collapsed" /><Setter TargetName="Led" Property="Visibility" Value="Visible" /></DataTrigger>
+                            <DataTrigger Binding="{Binding Indicator.Effective}" Value="OnOff"><Setter TargetName="Box" Property="Visibility" Value="Collapsed" /><Setter TargetName="StateText" Property="Visibility" Value="Visible" /></DataTrigger>
+                            <DataTrigger Binding="{Binding Indicator.Effective}" Value="CustomText"><Setter TargetName="Box" Property="Visibility" Value="Collapsed" /><Setter TargetName="CustomText" Property="Visibility" Value="Visible" /></DataTrigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="FocusOutline" Property="Visibility" Value="Visible" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.55" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{Binding CheckedColor.Effective, Converter={StaticResource Brush}}" /></Trigger></Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <ItemsControl ItemsSource="{Binding Items}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><layout:ColumnGrid Columns="{Binding EffectiveColumnCount}" FillDirection="{Binding FillDirection.Effective}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding IsActive, Converter={StaticResource Visible}}" /></Style></ItemsControl.ItemContainerStyle>
+        <ItemsControl.ItemTemplate><DataTemplate>
+            <local:CheckItemToggle Style="{StaticResource CheckItem}" Command="{Binding ToggleCommand}" IsChecked="{Binding IsChecked, Mode=OneWay}" Margin="2" ToolTip="{Binding WriteStatus}" AutomationProperties.Name="{Binding Name.Effective}">
+                <TextBlock Text="{Binding Name.Effective}" Margin="4,2" TextWrapping="Wrap" TextAlignment="{Binding DataContext.TextAlignment.Effective, RelativeSource={RelativeSource AncestorType={x:Type local:CheckListPanel}}, Converter={StaticResource Align}, ConverterParameter=T}" FontFamily="{Binding FontFamily.Effective}" FontSize="{Binding EffectiveFontSize}" HorizontalAlignment="{Binding TextPosition.Effective, Converter={StaticResource Align}, ConverterParameter=H}" VerticalAlignment="{Binding TextPosition.Effective, Converter={StaticResource Align}, ConverterParameter=V}" Foreground="{Binding Color.Effective, Converter={StaticResource Brush}}" />
+            </local:CheckItemToggle>
+        </DataTemplate></ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

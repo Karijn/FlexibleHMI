@@ -1,6 +1,7 @@
 using Controls.Interfaces;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Media;
 
 namespace Controls.UI;
@@ -33,6 +34,15 @@ public class BaseControl : UserControl
     public static readonly DependencyProperty SelectedBorderWidthProperty = DependencyProperty.Register(nameof(SelectedBorderWidth), typeof(double), typeof(BaseControl), new PropertyMetadata(2d), IsValidWidth);
     public static readonly DependencyProperty ErrorBorderWidthProperty = DependencyProperty.Register(nameof(ErrorBorderWidth), typeof(double), typeof(BaseControl), new PropertyMetadata(2d), IsValidWidth);
 
+    public static readonly DependencyProperty AppearanceBindingsProperty = DependencyProperty.Register(nameof(AppearanceBindings), typeof(IReadOnlyDictionary<string, BaseControlVariabeleBinding>), typeof(BaseControl), new PropertyMetadata(null, OnAppearanceBindingsChanged));
+    public static readonly DependencyProperty TitleBrushProperty = RegisterBrush(nameof(TitleBrush));
+    public static readonly DependencyProperty SubTitleBrushProperty = RegisterBrush(nameof(SubTitleBrush));
+    public static readonly DependencyProperty BackgroundBrushProperty = RegisterBrush(nameof(BackgroundBrush));
+    public static readonly DependencyProperty DisabledBackgroundBrushProperty = RegisterBrush(nameof(DisabledBackgroundBrush));
+    public static readonly DependencyProperty BorderBrushOverrideProperty = RegisterBrush(nameof(BorderBrushOverride));
+    public static readonly DependencyProperty SelectedBorderBrushProperty = RegisterBrush(nameof(SelectedBorderBrush));
+    public static readonly DependencyProperty ErrorBorderBrushProperty = RegisterBrush(nameof(ErrorBorderBrush));
+
     public bool KeepAspectRatio { get => (bool)GetValue(KeepAspectRatioProperty); set => SetValue(KeepAspectRatioProperty, value); }
     public string Title { get => (string)GetValue(TitleProperty); set => SetValue(TitleProperty, value); }
     public FontFamily TitleFont { get => (FontFamily)GetValue(TitleFontProperty); set => SetValue(TitleFontProperty, value); }
@@ -55,6 +65,35 @@ public class BaseControl : UserControl
     public bool HasError { get => (bool)GetValue(HasErrorProperty); set => SetValue(HasErrorProperty, value); }
     public double SelectedBorderWidth { get => (double)GetValue(SelectedBorderWidthProperty); set => SetValue(SelectedBorderWidthProperty, value); }
     public double ErrorBorderWidth { get => (double)GetValue(ErrorBorderWidthProperty); set => SetValue(ErrorBorderWidthProperty, value); }
+
+    public IReadOnlyDictionary<string, BaseControlVariabeleBinding>? AppearanceBindings { get => (IReadOnlyDictionary<string, BaseControlVariabeleBinding>?)GetValue(AppearanceBindingsProperty); set => SetValue(AppearanceBindingsProperty, value); }
+    public Brush? TitleBrush { get => (Brush?)GetValue(TitleBrushProperty); set => SetValue(TitleBrushProperty, value); }
+    public Brush? SubTitleBrush { get => (Brush?)GetValue(SubTitleBrushProperty); set => SetValue(SubTitleBrushProperty, value); }
+    public Brush? BackgroundBrush { get => (Brush?)GetValue(BackgroundBrushProperty); set => SetValue(BackgroundBrushProperty, value); }
+    public Brush? DisabledBackgroundBrush { get => (Brush?)GetValue(DisabledBackgroundBrushProperty); set => SetValue(DisabledBackgroundBrushProperty, value); }
+    public Brush? BorderBrushOverride { get => (Brush?)GetValue(BorderBrushOverrideProperty); set => SetValue(BorderBrushOverrideProperty, value); }
+    public Brush? SelectedBorderBrush { get => (Brush?)GetValue(SelectedBorderBrushProperty); set => SetValue(SelectedBorderBrushProperty, value); }
+    public Brush? ErrorBorderBrush { get => (Brush?)GetValue(ErrorBorderBrushProperty); set => SetValue(ErrorBorderBrushProperty, value); }
+
+    private static DependencyProperty RegisterBrush(string name) => DependencyProperty.Register(name, typeof(Brush), typeof(BaseControl), new PropertyMetadata(null));
+
+    private static void OnAppearanceBindingsChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
+    {
+        var control = (BaseControl)target;
+        var bindings = (IReadOnlyDictionary<string, BaseControlVariabeleBinding>?)args.NewValue;
+        foreach (var (name, property) in new[]
+        {
+            (nameof(TitleColor), TitleBrushProperty), (nameof(SubTitleColor), SubTitleBrushProperty),
+            (nameof(BackgroundColor), BackgroundBrushProperty), (nameof(DisabledBackgroundColor), DisabledBackgroundBrushProperty),
+            (nameof(BorderColor), BorderBrushOverrideProperty), (nameof(SelectedBorderColor), SelectedBorderBrushProperty),
+            (nameof(ErrorBorderColor), ErrorBorderBrushProperty)
+        })
+        {
+            BindingOperations.ClearBinding(control, property);
+            if (bindings is not null && bindings.TryGetValue(name, out var source))
+                BindingOperations.SetBinding(control, property, new Binding(nameof(BaseControlVariabeleBinding.EffectiveBrush)) { Source = source });
+        }
+    }
 
     private static bool IsNotNull(object value) => value is not null;
     private static bool IsValidFontSize(object value) => double.IsFinite((double)value) && (double)value > 0;

@@ -377,6 +377,24 @@ internal static class Program
             Console.WriteLine("Variable grouping verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "brush-variables")
+        {
+            BrushVariableChecks.Run();
+            Console.WriteLine("Brush variable verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "calculator-gradients")
+        {
+            CalculatorGradientChecks.Run();
+            Console.WriteLine("Calculator gradient verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "base-control-brushes")
+        {
+            BaseControlBrushChecks.Run();
+            Console.WriteLine("Base control brush verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "grid-appearance")
         {
             GridAppearanceChecks.Run();

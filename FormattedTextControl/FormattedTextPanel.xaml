@@ -1,0 +1,14 @@
+<UserControl x:Class="FormattedTextControl.FormattedTextPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:converters="clr-namespace:Controls.Converters;assembly=Controls">
+    <UserControl.Resources>
+        <converters:ColorBrushConverter x:Key="Brush" />
+    </UserControl.Resources>
+    <ItemsControl ItemsSource="{Binding ActiveChannels}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <TextBlock Margin="2" Text="{Binding DisplayText}" TextWrapping="{Binding TextWrapping}" TextTrimming="CharacterEllipsis"
+                           FontFamily="{Binding Font.Effective}" FontSize="{Binding EffectiveFontSize}" FontWeight="{Binding FontWeight}" FontStyle="{Binding FontStyle}"
+                           Foreground="{Binding Color.Effective, Converter={StaticResource Brush}}" />
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

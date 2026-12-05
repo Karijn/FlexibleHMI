@@ -27,11 +27,13 @@ internal sealed class InputCaptionSource : ObservableObject
     public IEnumerable<string> PlacementChoices => Placements;
     public string Placement { get => _placement; set { if (!Placements.Contains(value, StringComparer.Ordinal)) throw new ArgumentException("Choose a valid caption placement.", nameof(value)); if (SetProperty(ref _placement, value)) Changed(); } }
     public string PlacementProperty { get => _placementProperty; set { if (SetProperty(ref _placementProperty, value?.Trim() ?? "")) Changed(); } }
+    private static string Compact(string? text) => (text ?? "").Replace(" ", "", StringComparison.Ordinal).Replace("_", "", StringComparison.Ordinal).Trim();
     private bool TryPlacement(out string? placement)
     {
         placement = null;
         if (!VariabeleBinding.TryGet<string>(_variables, PlacementProperty, out var value)) return false;
-        placement = Placements.FirstOrDefault(choice => string.Equals(choice, value?.Trim(), StringComparison.OrdinalIgnoreCase));
+        var compact = Compact(value);
+        placement = Placements.FirstOrDefault(choice => string.Equals(Compact(choice), compact, StringComparison.OrdinalIgnoreCase));
         return placement is not null;
     }
     public string EffectivePlacement => PlacementProperty.Length != 0 && TryPlacement(out var value) ? value! : Placement;

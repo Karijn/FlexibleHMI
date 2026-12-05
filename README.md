@@ -31,6 +31,7 @@ Properties are named values shared by the calculator, function generator, commun
 | DateTime | Date and time, for example `2026-11-23T17:49:32`. |
 | TimeSpan | Duration, for example `01:30:00`. |
 | Color | A color name such as `Red`, or hex such as `#FF0000` or `#80FF0000` (alpha, red, green, blue). Colors are displayed as `#AARRGGBB`. |
+| Brush | A solid, linear, or radial brush with editable gradient stops. |
 | Struct | A value of a named struct type, entered as a JSON object. |
 | Array | A typed array entered as a JSON array, for example `[1, 2, 3]`. |
 
@@ -135,6 +136,21 @@ The first example uses String output; the second uses Double or Integer output. 
 | `colorfromarray(value)`, `colorfromstruct(value)`, `colorfromjson(value)` | Convert JSON or JSON text to a Color. Arrays accept `[R,G,B]` or `[A,R,G,B]`; objects require R, G, B and accept optional A. Alpha defaults to 255. `colorfromjson` also accepts color strings. |
 
 Example: `colortostring(argb(128, 255, 0, 0))` produces `#80FF0000`. To store `colortoarray` as an Array output, create an Integer array destination first. For `colortostruct`, create a struct destination with Integer fields `A`, `R`, `G`, and `B`.
+
+### Brush and gradient functions
+
+Select **Brush** output to create a brush variabele or copy an existing Brush expression. Color arguments can be Color values, color names, or hex strings. Each gradient requires at least two color/offset pairs; offsets are finite numbers, with 0 and 1 representing the ends of the gradient. Additional pairs add stops.
+
+| Function | Description |
+| --- | --- |
+| `solidbrush(color)` | Create a solid brush. |
+| `lineargradient(mode,startX,startY,endX,endY,color,offset,color,offset,...)` | Create a linear gradient between two points. |
+| `lineargradientangle(mode,angle,centerX,centerY,length,color,offset,color,offset,...)` | Create a linear gradient centered at the given point with the specified length and direction. |
+| `radialgradient(mode,centerX,centerY,originX,originY,radiusX,radiusY,color,offset,color,offset,...)` | Create a radial gradient; radii must be nonnegative. |
+
+Use `'relative'` for percentage coordinates and lengths (100 spans the bounding box), or `'absolute'` for device-independent pixels. Direction is 0-360 degrees clockwise from the positive X axis; length must be positive. Relative angles are measured in percentage coordinates and can appear different on non-square controls. Stops use the same normalized offsets in both modes. Brush results are frozen and only solid, linear and radial brushes can be stored. Brush values cannot be compared or converted to text, Boolean, or JSON.
+
+Example: `lineargradientangle('relative', 90, 50, 50, 100, 'Red', 0, rgb(0,0,255), 1)` creates a top-to-bottom gradient.
 
 ## Function generator
 

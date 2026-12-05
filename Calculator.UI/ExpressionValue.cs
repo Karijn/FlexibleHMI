@@ -49,6 +49,12 @@ internal readonly record struct ExpressionValue
         Kind = ExpressionValueKind.Json;
     }
 
+    private ExpressionValue(System.Windows.Media.Brush brush)
+    {
+        Brush = brush;
+        Kind = ExpressionValueKind.Brush;
+    }
+
     public double Number { get; }
     public bool Boolean { get; }
     public string Text { get; } = string.Empty;
@@ -56,6 +62,7 @@ internal readonly record struct ExpressionValue
     public TimeSpan TimeSpan { get; }
     public Color Color { get; }
     public JsonElement Json { get; }
+    public System.Windows.Media.Brush? Brush { get; }
     public ExpressionValueKind Kind { get; }
 
     public bool IsNumber => Kind == ExpressionValueKind.Number;
@@ -65,6 +72,7 @@ internal readonly record struct ExpressionValue
     public bool IsTimeSpan => Kind == ExpressionValueKind.TimeSpan;
     public bool IsColor => Kind == ExpressionValueKind.Color;
     public bool IsJson => Kind == ExpressionValueKind.Json;
+    public bool IsBrush => Kind == ExpressionValueKind.Brush;
 
     public static ExpressionValue FromNumber(double number) => new(number);
     public static ExpressionValue FromBoolean(bool boolean) => new(boolean);
@@ -73,6 +81,7 @@ internal readonly record struct ExpressionValue
     public static ExpressionValue FromTimeSpan(TimeSpan timeSpan) => new(timeSpan);
     public static ExpressionValue FromColor(Color color) => new(color);
     public static ExpressionValue FromJson(JsonElement json) => new(json);
+    public static ExpressionValue FromBrush(System.Windows.Media.Brush brush) => new(brush);
 
     public double AsNumber()
     {
@@ -85,6 +94,7 @@ internal readonly record struct ExpressionValue
 
     public bool AsBoolean()
     {
+        if (IsBrush) throw new FormatException("A Brush cannot be converted to Boolean.");
         if (IsBoolean) return Boolean;
         if (IsNumber) return !double.IsNaN(Number) && !double.IsInfinity(Number) && Number != 0d;
         if (IsString) return !string.IsNullOrEmpty(Text);
@@ -111,6 +121,7 @@ internal readonly record struct ExpressionValue
         ExpressionValueKind.DateTime => DateTime.ToString("O", CultureInfo.InvariantCulture),
         ExpressionValueKind.TimeSpan => TimeSpan.ToString("c", CultureInfo.InvariantCulture),
         ExpressionValueKind.Color => ColorValue.Format(Color),
+        ExpressionValueKind.Brush => throw new FormatException("A Brush cannot be converted to text."),
         ExpressionValueKind.Json => Json.ValueKind switch
         {
             JsonValueKind.String => Json.GetString() ?? string.Empty,
@@ -132,5 +143,6 @@ internal enum ExpressionValueKind
     DateTime,
     TimeSpan,
     Color,
-    Json
+    Json,
+    Brush
 }

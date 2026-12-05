@@ -1,0 +1,19 @@
+<UserControl x:Class="SevenSegmentControl.SevenSegmentPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:SevenSegmentControl" xmlns:converters="clr-namespace:Controls.Converters;assembly=Controls">
+    <UserControl.Resources>
+        <converters:ColorBrushConverter x:Key="Brush" />
+    </UserControl.Resources>
+    <ItemsControl ItemsSource="{Binding ActiveChannels}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+            <DataTemplate>
+                <Grid Margin="2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MaxWidth="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,0,6,0">
+                        <TextBlock Text="{Binding Name.Effective}" FontSize="14" Foreground="{Binding Color.Effective, Converter={StaticResource Brush}}" />
+                    </Viewbox>
+                    <local:SevenSegmentDisplay Grid.Column="1" Value="{Binding EffectiveValue}" Digits="{Binding EffectiveDigits}" Decimals="{Binding EffectiveDecimals}" Thickness="{Binding Thickness}" IsItalic="{Binding IsItalic}" Color="{Binding Color.Effective, Converter={StaticResource Brush}}" />
+                </Grid>
+            </DataTemplate>
+        </ItemsControl.ItemTemplate>
+    </ItemsControl>
+</UserControl>

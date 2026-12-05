@@ -68,6 +68,10 @@ public sealed class VariableHandlerDocumentProperties : ITreeDocumentVariabeles
             {
                 properties.Add(new TreeDocumentVariabele(name, "Color", ColorValue.Format(color)));
             }
+            else if (_variableHandler.TryGet<System.Windows.Media.Brush>(name, out var brush) && brush is not null)
+            {
+                properties.Add(new TreeDocumentVariabele(name, "Brush", BrushValueSerializer.Serialize(brush)));
+            }
             else if (_variableHandler.TryGet<StructValue>(name, out var structure) && structure is not null)
             {
                 properties.Add(new TreeDocumentVariabele(
@@ -163,6 +167,7 @@ public sealed class VariableHandlerDocumentProperties : ITreeDocumentVariabeles
             "DateTime" when DateTime.TryParse(property.Value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var value) => value,
             "TimeSpan" when TimeSpan.TryParse(property.Value, CultureInfo.InvariantCulture, out var value) => value,
             "Color" when ColorValue.TryParse(property.Value, out var value) => value,
+            "Brush" => BrushValueSerializer.Deserialize(property.Value),
             _ => throw new InvalidDataException($"Property '{property.Name}' has an invalid or unsupported value.")
         };
     }

@@ -3,6 +3,50 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:grouping="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker">
+    <UserControl.Resources>
+        <controls:PropertySourceVisibilityConverter x:Key="SourceVisibility" />
+        <Style x:Key="ValidationMessage" TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+            <Setter Property="Foreground" Value="Firebrick" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers>
+        </Style>
+        <Style x:Key="SourceBase" TargetType="controls:PropertyValueSelector">
+            <Setter Property="Variables" Value="{Binding Variables}" />
+            <Setter Property="HideDirectEditor" Value="True" />
+            <Setter Property="Margin" Value="0,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="NumberSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Number" />
+            <Setter Property="LiteralValue" Value="0" />
+        </Style>
+        <Style x:Key="BooleanSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Boolean" />
+            <Setter Property="LiteralValue" Value="false" />
+        </Style>
+        <Style x:Key="ColorSource" TargetType="controls:PropertyValueSelector" BasedOn="{StaticResource SourceBase}">
+            <Setter Property="Kind" Value="Color" />
+            <Setter Property="LiteralValue" Value="#FF000000" />
+        </Style>
+        <Style x:Key="ValueEditor" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="110" />
+            <Setter Property="Margin" Value="8,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="FlagEditor" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Margin" Value="8,6,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+        <Style x:Key="ColorEditor" TargetType="controls:SingleColorPicker">
+            <Setter Property="Grid.Column" Value="1" />
+            <Setter Property="Width" Value="80" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Margin" Value="8,2,0,0" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+        </Style>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="8">
             <TextBlock Text="Name" />
@@ -10,24 +54,98 @@
             <controls:BaseControlDetails />
             <Expander Header="PotMeter" IsExpanded="True">
                 <StackPanel Margin="8,2,0,4">
-                    <TextBlock Text="Value property (optional)" />
-                    <ComboBox x:Name="ValuePropertyEditor" IsEditable="True" grouping:VariableGrouping.Source="{Binding NumericPropertyNames}" Text="{Binding ValueProperty, UpdateSourceTrigger=LostFocus}" />
-                    <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding Status}" />
                     <TextBlock Text="Value" />
-                    <TextBox Text="{Binding Value, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="ValuePropertyEditor" Style="{StaticResource NumberSource}" PropertyName="{Binding ValueProperty, Mode=TwoWay}" AutomationProperties.Name="Value source" />
+                        <TextBox x:Name="ValueEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding ValueProperty, Converter={StaticResource SourceVisibility}}" Text="{Binding Value, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Status}" />
+
                     <TextBlock Text="Minimum" />
-                    <TextBox Text="{Binding Minimum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="MinimumSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[Minimum].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Minimum source" />
+                        <TextBox x:Name="MinimumEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[Minimum].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Minimum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[Minimum].Status}" />
                     <TextBlock Text="Maximum" />
-                    <TextBox Text="{Binding Maximum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="MaximumSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[Maximum].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Maximum source" />
+                        <TextBox x:Name="MaximumEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[Maximum].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Maximum, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[Maximum].Status}" />
                     <TextBlock Text="Keyboard step" />
-                    <TextBox Text="{Binding Step, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-                    <CheckBox Content="Show scale" IsChecked="{Binding ShowScale}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="StepSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[Step].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Keyboard step source" />
+                        <TextBox x:Name="StepEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[Step].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Step, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[Step].Status}" />
+                    <TextBlock Text="Show scale" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="ShowScaleSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[ShowScale].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Show scale source" />
+                        <CheckBox x:Name="ShowScaleEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[ShowScale].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding ShowScale, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ShowScale].Status}" />
                     <TextBlock Text="Scale steps (1-50)" />
-                    <TextBox Text="{Binding ScaleSteps, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="ScaleStepsSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[ScaleSteps].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Scale steps source" />
+                        <TextBox x:Name="ScaleStepsEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[ScaleSteps].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding ScaleSteps, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ScaleSteps].Status}" />
                     <TextBlock Text="Needle color" />
-                    <controls:SingleColorPicker HorizontalAlignment="Left" colorpicker:PickerControlBase.SelectedColor="{Binding NeedleColor, Mode=TwoWay}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="NeedleColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[NeedleColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Needle color source" />
+                        <controls:SingleColorPicker x:Name="NeedleColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[NeedleColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding NeedleColor, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[NeedleColor].Status}" />
                     <TextBlock Text="Scale color" />
-                    <controls:SingleColorPicker HorizontalAlignment="Left" colorpicker:PickerControlBase.SelectedColor="{Binding ScaleColor, Mode=TwoWay}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="ScaleColorSource" Style="{StaticResource ColorSource}" PropertyName="{Binding Bindings[ScaleColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Scale color source" />
+                        <controls:SingleColorPicker x:Name="ScaleColorEditor" Style="{StaticResource ColorEditor}" Visibility="{Binding Bindings[ScaleColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding ScaleColor, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ScaleColor].Status}" />
+                    <TextBlock Text="Center value" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="CenterSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[Center].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Center source" />
+                        <TextBox x:Name="CenterEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[Center].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Center, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[Center].Status}" />
+                    <TextBlock Text="Return to center after dragging" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="ReturnToCenterSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[ReturnToCenter].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Return to center source" />
+                        <CheckBox x:Name="ReturnToCenterEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[ReturnToCenter].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding ReturnToCenter, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ReturnToCenter].Status}" />
+                    <TextBlock Text="Return speed (units/sec)" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="ReturnSpeedSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[ReturnSpeed].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Return speed source" />
+                        <TextBox x:Name="ReturnSpeedEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[ReturnSpeed].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding ReturnSpeed, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[ReturnSpeed].Status}" />
+                    <TextBlock Text="Minimum angle (0-360, clockwise from top)" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="MinimumAngleSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[MinimumAngle].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Minimum angle source" />
+                        <TextBox x:Name="MinimumAngleEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[MinimumAngle].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding MinimumAngle, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[MinimumAngle].Status}" />
+                    <TextBlock Text="Maximum angle (0-360, clockwise from top)" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector x:Name="MaximumAngleSource" Style="{StaticResource NumberSource}" PropertyName="{Binding Bindings[MaximumAngle].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Maximum angle source" />
+                        <TextBox x:Name="MaximumAngleEditor" Style="{StaticResource ValueEditor}" Visibility="{Binding Bindings[MaximumAngle].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding MaximumAngle, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                    </Grid>
+                    <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[MaximumAngle].Status}" />
                 </StackPanel>
             </Expander>
         </StackPanel>

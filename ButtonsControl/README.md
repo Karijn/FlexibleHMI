@@ -1,5 +1,7 @@
 # Buttons control
 
+The column count (1–32) can be entered directly or bound to a numeric Variable Manager property. Fill direction is `Horizontal` (across rows) or `Vertical` (down columns), and can be bound to a string variable (case-insensitive). The grid has equal-size cells and uses enough rows for the active buttons; unused cells remain at the end. Invalid bindings report a status and use the direct value. New and existing documents default to one column and horizontal fill.
+
 Add **Buttons** from the Controls group in the document tree. Its default size is 240 by 240; width and height can be changed independently using the Base Control settings. The optional grid-cell fit preserves the chosen aspect ratio.
 
 Buttons retain their configured color and show hover, pressed, keyboard-focus and disabled feedback. Label color is chosen for contrast against the button color, with translucent colors displayed over the system control background.

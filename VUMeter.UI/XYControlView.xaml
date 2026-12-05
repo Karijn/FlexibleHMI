@@ -16,15 +16,15 @@
             </Style.Triggers>
         </Style>
     </UserControl.Resources>
-    <Grid Margin="12">
+    <Grid Margin="12" IsEnabled="{Binding Bindings[IsEnabled].Effective}">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
         <Grid Grid.Row="{Binding Bindings[TitlePlacement].Effective, Converter={StaticResource Placement}, ConverterParameter=TitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" IsHitTestVisible="False">
-            <TextBlock x:Name="TitleText" Text="{Binding Bindings[Title].Effective}" FontFamily="{Binding Bindings[TitleFont].Effective}" FontSize="{Binding Bindings[TitleFontSize].Effective}" FontWeight="SemiBold" Foreground="{Binding Bindings[TitleColor].Effective, Converter={StaticResource BaseValue}}" HorizontalAlignment="{Binding Bindings[TitlePlacement].Effective, Converter={StaticResource Placement}}" TextTrimming="CharacterEllipsis">
+            <TextBlock x:Name="TitleText" Text="{Binding Bindings[Title].Effective}" FontFamily="{Binding Bindings[TitleFont].Effective}" FontSize="{Binding Bindings[TitleFontSize].Effective}" FontWeight="SemiBold" Foreground="{Binding Bindings[TitleColor].EffectivePaint, Converter={StaticResource BaseValue}}" HorizontalAlignment="{Binding Bindings[TitlePlacement].Effective, Converter={StaticResource Placement}}" TextTrimming="CharacterEllipsis">
                 <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style>
             </TextBlock>
         </Grid>
         <Grid Grid.Row="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}, ConverterParameter=SubTitleRow}" Width="{Binding ActualWidth, ElementName=PlotContent}" HorizontalAlignment="{Binding HorizontalAlignment, ElementName=PlotLayout}" IsHitTestVisible="False">
-            <TextBlock x:Name="SubtitleText" Text="{Binding Bindings[SubTitle].Effective}" FontFamily="{Binding Bindings[SubTitleFont].Effective}" FontSize="{Binding Bindings[SubTitleFontSize].Effective}" Foreground="{Binding Bindings[SubTitleColor].Effective, Converter={StaticResource BaseValue}}" HorizontalAlignment="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}}" TextTrimming="CharacterEllipsis">
+            <TextBlock x:Name="SubtitleText" Text="{Binding Bindings[SubTitle].Effective}" FontFamily="{Binding Bindings[SubTitleFont].Effective}" FontSize="{Binding Bindings[SubTitleFontSize].Effective}" Foreground="{Binding Bindings[SubTitleColor].EffectivePaint, Converter={StaticResource BaseValue}}" HorizontalAlignment="{Binding Bindings[SubTitlePlacement].Effective, Converter={StaticResource Placement}}" TextTrimming="CharacterEllipsis">
                 <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style>
             </TextBlock>
         </Grid>
@@ -33,11 +33,17 @@
         <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding BoundsStatus}" />
             <local:XYControlLayout x:Name="PlotLayout" Grid.Row="1" Margin="0,4,0,8" PreferredWidth="{Binding EffectiveWidth}" PreferredHeight="{Binding EffectiveHeight}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}">
         <Grid x:Name="PlotContent">
-            <Border x:Name="PlotBackground" BorderBrush="{Binding Bindings[BorderColor].Effective, Converter={StaticResource BaseValue}}" BorderThickness="{Binding Bindings[BorderWidth].Effective, Converter={StaticResource BaseValue}}" CornerRadius="{Binding Bindings[BorderCornerRadius].Effective, Converter={StaticResource BaseValue}}">
+            <Border x:Name="PlotBackground" CornerRadius="{Binding Bindings[BorderCornerRadius].Effective, Converter={StaticResource BaseValue}}">
                 <Border.Style>
                     <Style TargetType="Border">
-                        <Setter Property="Background" Value="{Binding Bindings[BackgroundColor].Effective, Converter={StaticResource BaseValue}}" />
-                        <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="{Binding Bindings[DisabledBackgroundColor].Effective, Converter={StaticResource BaseValue}}" /></Trigger></Style.Triggers>
+                        <Setter Property="Background" Value="{Binding Bindings[BackgroundColor].EffectivePaint, Converter={StaticResource BaseValue}}" />
+                        <Setter Property="BorderBrush" Value="{Binding Bindings[BorderColor].EffectivePaint, Converter={StaticResource BaseValue}}" />
+                        <Setter Property="BorderThickness" Value="{Binding Bindings[BorderWidth].Effective, Converter={StaticResource BaseValue}}" />
+                        <Style.Triggers>
+                            <Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="{Binding Bindings[DisabledBackgroundColor].EffectivePaint, Converter={StaticResource BaseValue}}" /></Trigger>
+                            <DataTrigger Binding="{Binding Bindings[IsSelected].Effective}" Value="True"><Setter Property="BorderBrush" Value="{Binding Bindings[SelectedBorderColor].EffectivePaint, Converter={StaticResource BaseValue}}" /><Setter Property="BorderThickness" Value="{Binding Bindings[SelectedBorderWidth].Effective, Converter={StaticResource BaseValue}}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding Bindings[HasError].Effective}" Value="True"><Setter Property="BorderBrush" Value="{Binding Bindings[ErrorBorderColor].EffectivePaint, Converter={StaticResource BaseValue}}" /><Setter Property="BorderThickness" Value="{Binding Bindings[ErrorBorderWidth].Effective, Converter={StaticResource BaseValue}}" /></DataTrigger>
+                        </Style.Triggers>
                     </Style>
                 </Border.Style>
             </Border>

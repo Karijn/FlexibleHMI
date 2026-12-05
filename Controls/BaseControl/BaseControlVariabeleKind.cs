@@ -1,3 +1,3 @@
 namespace Controls.UI;
 
-public enum BaseControlVariabeleKind { String, Font, Placement, Number, FontSize, Size, Boolean, Color }
+public enum BaseControlVariabeleKind { String, Font, Placement, Number, FontSize, Size, Boolean, Color, Signed, ColorOrBrush }

@@ -11,31 +11,32 @@ public partial class BaseControlViewModel
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private bool _detached = true;
     private int _bindingVersion;
+    private readonly Dictionary<string, BaseControlVariabeleBinding> _bindingMap = new(StringComparer.Ordinal);
     [Browsable(false)] public IVariableHandler? Variables { get; }
     [Browsable(false)] public IReadOnlyDictionary<string, BaseControlVariabeleBinding> Bindings { get; private set; } = null!;
     [Browsable(false)] public IEnumerable<BaseControlVariabeleBinding> BindingSources => Bindings.Values;
 
     private void InitializeBindings()
     {
-        var bindings = new Dictionary<string, BaseControlVariabeleBinding>(StringComparer.Ordinal);
+        var bindings = _bindingMap;
         void Add(string name, BaseControlVariabeleKind kind, Func<object> literal) => bindings.Add(name, new(this, name, kind, literal));
         Add(nameof(Title), BaseControlVariabeleKind.String, () => Title);
         Add(nameof(TitleFont), BaseControlVariabeleKind.Font, () => TitleFont);
         Add(nameof(TitleFontSize), BaseControlVariabeleKind.FontSize, () => TitleFontSize);
         Add(nameof(TitlePlacement), BaseControlVariabeleKind.Placement, () => TitlePlacement);
-        Add(nameof(TitleColor), BaseControlVariabeleKind.Color, () => TitleColor);
+        Add(nameof(TitleColor), BaseControlVariabeleKind.ColorOrBrush, () => TitleColor);
         Add(nameof(SubTitle), BaseControlVariabeleKind.String, () => SubTitle);
         Add(nameof(SubTitleFont), BaseControlVariabeleKind.Font, () => SubTitleFont);
         Add(nameof(SubTitleFontSize), BaseControlVariabeleKind.FontSize, () => SubTitleFontSize);
         Add(nameof(SubTitlePlacement), BaseControlVariabeleKind.Placement, () => SubTitlePlacement);
-        Add(nameof(SubTitleColor), BaseControlVariabeleKind.Color, () => SubTitleColor);
-        Add(nameof(BackgroundColor), BaseControlVariabeleKind.Color, () => BackgroundColor);
-        Add(nameof(DisabledBackgroundColor), BaseControlVariabeleKind.Color, () => DisabledBackgroundColor);
-        Add(nameof(BorderColor), BaseControlVariabeleKind.Color, () => BorderColor);
+        Add(nameof(SubTitleColor), BaseControlVariabeleKind.ColorOrBrush, () => SubTitleColor);
+        Add(nameof(BackgroundColor), BaseControlVariabeleKind.ColorOrBrush, () => BackgroundColor);
+        Add(nameof(DisabledBackgroundColor), BaseControlVariabeleKind.ColorOrBrush, () => DisabledBackgroundColor);
+        Add(nameof(BorderColor), BaseControlVariabeleKind.ColorOrBrush, () => BorderColor);
         Add(nameof(BorderWidth), BaseControlVariabeleKind.Number, () => BorderWidth);
         Add(nameof(BorderCornerRadius), BaseControlVariabeleKind.Number, () => BorderCornerRadius);
-        Add(nameof(SelectedBorderColor), BaseControlVariabeleKind.Color, () => SelectedBorderColor);
-        Add(nameof(ErrorBorderColor), BaseControlVariabeleKind.Color, () => ErrorBorderColor);
+        Add(nameof(SelectedBorderColor), BaseControlVariabeleKind.ColorOrBrush, () => SelectedBorderColor);
+        Add(nameof(ErrorBorderColor), BaseControlVariabeleKind.ColorOrBrush, () => ErrorBorderColor);
         Add(nameof(IsEnabled), BaseControlVariabeleKind.Boolean, () => IsEnabled);
         Add(nameof(IsSelected), BaseControlVariabeleKind.Boolean, () => IsSelected);
         Add(nameof(HasError), BaseControlVariabeleKind.Boolean, () => HasError);
@@ -56,7 +57,15 @@ public partial class BaseControlViewModel
         Bindings = new ReadOnlyDictionary<string, BaseControlVariabeleBinding>(bindings);
     }
 
-    internal void BindingResolved(string name)
+    /// <summary>Registers an additional variable binding for a derived control.</summary>
+    protected BaseControlVariabeleBinding AddBinding(string name, BaseControlVariabeleKind kind, Func<object> literal)
+    {
+        var binding = new BaseControlVariabeleBinding(this, name, kind, literal);
+        _bindingMap.Add(name, binding);
+        return binding;
+    }
+
+    protected internal virtual void BindingResolved(string name)
     {
         if (name.StartsWith("Margin", StringComparison.Ordinal)) OnPropertyChanged(nameof(EffectiveMargin));
         else if (name.StartsWith("Padding", StringComparison.Ordinal)) OnPropertyChanged(nameof(EffectivePadding));

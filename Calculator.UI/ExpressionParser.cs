@@ -78,6 +78,8 @@ internal sealed class ExpressionParser
         }
 
         var right = ParseAdditive();
+        if (left.IsBrush || right.IsBrush)
+            throw new FormatException("Brush values cannot be compared.");
         if (left.Kind == right.Kind)
         {
             var equal = left.Kind switch
@@ -393,6 +395,9 @@ internal sealed class ExpressionParser
         }
 
         var lowerName = name.ToLowerInvariant();
+
+        if (lowerName is "solidbrush" or "lineargradient" or "lineargradientangle" or "radialgradient")
+            return GradientFunctions.Evaluate(lowerName, arguments);
 
         if (lowerName is "color" or "colorfromstring" or "colorfromarray" or "colorfromstruct" or "colorfromjson" or "rgb" or "argb")
         {
@@ -887,6 +892,11 @@ internal sealed class ExpressionParser
             return ExpressionValue.FromColor(color);
         }
 
+        if (_variables.TryGet<System.Windows.Media.Brush>(name, out var brush) && brush is not null)
+        {
+            return ExpressionValue.FromBrush(brush);
+        }
+
         if (_variables.TryGet<StructValue>(name, out var topLevelStructure) && topLevelStructure is not null)
         {
             return ExpressionValue.FromJson(ToJsonElement(ToSerializableProperty(topLevelStructure)));
@@ -1053,6 +1063,7 @@ internal sealed class ExpressionParser
         ExpressionValueKind.TimeSpan => value.TimeSpan.ToString("c", CultureInfo.InvariantCulture),
         ExpressionValueKind.Color => ColorValue.Format(value.Color),
         ExpressionValueKind.Json => value.Json.Clone(),
+        ExpressionValueKind.Brush => throw new FormatException("A Brush cannot be converted to JSON."),
         _ => null
     };
 

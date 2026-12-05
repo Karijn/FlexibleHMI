@@ -2,7 +2,7 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:PotmeterControl">
-    <local:PotMeter x:Name="Meter" HorizontalAlignment="Left" VerticalAlignment="Top"
+    <local:PotMeter x:Name="Meter" HorizontalAlignment="Left" VerticalAlignment="Top" AppearanceBindings="{Binding Bindings}"
                     Width="{Binding Bindings[Width].Effective}" Height="{Binding Bindings[Height].Effective}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}"
                     Title="{Binding Bindings[Title].Effective}" TitleFont="{Binding Bindings[TitleFont].Effective}" TitleFontSize="{Binding Bindings[TitleFontSize].Effective}" TitlePlacement="{Binding Bindings[TitlePlacement].Effective}" TitleColor="{Binding Bindings[TitleColor].Effective}"
                     SubTitle="{Binding Bindings[SubTitle].Effective}" SubTitleFont="{Binding Bindings[SubTitleFont].Effective}" SubTitleFontSize="{Binding Bindings[SubTitleFontSize].Effective}" SubTitlePlacement="{Binding Bindings[SubTitlePlacement].Effective}" SubTitleColor="{Binding Bindings[SubTitleColor].Effective}"
@@ -11,6 +11,8 @@
                     SelectedBorderColor="{Binding Bindings[SelectedBorderColor].Effective}" SelectedBorderWidth="{Binding Bindings[SelectedBorderWidth].Effective}"
                     ErrorBorderColor="{Binding Bindings[ErrorBorderColor].Effective}" ErrorBorderWidth="{Binding Bindings[ErrorBorderWidth].Effective}"
                     IsEnabled="{Binding Bindings[IsEnabled].Effective}" IsSelected="{Binding Bindings[IsSelected].Effective}" HasError="{Binding Bindings[HasError].Effective}"
-                    Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding Value, Mode=TwoWay}" Step="{Binding Step}"
-                    ShowScale="{Binding ShowScale}" ScaleSteps="{Binding ScaleSteps}" NeedleColor="{Binding NeedleColor}" ScaleColor="{Binding ScaleColor}" />
+                    Minimum="{Binding EffectiveMinimum}" Maximum="{Binding EffectiveMaximum}" Value="{Binding Value, Mode=TwoWay}" Step="{Binding EffectiveStep}"
+                    ShowScale="{Binding EffectiveShowScale}" ScaleSteps="{Binding EffectiveScaleSteps}" NeedleColor="{Binding EffectiveNeedleColor}" ScaleColor="{Binding EffectiveScaleColor}"
+                    Center="{Binding EffectiveCenter}" ReturnToCenter="{Binding EffectiveReturnToCenter}" ReturnSpeed="{Binding EffectiveReturnSpeed}"
+                    MinimumAngle="{Binding EffectiveMinimumAngle}" MaximumAngle="{Binding EffectiveMaximumAngle}" />
 </UserControl>

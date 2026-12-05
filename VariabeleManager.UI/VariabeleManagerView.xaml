@@ -100,7 +100,8 @@
                 </ListView>
             </DockPanel>
 
-            <StackPanel Grid.Column="2">
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
                 <TextBlock Margin="0,0,0,8" FontSize="16" FontWeight="SemiBold"
                            Text="Create or edit property" />
                 <TextBlock Margin="0,0,0,4" Text="Name" />
@@ -211,6 +212,9 @@
                                 <DataTrigger Binding="{Binding SelectedType}" Value="Color">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
+                                <DataTrigger Binding="{Binding SelectedType}" Value="Brush">
+                                    <Setter Property="Visibility" Value="Collapsed" />
+                                </DataTrigger>
                                 <DataTrigger Binding="{Binding IsFontValueEditor}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed" />
                                 </DataTrigger>
@@ -248,11 +252,92 @@
                     </CheckBox.Style>
                 </CheckBox>
 
+                <StackPanel x:Name="BrushEditor" DataContext="{Binding BrushEditor}" Margin="0,0,0,10">
+                    <StackPanel.Style>
+                        <Style TargetType="StackPanel">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers><DataTrigger Binding="{Binding DataContext.SelectedType, RelativeSource={RelativeSource AncestorType=UserControl}}" Value="Brush"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
+                    <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" Margin="0,0,0,6" />
+                    <Border Background="{Binding Preview}" BorderBrush="Gray" BorderThickness="1" Height="36" Margin="0,0,0,6" />
+                    <controls:SingleColorPicker Width="120" Height="28" HorizontalAlignment="Left" Margin="0,0,0,6"
+                                                colorpicker:PickerControlBase.SelectedColor="{Binding Stops[0].Color, Mode=TwoWay}">
+                        <controls:SingleColorPicker.Style>
+                            <Style TargetType="controls:SingleColorPicker">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers><DataTrigger Binding="{Binding IsGradient}" Value="True"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers>
+                            </Style>
+                        </controls:SingleColorPicker.Style>
+                    </controls:SingleColorPicker>
+                    <StackPanel>
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers><DataTrigger Binding="{Binding IsGradient}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="Coordinate mode" Margin="0,0,0,4" />
+                        <ComboBox x:Name="GradientCoordinateMode" ItemsSource="{Binding CoordinateModes}" SelectedItem="{Binding CoordinateMode, Mode=TwoWay}" Margin="0,0,0,4" />
+                        <TextBlock Text="Relative values are percentages of the painted area; absolute values are device-independent pixels. Switching modes reinterprets the numbers." TextWrapping="Wrap" Margin="0,0,0,6" />
+                        <StackPanel x:Name="LinearGeometry">
+                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsLinear}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                            <TextBlock Text="Direction (0-360 degrees clockwise; 0 = right, 90 = down)" TextWrapping="Wrap" />
+                            <DockPanel Margin="0,2,0,4">
+                                <Button x:Name="ApplyGradientDirection" DockPanel.Dock="Right" Content="Apply direction" Command="{Binding ApplyDirectionCommand}" Padding="6,3" Margin="4,0,0,0" />
+                                <TextBox x:Name="GradientDirection" Text="{Binding Direction, UpdateSourceTrigger=PropertyChanged}" Padding="4" AutomationProperties.Name="Gradient direction in degrees" />
+                            </DockPanel>
+                            <TextBlock Text="{Binding DirectionError}" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,4" />
+                            <TextBlock Text="Start position (X, Y)" />
+                            <Grid Margin="0,2,0,4"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="GradientStartX" Text="{Binding StartX, UpdateSourceTrigger=PropertyChanged}" Padding="4" Margin="0,0,4,0" AutomationProperties.Name="Start X" />
+                                <TextBox x:Name="GradientStartY" Grid.Column="1" Text="{Binding StartY, UpdateSourceTrigger=PropertyChanged}" Padding="4" AutomationProperties.Name="Start Y" />
+                            </Grid>
+                            <TextBlock Text="End position (X, Y)" />
+                            <Grid Margin="0,2,0,6"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="GradientEndX" Text="{Binding EndX, UpdateSourceTrigger=PropertyChanged}" Padding="4" Margin="0,0,4,0" AutomationProperties.Name="End X" />
+                                <TextBox x:Name="GradientEndY" Grid.Column="1" Text="{Binding EndY, UpdateSourceTrigger=PropertyChanged}" Padding="4" AutomationProperties.Name="End Y" />
+                            </Grid>
+                        </StackPanel>
+                        <StackPanel x:Name="RadialGeometry">
+                            <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding IsRadial}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style></StackPanel.Style>
+                            <TextBlock Text="Center (X, Y)" />
+                            <Grid Margin="0,2,0,4"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="GradientCenterX" Text="{Binding CenterX, UpdateSourceTrigger=PropertyChanged}" Padding="4" Margin="0,0,4,0" AutomationProperties.Name="Center X" />
+                                <TextBox x:Name="GradientCenterY" Grid.Column="1" Text="{Binding CenterY, UpdateSourceTrigger=PropertyChanged}" Padding="4" AutomationProperties.Name="Center Y" />
+                            </Grid>
+                            <TextBlock Text="Origin (X, Y)" />
+                            <Grid Margin="0,2,0,4"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="GradientOriginX" Text="{Binding OriginX, UpdateSourceTrigger=PropertyChanged}" Padding="4" Margin="0,0,4,0" AutomationProperties.Name="Origin X" />
+                                <TextBox x:Name="GradientOriginY" Grid.Column="1" Text="{Binding OriginY, UpdateSourceTrigger=PropertyChanged}" Padding="4" AutomationProperties.Name="Origin Y" />
+                            </Grid>
+                            <TextBlock Text="Radius (X, Y)" />
+                            <Grid Margin="0,2,0,6"><Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <TextBox x:Name="GradientRadiusX" Text="{Binding RadiusX, UpdateSourceTrigger=PropertyChanged}" Padding="4" Margin="0,0,4,0" AutomationProperties.Name="Radius X" />
+                                <TextBox x:Name="GradientRadiusY" Grid.Column="1" Text="{Binding RadiusY, UpdateSourceTrigger=PropertyChanged}" Padding="4" AutomationProperties.Name="Radius Y" />
+                            </Grid>
+                        </StackPanel>
+                        <TextBlock Text="Gradient stops (offsets: 0 to 1)" Margin="0,0,0,4" />
+                        <ItemsControl ItemsSource="{Binding Stops}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <Button DockPanel.Dock="Right" Content="Remove" Padding="4,2" Command="{Binding DataContext.RemoveGradientStopCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                        <controls:SingleColorPicker DockPanel.Dock="Left" Width="60" Height="26" Margin="0,0,6,0" colorpicker:PickerControlBase.SelectedColor="{Binding Color, Mode=TwoWay}" />
+                                        <TextBox Text="{Binding Offset, UpdateSourceTrigger=PropertyChanged}" Padding="4" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Content="Add stop" Command="{Binding AddGradientStopCommand}" HorizontalAlignment="Left" Padding="6,3" />
+                    </StackPanel>
+                </StackPanel>
                 <TextBlock Margin="0,0,0,10" Foreground="Firebrick" TextWrapping="Wrap"
                            Text="{Binding ErrorMessage}" />
                 <Button Padding="10,6" HorizontalAlignment="Left" Content="Save property"
                         Command="{Binding SavePropertyCommand}" />
             </StackPanel>
+            </ScrollViewer>
                         </Grid>
                     </TabItem>
                     <TabItem Header="Struct types">

@@ -45,9 +45,8 @@ public partial class BaseControlViewModel
             if (settings.PropertySources is not null)
                 foreach (var source in settings.PropertySources)
                 {
-                    if (!candidate.Bindings.TryGetValue(source.Key, out var binding) || source.Value is null || string.IsNullOrWhiteSpace(source.Value))
+                    if (!Bindings.ContainsKey(source.Key) || source.Value is null || string.IsNullOrWhiteSpace(source.Value))
                         throw new InvalidDataException("Invalid base control property source.");
-                    binding.PropertyName = source.Value;
                 }
         }
         catch (Exception ex) when (ex is JsonException or ArgumentException or FormatException or NotSupportedException)
@@ -69,7 +68,7 @@ public partial class BaseControlViewModel
             FitToGridCell = candidate.FitToGridCell;
             MarginLeft = candidate.MarginLeft; MarginTop = candidate.MarginTop; MarginRight = candidate.MarginRight; MarginBottom = candidate.MarginBottom;
             PaddingLeft = candidate.PaddingLeft; PaddingTop = candidate.PaddingTop; PaddingRight = candidate.PaddingRight; PaddingBottom = candidate.PaddingBottom;
-            foreach (var binding in BindingSources) binding.PropertyName = candidate.Bindings[binding.Name].PropertyName;
+            foreach (var binding in BindingSources) binding.PropertyName = settings.PropertySources?.GetValueOrDefault(binding.Name) ?? "";
         }
         finally { _loading = false; }
         DocumentDataChanged?.Invoke(this, EventArgs.Empty);

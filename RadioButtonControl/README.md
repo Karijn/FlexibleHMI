@@ -1,0 +1,7 @@
+# Radio button control
+
+The column count (1–32) can be entered directly or bound to a numeric Variable Manager property. Fill direction is `Horizontal` (across rows) or `Vertical` (down columns), and can be bound to a string variable (case-insensitive). The grid has equal-size cells and uses enough rows for the active items; unused cells remain at the end. Invalid bindings report a status and use the direct value. New and existing documents default to one column and horizontal fill.
+
+A list of mutually exclusive options. One indicator style, set of colors, texts, font, and font size applies to all radio buttons; each radio button has its own name. Indicator styles: `RadioButton` (the standard round radio button, the default), `CheckBox`, `Tick`, `Tick/Cross`, `Tick/Cross in a box`, `Tick/- in a box`, `LED`, `OnOff`, and `CustomText` (the selected and unselected texts). Bound style strings are case-insensitive.
+
+The number of radio buttons (1-32), selected index, indicator style, selected and unselected colors, custom texts, label color, font, font size, text alignment, and each name can use direct values or Variable Manager bindings. The selected index is zero-based; -1 or an index beyond the active count selects nothing. Selecting a radio button writes its index to the bound property, which must be a writable integer or double. Inactive radio buttons and their names are retained and saved.

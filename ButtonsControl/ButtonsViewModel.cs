@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Controls.UI;
+using Controls.Layout;
 using FlexibleHMI.Interfaces;
 using VariabeleManager.Interfaces;
 using VuMeterControl;
@@ -27,6 +28,8 @@ public sealed class ButtonsViewModel : BaseControlViewModel
         Bindings[nameof(Width)].PropertyName = ""; Bindings[nameof(Height)].PropertyName = "";
         SetSizeDirect(240, 240);
         ChannelCount = MeterSource.Number(variables, 1, 1, MaximumChannels, true, Changed); ChannelCount.Refresh();
+        ColumnCount = MeterSource.Number(variables, 1, 1, MaximumChannels, true, Changed);
+        FillDirection = MeterSource.Choice(variables, "Horizontal", ColumnGrid.DirectionChoices, Changed);
         LedSize = MeterSource.Number(variables, 14, 1, 1000, false, Changed);
         LedPosition = MeterSource.Choice(variables, "MiddleRight", PositionChoices, Changed);
         TextAlignment = MeterSource.Choice(variables, "Left", TextAlignmentChoices, Changed);
@@ -40,6 +43,8 @@ public sealed class ButtonsViewModel : BaseControlViewModel
     }
     public override string Kind => "buttons-control";
     public MeterSource ChannelCount { get; }
+    public MeterSource ColumnCount { get; }
+    public MeterSource FillDirection { get; }
     public MeterSource LedSize { get; }
     public MeterSource LedPosition { get; }
     public static IReadOnlyList<string> TextAlignmentChoices { get; } = Array.AsReadOnly(new[] { "Left", "Center", "Right" });
@@ -53,13 +58,15 @@ public sealed class ButtonsViewModel : BaseControlViewModel
     public string EffectiveLedPosition => LedPosition.Effective;
     public double EffectiveLedSize => LedSize.NumberValue;
     public int EffectiveChannelCount => (int)ChannelCount.NumberValue;
+    public int EffectiveColumnCount => (int)ColumnCount.NumberValue;
     public ObservableCollection<ButtonChannel> Channels { get; } = [];
     public IRelayCommand AddChannelCommand { get; }
     public IRelayCommand RemoveChannelCommand { get; }
     private void Changed() { if (_loading) return; RaiseDocumentDataChanged(); Update(); }
     private void Update()
     {
-        ChannelCount.Refresh(); LedSize.Refresh(); LedPosition.Refresh(); TextAlignment.Refresh();
+        ChannelCount.Refresh(); ColumnCount.Refresh(); FillDirection.Refresh(); LedSize.Refresh(); LedPosition.Refresh(); TextAlignment.Refresh();
+        OnPropertyChanged(nameof(EffectiveColumnCount));
         LedReference.Refresh(); TextReference.Refresh(); LedStretch.Refresh(); TextStretch.Refresh(); OnPropertyChanged(nameof(HorizontalReferenceStatus));LedSize.Refresh(); LedPosition.Refresh();
         OnPropertyChanged(nameof(EffectiveLedSize)); OnPropertyChanged(nameof(EffectiveLedPosition));
         while (Channels.Count < EffectiveChannelCount) Channels.Add(new ButtonChannel(_variables, Changed, Channels.Count + 1));
@@ -82,17 +89,17 @@ public sealed class ButtonsViewModel : BaseControlViewModel
         void Apply()
         {
             if (_detached || version != Volatile.Read(ref _version)) return;
-            if (VariabeleBinding.IsAffected(ChannelCount.PropertyName, change.Name) || VariabeleBinding.IsAffected(LedSize.PropertyName, change.Name) || VariabeleBinding.IsAffected(LedPosition.PropertyName, change.Name) || VariabeleBinding.IsAffected(TextAlignment.PropertyName, change.Name) ||
+            if (VariabeleBinding.IsAffected(ChannelCount.PropertyName, change.Name) || VariabeleBinding.IsAffected(ColumnCount.PropertyName, change.Name) || VariabeleBinding.IsAffected(FillDirection.PropertyName, change.Name) || VariabeleBinding.IsAffected(LedSize.PropertyName, change.Name) || VariabeleBinding.IsAffected(LedPosition.PropertyName, change.Name) || VariabeleBinding.IsAffected(TextAlignment.PropertyName, change.Name) ||
                 new[] { LedReference, TextReference, LedStretch, TextStretch }.Any(s => VariabeleBinding.IsAffected(s.PropertyName, change.Name)) || Channels.SelectMany(c => c.Sources).Any(s => VariabeleBinding.IsAffected(s.PropertyName, change.Name))) Update();
         }
         if (_dispatcher.CheckAccess()) Apply(); else _dispatcher.BeginInvoke(new Action(Apply));
     }
     public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
-        GetBindingReferences().Concat(VariabeleReference.From((ChannelCount.PropertyName, "Channel count"), (LedSize.PropertyName, "LED size"), (LedPosition.PropertyName, "LED position"), (TextAlignment.PropertyName, "Text alignment"), (LedReference.PropertyName, "LED horizontal reference"), (TextReference.PropertyName, "Text horizontal reference"), (LedStretch.PropertyName, "LED stretch"), (TextStretch.PropertyName, "Text stretch")))
+        GetBindingReferences().Concat(VariabeleReference.From((ChannelCount.PropertyName, "Channel count"), (ColumnCount.PropertyName, "Column count"), (FillDirection.PropertyName, "Fill direction"), (LedSize.PropertyName, "LED size"), (LedPosition.PropertyName, "LED position"), (TextAlignment.PropertyName, "Text alignment"), (LedReference.PropertyName, "LED horizontal reference"), (TextReference.PropertyName, "Text horizontal reference"), (LedStretch.PropertyName, "LED stretch"), (TextStretch.PropertyName, "Text stretch")))
             .Concat(Channels.SelectMany((channel, index) => channel.References.Select(r => new VariabeleReference(r.Source.PropertyName, $"Channel {index + 1} {r.Label}")).Where(r => r.PropertyName.Length > 0))),
         name => VariabeleBinding.GetRootName(_variables, name));
-    private sealed record Settings(JsonElement Base, MeterSource.Settings ChannelCount, List<ButtonChannel.Settings> Channels, MeterSource.Settings? LedSize = null, MeterSource.Settings? LedPosition = null, MeterSource.Settings? TextAlignment = null, MeterSource.Settings? LedReference = null, MeterSource.Settings? TextReference = null, MeterSource.Settings? LedStretch = null, MeterSource.Settings? TextStretch = null);
-    public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), ChannelCount.Save(), Channels.Select(c => c.Save()).ToList(), LedSize.Save(), LedPosition.Save(), TextAlignment.Save(), LedReference.Save(), TextReference.Save(), LedStretch.Save(), TextStretch.Save()));
+    private sealed record Settings(JsonElement Base, MeterSource.Settings ChannelCount, List<ButtonChannel.Settings> Channels, MeterSource.Settings? LedSize = null, MeterSource.Settings? LedPosition = null, MeterSource.Settings? TextAlignment = null, MeterSource.Settings? LedReference = null, MeterSource.Settings? TextReference = null, MeterSource.Settings? LedStretch = null, MeterSource.Settings? TextStretch = null, MeterSource.Settings? ColumnCount = null, MeterSource.Settings? FillDirection = null);
+    public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), ChannelCount.Save(), Channels.Select(c => c.Save()).ToList(), LedSize.Save(), LedPosition.Save(), TextAlignment.Save(), LedReference.Save(), TextReference.Save(), LedStretch.Save(), TextStretch.Save(), ColumnCount.Save(), FillDirection.Save()));
     public override void LoadDocumentData(JsonElement data)
     {
         Settings saved;
@@ -100,6 +107,10 @@ public sealed class ButtonsViewModel : BaseControlViewModel
         catch (JsonException ex) { throw new InvalidDataException("Invalid buttons settings.", ex); }
         if (saved.Base.ValueKind != JsonValueKind.Object || saved.Channels is null || saved.Channels.Count is < 1 or > MaximumChannels) throw new InvalidDataException("Invalid buttons settings.");
         var validation = MeterSource.Number(_variables, 1, 1, MaximumChannels, true, () => { }); validation.Restore(saved.ChannelCount);
+        var columnCount = MeterSource.Number(_variables, 1, 1, MaximumChannels, true, () => { });
+        if (data.TryGetProperty(nameof(Settings.ColumnCount), out _)) columnCount.Restore(saved.ColumnCount);
+        var fillDirection = MeterSource.Choice(_variables, "Horizontal", ColumnGrid.DirectionChoices, () => { });
+        if (data.TryGetProperty(nameof(Settings.FillDirection), out _)) fillDirection.Restore(saved.FillDirection);
         var ledSize = MeterSource.Number(_variables, 14, 1, 1000, false, () => { });
         if (data.TryGetProperty(nameof(Settings.LedSize), out _)) ledSize.Restore(saved.LedSize);
         var ledRef = MeterSource.Choice(_variables, "Control", HorizontalLayout.LedReferenceChoices, () => { });
@@ -116,7 +127,7 @@ var ledPosition = MeterSource.Choice(_variables, "MiddleRight", PositionChoices,
         if (data.TryGetProperty(nameof(Settings.LedPosition), out _)) ledPosition.Restore(saved.LedPosition);
         var channels = saved.Channels.Select((settings, index) => ButtonChannel.Restore(settings, _variables, Changed, index + 1)).ToList();
         _loading = true;
-        try { base.LoadDocumentData(saved.Base); ChannelCount.Restore(saved.ChannelCount); LedSize.Restore(ledSize.Save()); LedPosition.Restore(ledPosition.Save()); TextAlignment.Restore(textAlignment.Save()); LedReference.Restore(ledRef.Save()); TextReference.Restore(textRef.Save()); LedStretch.Restore(ledStretch.Save()); TextStretch.Restore(textStretch.Save()); Channels.Clear(); foreach (var channel in channels) Channels.Add(channel); }
+        try { base.LoadDocumentData(saved.Base); ChannelCount.Restore(saved.ChannelCount); ColumnCount.Restore(columnCount.Save()); FillDirection.Restore(fillDirection.Save()); LedSize.Restore(ledSize.Save()); LedPosition.Restore(ledPosition.Save()); TextAlignment.Restore(textAlignment.Save()); LedReference.Restore(ledRef.Save()); TextReference.Restore(textRef.Save()); LedStretch.Restore(ledStretch.Save()); TextStretch.Restore(textStretch.Save()); Channels.Clear(); foreach (var channel in channels) Channels.Add(channel); }
         finally { _loading = false; }
         Update();
     }

@@ -162,7 +162,7 @@ public partial class CalculatorViewModel : TreeItemNode, ITreeItemDocumentData, 
         Calculations.Clear();
         foreach (var setting in settings)
         {
-            if (setting.OutputType is not ("Integer" or "Double" or "Boolean" or "String" or "DateTime" or "TimeSpan" or "Color" or "Struct" or "Array") ||
+            if (setting.OutputType is not ("Integer" or "Double" or "Boolean" or "String" or "DateTime" or "TimeSpan" or "Color" or "Brush" or "Struct" or "Array") ||
                 !double.TryParse("0", NumberStyles.Float, CultureInfo.InvariantCulture, out _))
             {
                 throw new InvalidDataException("The document contains invalid calculator settings.");

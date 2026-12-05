@@ -1,0 +1,48 @@
+<UserControl x:Class="RadioButtonControl.RadioListDetails" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI" xmlns:local="clr-namespace:RadioButtonControl" xmlns:layout="clr-namespace:Controls.Layout;assembly=Controls">
+ <UserControl.Resources>
+  <Style x:Key="Status" TargetType="TextBlock"><Setter Property="Foreground" Value="Firebrick"/><Setter Property="TextWrapping" Value="Wrap"/></Style>
+  <Style TargetType="controls:PropertyValueSelector"><Setter Property="Variables" Value="{Binding Variables}"/></Style>
+ </UserControl.Resources>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="8">
+  <TextBlock Text="Name"/><TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/><controls:BaseControlDetails/>
+  <Expander Header="Radio buttons" IsExpanded="True"><StackPanel Margin="8,2,0,4">
+   <TextBlock Text="Number of columns (1-32)"/><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding ColumnCount.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ColumnCount.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding ColumnCount.Status}"/>
+   <TextBlock Text="Fill direction"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+    <controls:PropertyValueSelector Kind="String" HideDirectEditor="True" PropertyName="{Binding FillDirection.PropertyName, Mode=TwoWay}" LiteralValue="{Binding FillDirection.Text}"/>
+    <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{x:Static layout:ColumnGrid.DirectionChoices}" SelectedItem="{Binding FillDirection.Text, Mode=TwoWay}"><ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding FillDirection.PropertyName}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ComboBox.Style></ComboBox>
+   </Grid><TextBlock Style="{StaticResource Status}" Text="{Binding FillDirection.Status}"/>
+   <TextBlock Text="Number of radio buttons (1-32)"/><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding ItemCount.PropertyName, Mode=TwoWay}" LiteralValue="{Binding ItemCount.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding ItemCount.Status}"/>
+   <StackPanel Orientation="Horizontal" Margin="0,4"><Button Content="Add radio button" Padding="8,2" Margin="0,0,6,0" Command="{Binding AddItemCommand}"/><Button Content="Remove last radio button" Padding="8,2" Command="{Binding RemoveItemCommand}"/></StackPanel>
+   <TextBlock Text="Selected (zero-based, -1 for none)"/><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding Selected.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Selected.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding Selected.Status}"/><TextBlock Style="{StaticResource Status}" Text="{Binding SelectStatus}"/>
+   <TextBlock Text="Bind Selected to a writable integer or numeric property. Inactive radio buttons are retained and saved." TextWrapping="Wrap"/>
+
+   <TextBlock Text="Indicator style (all radio buttons)" FontWeight="Bold" Margin="0,8,0,0"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+    <controls:PropertyValueSelector Kind="String" HideDirectEditor="True" PropertyName="{Binding Indicator.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Indicator.Text}"/>
+    <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{x:Static local:RadioListViewModel.IndicatorChoices}" SelectedItem="{Binding Indicator.Text, Mode=TwoWay}"><ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Indicator.PropertyName}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ComboBox.Style></ComboBox>
+   </Grid><TextBlock Style="{StaticResource Status}" Text="{Binding Indicator.Status}"/>
+   <TextBlock Text="Selected color"/><controls:PropertyValueSelector Kind="Color" PropertyName="{Binding CheckedColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding CheckedColor.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding CheckedColor.Status}"/>
+   <TextBlock Text="Unselected color"/><controls:PropertyValueSelector Kind="Color" PropertyName="{Binding UncheckedColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding UncheckedColor.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding UncheckedColor.Status}"/>
+   <TextBlock Text="Custom selected text"/><controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding CheckedText.PropertyName, Mode=TwoWay}" LiteralValue="{Binding CheckedText.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding CheckedText.Status}"/>
+   <TextBlock Text="Custom unselected text"/><controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding UncheckedText.PropertyName, Mode=TwoWay}" LiteralValue="{Binding UncheckedText.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding UncheckedText.Status}"/>
+
+   <TextBlock Text="Labels (all radio buttons)" FontWeight="Bold" Margin="0,8,0,0"/>
+   <TextBlock Text="Label color"/><controls:PropertyValueSelector Kind="Color" PropertyName="{Binding LabelColor.PropertyName, Mode=TwoWay}" LiteralValue="{Binding LabelColor.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding LabelColor.Status}"/>
+   <TextBlock Text="Font"/><controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding FontFamily.PropertyName, Mode=TwoWay}" LiteralValue="{Binding FontFamily.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding FontFamily.Status}"/>
+   <TextBlock Text="Font size (1-200)"/><controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding FontSize.PropertyName, Mode=TwoWay}" LiteralValue="{Binding FontSize.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding FontSize.Status}"/>
+   <TextBlock Text="Text alignment"/><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+    <controls:PropertyValueSelector Kind="String" HideDirectEditor="True" PropertyName="{Binding TextAlignment.PropertyName, Mode=TwoWay}" LiteralValue="{Binding TextAlignment.Text}"/>
+    <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{x:Static local:RadioListViewModel.TextAlignmentChoices}" SelectedItem="{Binding TextAlignment.Text, Mode=TwoWay}"><ComboBox.Style><Style TargetType="ComboBox"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding TextAlignment.PropertyName}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></ComboBox.Style></ComboBox>
+   </Grid><TextBlock Style="{StaticResource Status}" Text="{Binding TextAlignment.Status}"/>
+
+   <TextBlock Text="Radio button names" FontWeight="Bold" Margin="0,8,0,0"/>
+   <ItemsControl ItemsSource="{Binding Items}"><ItemsControl.ItemTemplate><DataTemplate>
+    <StackPanel Margin="0,4,0,0">
+     <StackPanel.Resources><Style TargetType="controls:PropertyValueSelector"><Setter Property="Variables" Value="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:RadioListDetails}}}"/></Style></StackPanel.Resources>
+     <TextBlock Text="{Binding Number, StringFormat=Radio button {0} name}"/>
+     <TextBlock Text="Inactive (increase the count to show)" Foreground="DarkOrange"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding IsActive}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock>
+     <controls:PropertyValueSelector Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding Name.PropertyName, Mode=TwoWay}" LiteralValue="{Binding Name.Text, Mode=TwoWay}"/><TextBlock Style="{StaticResource Status}" Text="{Binding Name.Status}"/>
+    </StackPanel>
+   </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+  </StackPanel></Expander>
+ </StackPanel></ScrollViewer>
+</UserControl>

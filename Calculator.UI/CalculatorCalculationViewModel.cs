@@ -28,7 +28,7 @@ public partial class CalculatorCalculationViewModel : ObservableObject
     }
 
     /// <summary>Gets the output type names supported by the calculator.</summary>
-    public IReadOnlyList<string> OutputTypes { get; } = ["Double", "Integer", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Struct", "Array"];
+    public IReadOnlyList<string> OutputTypes { get; } = ["Double", "Integer", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Brush", "Struct", "Array"];
 
     /// <summary>Gets or sets the property receiving the calculated value.</summary>
     [ObservableProperty]
@@ -103,6 +103,7 @@ public partial class CalculatorCalculationViewModel : ObservableObject
 
             if (OutputType == "Boolean")
             {
+                if (value.IsBrush) throw new InvalidOperationException("A Brush cannot be converted to Boolean.");
                 var booleanValue = value.IsBoolean
                     ? value.Boolean
                     : !double.IsNaN(value.Number) && !double.IsInfinity(value.Number) && value.Number != 0d;
@@ -156,6 +157,26 @@ public partial class CalculatorCalculationViewModel : ObservableObject
 
                 _variableHandler.Set(outputName, value.Color);
                 Result = ColorValue.Format(value.Color);
+                Status = $"Live result in '{outputName}'.";
+                return;
+            }
+
+            if (OutputType == "Brush")
+            {
+                if (!value.IsBrush || value.Brush is null)
+                    throw new InvalidOperationException("The expression result must be a Brush for this output type.");
+                var brush = value.Brush;
+                if (brush is not (System.Windows.Media.SolidColorBrush or System.Windows.Media.LinearGradientBrush or System.Windows.Media.RadialGradientBrush))
+                    throw new InvalidOperationException("Only solid, linear gradient, and radial gradient brushes are supported.");
+                if (!brush.IsFrozen)
+                {
+                    brush = brush.CloneCurrentValue();
+                    brush.Freeze();
+                }
+                if (!_variableHandler.TryGet<System.Windows.Media.Brush>(outputName, out var previousBrush) || previousBrush is null ||
+                    !previousBrush.IsFrozen || !GradientFunctions.Equivalent(previousBrush, brush))
+                    _variableHandler.Set<System.Windows.Media.Brush>(outputName, brush);
+                Result = brush.GetType().Name;
                 Status = $"Live result in '{outputName}'.";
                 return;
             }

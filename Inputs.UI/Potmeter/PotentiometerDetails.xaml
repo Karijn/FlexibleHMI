@@ -47,8 +47,13 @@
                    Margin="2 0 5 0"
                    Text="Value" 
                    VerticalAlignment="Center" />
-        <TextBox Grid.Row="4" Grid.Column="1" 
-                 Text="{Binding NumericValue, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+        <Grid Grid.Row="4" Grid.Column="1" ColumnDefinitions="*,2*">
+            <TextBox Text="{Binding NumericValue, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+            <ComboBox Grid.Column="1" Margin="5,0,0,0"
+                      IsEditable="True" 
+                      grouping:VariableGrouping.Source="{Binding PropertyNames}" 
+                      Text="{Binding PropertyName, UpdateSourceTrigger=LostFocus}" />
+        </Grid>
 
         <TextBlock Grid.Row="5" Grid.Column="0" 
                    Margin="2 0 5 0"
@@ -56,15 +61,6 @@
                    VerticalAlignment="Center" />
         <TextBox Grid.Row="5" Grid.Column="1" 
                  Text="{Binding Step, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-
-        <TextBlock Grid.Row="6" 
-                   Margin="2 0 5 0"
-                   Text="Property" 
-                   VerticalAlignment="Center" />
-        <ComboBox Grid.Row="6" Grid.Column="1" 
-                  IsEditable="True" 
-                  grouping:VariableGrouping.Source="{Binding PropertyNames}" 
-                  Text="{Binding PropertyName, UpdateSourceTrigger=LostFocus}" />
 
         <TextBlock Grid.Row="7" Grid.Column="0" 
                    Margin="2 0 5 0"

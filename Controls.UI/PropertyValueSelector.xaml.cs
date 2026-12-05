@@ -117,6 +117,7 @@ public partial class PropertyValueSelector : UserControl
         VariabeleValueKind.DateTime => VariabeleBinding.GetNames<DateTime>(variables),
         VariabeleValueKind.TimeSpan => VariabeleBinding.GetNames<TimeSpan>(variables),
         VariabeleValueKind.Color => VariabeleBinding.GetNames<System.Drawing.Color>(variables),
+        VariabeleValueKind.ColorOrBrush => VariabeleBinding.GetNames<System.Drawing.Color>(variables).Concat(VariabeleBinding.GetNames<System.Windows.Media.Brush>(variables)),
         _ => throw new InvalidOperationException("Unsupported property kind.")
     };
 
@@ -136,9 +137,9 @@ public partial class PropertyValueSelector : UserControl
             SourceSelector.SelectedItem = options.First(option => option.Name == selectedName);
             var direct = selectedName.Length == 0 && !HideDirectEditor;
             DirectColumn.Width = direct ? new GridLength(2, GridUnitType.Star) : new GridLength(0);
-            LiteralEditor.Visibility = direct && Kind is not (VariabeleValueKind.Boolean or VariabeleValueKind.Color) ? Visibility.Visible : Visibility.Collapsed;
+            LiteralEditor.Visibility = direct && Kind is not (VariabeleValueKind.Boolean or VariabeleValueKind.Color or VariabeleValueKind.ColorOrBrush) ? Visibility.Visible : Visibility.Collapsed;
             BooleanEditor.Visibility = direct && Kind == VariabeleValueKind.Boolean ? Visibility.Visible : Visibility.Collapsed;
-            ColorEditor.Visibility = direct && Kind == VariabeleValueKind.Color ? Visibility.Visible : Visibility.Collapsed;
+            ColorEditor.Visibility = direct && Kind is VariabeleValueKind.Color or VariabeleValueKind.ColorOrBrush ? Visibility.Visible : Visibility.Collapsed;
         }
         finally { _refreshing = false; }
         UpdateStatus(names);
@@ -193,7 +194,7 @@ public partial class PropertyValueSelector : UserControl
                 VariabeleValueKind.String => true,
                 VariabeleValueKind.DateTime => DateTime.TryParse(text, culture, DateTimeStyles.RoundtripKind, out _),
                 VariabeleValueKind.TimeSpan => TimeSpan.TryParse(text, culture, out _),
-                VariabeleValueKind.Color => ColorValue.TryParse(text, out _),
+                VariabeleValueKind.Color or VariabeleValueKind.ColorOrBrush => ColorValue.TryParse(text, out _),
                 _ => false
             };
             status = valid ? string.Empty : $"Enter a valid {Kind} value.";

@@ -23,6 +23,7 @@
     <ProjectReference Include="..\PotmeterControl\PotmeterControl.csproj" />
     <ProjectReference Include="..\PropertyManager\PropertyManager.csproj" />
     <ProjectReference Include="..\PropertyManager.UI\PropertyManager.UI.csproj" />
+    <ProjectReference Include="..\VariabeleManager.UI\VariabeleManager.UI.csproj" />
     <ProjectReference Include="..\VUMeter.UI\VUMeter.UI.csproj" />
     <ProjectReference Include="..\VuMeterControl\VuMeterControl.csproj" />
   </ItemGroup>

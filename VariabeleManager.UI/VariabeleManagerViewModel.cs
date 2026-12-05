@@ -120,7 +120,10 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
     }
 
     /// <summary>Gets the property types offered by the editor.</summary>
-    public ObservableCollection<string> PropertyTypes { get; } = ["Integer", "Double", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Struct", "Array"];
+    public ObservableCollection<string> PropertyTypes { get; } = ["Integer", "Double", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Brush", "Struct", "Array"];
+
+    /// <summary>Gets the brush value editor.</summary>
+    public BrushEditorViewModel BrushEditor { get; } = new();
 
     /// <summary>Gets the installed font family names for the string value editor.</summary>
     public IReadOnlyList<string> FontFamilies { get; } = System.Windows.Media.Fonts.SystemFontFamilies
@@ -252,6 +255,7 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
         SelectedType = "Integer";
         ValueInput = string.Empty;
         BooleanValue = false;
+        BrushEditor.Load(System.Windows.Media.Brushes.Black);
         SelectedArrayElementType = "Integer";
         ErrorMessage = string.Empty;
     }
@@ -374,6 +378,7 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
         PropertyName = value.Name;
         SelectStringEditor(value.Name);
         SelectedType = value.Type;
+        BrushEditor.Load(value.Value is System.Windows.Media.Brush brush ? brush : System.Windows.Media.Brushes.Black);
         if (value.Value is StructValue structure)
         {
             SelectedStructType = structure.TypeName;
@@ -580,6 +585,14 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
                 }
                 ErrorMessage = "Enter a color name or hex value (for example, Red or #80FF0000).";
                 break;
+            case "Brush":
+                if (BrushEditor.TryCreateBrush(out var brush, out var error) && brush is not null)
+                {
+                    value = brush;
+                    return true;
+                }
+                ErrorMessage = error;
+                break;
             case "Struct" when !string.IsNullOrWhiteSpace(SelectedStructType):
                 try
                 {
@@ -643,6 +656,10 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
             {
                 Properties.Add(new NameValue { Name = name, Type = "Color", Value = color });
             }
+            else if (_variableHandler.TryGet<System.Windows.Media.Brush>(name, out var brush) && brush is not null)
+            {
+                Properties.Add(new NameValue { Name = name, Type = "Brush", Value = brush });
+            }
             else if (_variableHandler.TryGet<StructValue>(name, out var structure) && structure is not null)
             {
                 Properties.Add(new NameValue { Name = name, Type = "Struct", Value = structure });
@@ -704,6 +721,7 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
             DateTime => "DateTime",
             TimeSpan => "TimeSpan",
             System.Drawing.Color => "Color",
+            System.Windows.Media.Brush => "Brush",
             StructValue => "Struct",
             ArrayValue => "Array",
             _ => string.Empty
