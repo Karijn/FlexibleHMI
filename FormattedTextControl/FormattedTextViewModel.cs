@@ -123,7 +123,7 @@ public sealed class TextChannel : ObservableObject
         Font = MeterSource.String(variables, "Segoe UI", changed);
         FontSize = MeterSource.Number(variables, 16, 1, 200, false, changed);
         Weight = MeterSource.Choice(variables, "Regular", WeightChoices, changed);
-        Color = MeterSource.Color(variables, "Black", changed);
+        Color = MeterSource.ColorOrBrush(variables, "Black", changed);
         Italic = MeterSource.Boolean(variables, false, changed);
         WordWrap = MeterSource.Boolean(variables, true, changed);
         Refresh();

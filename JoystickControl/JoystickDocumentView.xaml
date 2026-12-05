@@ -15,5 +15,5 @@
                     ValueX="{Binding ValueX, Mode=TwoWay}" ValueY="{Binding ValueY, Mode=TwoWay}" Step="{Binding EffectiveStep}"
                     CenterX="{Binding EffectiveCenterX}" CenterY="{Binding EffectiveCenterY}" ReturnToCenter="{Binding EffectiveReturnToCenter}" ReturnSpeed="{Binding EffectiveReturnSpeed}"
                     ShowScale="{Binding EffectiveShowScale}" ScaleStyle="{Binding EffectiveScaleStyle}" ScaleSteps="{Binding EffectiveScaleSteps}"
-                    KnobColor="{Binding EffectiveKnobColor}" ScaleColor="{Binding EffectiveScaleColor}" />
+                    KnobColor="{Binding EffectiveKnobColor}" ScaleColor="{Binding EffectiveScaleColor}" KnobBrush="{Binding Bindings[KnobColor].EffectiveBrush}" ScaleBrush="{Binding Bindings[ScaleColor].EffectiveBrush}" />
 </UserControl>

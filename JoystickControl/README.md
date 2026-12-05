@@ -19,4 +19,4 @@ A two-axis joystick pad built on `BaseControl` (kind key `joystick`, group "Cont
 | Show scale / Scale style (Lines, Circles) / Scale steps (1-50) | off / Lines / 4 |
 | Knob color / Scale color | DarkOrange / Gray |
 
-Invalid bound values fall back to the stored literal. Older documents load with defaults.
+Knob and scale colors can bind to Color or Brush variables, including gradients. Direct colors keep the original shading; brush opacity is preserved when the scale and connector are dimmed. Invalid bound values fall back to the stored literal. Older documents load with defaults.

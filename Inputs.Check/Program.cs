@@ -395,6 +395,24 @@ internal static class Program
             Console.WriteLine("Base control brush verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "choice-control-brushes")
+        {
+            ChoiceControlBrushChecks.Run();
+            Console.WriteLine("Choice control brush verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "state-text-colors")
+        {
+            StateTextColorChecks.Run();
+            Console.WriteLine("State text color verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "display-control-brushes")
+        {
+            DisplayControlBrushChecks.Run();
+            Console.WriteLine("Display control brush verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "grid-appearance")
         {
             GridAppearanceChecks.Run();

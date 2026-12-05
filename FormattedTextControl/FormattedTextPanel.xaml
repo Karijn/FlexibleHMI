@@ -7,7 +7,7 @@
             <DataTemplate>
                 <TextBlock Margin="2" Text="{Binding DisplayText}" TextWrapping="{Binding TextWrapping}" TextTrimming="CharacterEllipsis"
                            FontFamily="{Binding Font.Effective}" FontSize="{Binding EffectiveFontSize}" FontWeight="{Binding FontWeight}" FontStyle="{Binding FontStyle}"
-                           Foreground="{Binding Color.Effective, Converter={StaticResource Brush}}" />
+                           Foreground="{Binding Color.EffectivePaint, Converter={StaticResource Brush}}" />
             </DataTemplate>
         </ItemsControl.ItemTemplate>
     </ItemsControl>

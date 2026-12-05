@@ -119,7 +119,7 @@ public sealed class SegmentChannel : ObservableObject
         Digits = MeterSource.Number(variables, 4, 1, 16, true, changed);
         Decimals = MeterSource.Number(variables, 0, 0, 15, true, changed);
         Weight = MeterSource.Choice(variables, "Regular", WeightChoices, changed);
-        Color = MeterSource.Color(variables, "Red", changed);
+        Color = MeterSource.ColorOrBrush(variables, "Red", changed);
         Italic = MeterSource.Boolean(variables, false, changed);
         Refresh();
     }

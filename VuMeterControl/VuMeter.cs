@@ -39,7 +39,8 @@ public sealed class VuMeter : BaseControl
                 var channel = model.Channels[i];
                 if (!ColorValue.TryParse(channel.Color.Effective, out var parsed)) throw new InvalidOperationException("Invalid effective channel color.");
                 var color = Color.FromArgb(parsed.A, parsed.R, parsed.G, parsed.B);
-                var brush = new SolidColorBrush(color);
+                var suppliedBrush = channel.Color.EffectivePaint as Brush;
+                var brush = suppliedBrush ?? new SolidColorBrush(color);
                 var stops = channel.UseGradient.BooleanValue
                     ? channel.GradientStops.Select(stop => (Level: stop.Level.NumberValue, Color: ParseColor(stop.Color.Effective))).OrderBy(stop => stop.Level).ToArray()
                     : [];
@@ -56,7 +57,10 @@ public sealed class VuMeter : BaseControl
                     if (!on) ledColor = Color.FromArgb(ledColor.A, (byte)(ledColor.R / 5), (byte)(ledColor.G / 5), (byte)(ledColor.B / 5));
                     var led = new Rect(x, height - row * cell + ledGap / 2, width, Math.Max(0, cell - ledGap));
                     double radius = Math.Min(led.Width, led.Height) / 2;
-                    dc.DrawRoundedRectangle(new SolidColorBrush(ledColor), null, led, radius, radius);
+                    var ledBrush = stops.Length == 0 && suppliedBrush is not null ? suppliedBrush : new SolidColorBrush(ledColor);
+                    if (!on && stops.Length == 0 && suppliedBrush is not null) dc.PushOpacity(0.2);
+                    dc.DrawRoundedRectangle(ledBrush, null, led, radius, radius);
+                    if (!on && stops.Length == 0 && suppliedBrush is not null) dc.Pop();
                 }
                 if (channel.Name.Effective.Length > 0 && columnWidth > 1 && labelHeight > 1)
                 {

@@ -43,9 +43,10 @@ public sealed class LedBar : BaseControl
                 var channel = model.Channels[c];
                 if (!ColorValue.TryParse(channel.Color.Effective, out var parsed)) throw new InvalidOperationException("Invalid effective channel color.");
                 var color = Color.FromArgb(parsed.A, parsed.R, parsed.G, parsed.B);
-                var labelBrush = new SolidColorBrush(color);
-                var onBrush = SegmentBrush(color, true);
-                var offBrush = SegmentBrush(Color.FromArgb(255, (byte)(color.R / 5), (byte)(color.G / 5), (byte)(color.B / 5)), false);
+                var suppliedBrush = channel.Color.EffectivePaint as Brush;
+                var labelBrush = suppliedBrush ?? new SolidColorBrush(color);
+                var onBrush = suppliedBrush ?? SegmentBrush(color, true);
+                var offBrush = suppliedBrush ?? SegmentBrush(Color.FromArgb(255, (byte)(color.R / 5), (byte)(color.G / 5), (byte)(color.B / 5)), false);
                 int level = Math.Clamp((int)Math.Ceiling(channel.Level * segments), 0, segments);
                 int band = Math.Min(model.EffectiveLitRows, segments);
                 int start = band == 0 ? 1 : Math.Clamp(level - (band - 1) / 2, 1, segments - band + 1);
@@ -56,7 +57,9 @@ public sealed class LedBar : BaseControl
                     double gapX = Math.Min(2, columnWidth / 4), gapY = Math.Min(2, height / 4);
                     var rect = new Rect(c * columnWidth + gapX / 2, (segments - row) * height + gapY / 2, Math.Max(0, columnWidth - gapX), Math.Max(0, height - gapY));
                     double radius = Math.Min(2, Math.Min(rect.Width, rect.Height) / 2);
+                    if (!on && suppliedBrush is not null) dc.PushOpacity(0.2);
                     dc.DrawRoundedRectangle(on ? onBrush : offBrush, null, rect, radius, radius);
+                    if (!on && suppliedBrush is not null) dc.Pop();
                 }
                 if (channel.ShowName.BooleanValue && channel.Name.Effective.Length > 0 && columnWidth > 1 && labelHeight > 1)
                 {

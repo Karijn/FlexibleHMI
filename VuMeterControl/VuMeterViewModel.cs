@@ -160,7 +160,7 @@ public sealed class VuMeterChannel : CommunityToolkit.Mvvm.ComponentModel.Observ
         _variables = variables; _changed = changed;
         Number = number;
         Name = MeterSource.String(variables, $"Channel {number}", changed);
-        Color = MeterSource.Color(variables, color, changed);
+        Color = MeterSource.ColorOrBrush(variables, color, changed);
         Signal = MeterSource.Number(variables, 0, -1e12, 1e12, false, changed);
         Offset = MeterSource.Number(variables, 0, -1e12, 1e12, false, changed);
         Amplitude = MeterSource.Number(variables, 1, 1e-9, 1e12, false, changed);

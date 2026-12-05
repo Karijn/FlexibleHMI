@@ -42,7 +42,7 @@ public sealed class AnalogVuMeter : BaseControl
                 var channel = model.Channels[i];
                 if (!ColorValue.TryParse(channel.Color.Effective, out var parsed)) throw new InvalidOperationException("Invalid effective channel color.");
                 var color = Color.FromArgb(parsed.A, parsed.R, parsed.G, parsed.B);
-                var brush = new SolidColorBrush(color);
+                var brush = channel.Color.EffectivePaint as Brush ?? new SolidColorBrush(color);
                 double left = columnWidth * i;
                 double labelHeight = channel.Name.Effective.Length == 0 ? 0 : Math.Min(18, ActualHeight * 0.2);
                 double dialHeight = ActualHeight - labelHeight;
@@ -72,7 +72,7 @@ public sealed class AnalogVuMeter : BaseControl
                     dc.DrawLine(new Pen(brush, Math.Max(1.5, Math.Min(4, radius * 0.05))) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, At(channel.Peak, 0.97), At(channel.Peak, 1.08));
                 dc.DrawLine(new Pen(brush, Math.Max(1, Math.Min(3, radius * 0.03))) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, center, At(channel.Level, 0.83));
                 double hubRadius = Math.Max(1, radius * 0.035);
-                dc.DrawEllipse(CreateHubBrush(color), null, center, hubRadius, hubRadius);
+                dc.DrawEllipse(channel.Color.EffectivePaint is Brush ? brush : CreateHubBrush(color), null, center, hubRadius, hubRadius);
                 if (labelHeight > 1 && columnWidth > 1)
                 {
                     var text = new FormattedText(channel.Name.Effective, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(SystemFonts.MessageFontFamily.Source), Math.Min(11, labelHeight), brush, dpi)

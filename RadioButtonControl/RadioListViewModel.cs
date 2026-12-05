@@ -22,6 +22,7 @@ public sealed class RadioListViewModel : BaseControlViewModel
     private bool _detached = true, _loading;
     private int _version;
     private string _selectStatus = "";
+    private bool _useStateTextColors;
 
     public RadioListViewModel(IVariableHandler variables) : base(variables)
     {
@@ -36,9 +37,11 @@ public sealed class RadioListViewModel : BaseControlViewModel
         Selected = MeterSource.Number(variables, 0, -1, MaximumItems - 1, true, Changed);
         TextAlignment = MeterSource.Choice(variables, "Left", TextAlignmentChoices, Changed);
         Indicator = MeterSource.Choice(variables, "RadioButton", IndicatorChoices, Changed);
-        LabelColor = MeterSource.Color(variables, "Black", Changed);
-        CheckedColor = MeterSource.Color(variables, "ForestGreen", Changed);
-        UncheckedColor = MeterSource.Color(variables, "Gray", Changed);
+        LabelColor = MeterSource.ColorOrBrush(variables, "Black", Changed);
+        SelectedTextColor = MeterSource.ColorOrBrush(variables, "Black", Changed);
+        UnselectedTextColor = MeterSource.ColorOrBrush(variables, "Black", Changed);
+        CheckedColor = MeterSource.ColorOrBrush(variables, "ForestGreen", Changed);
+        UncheckedColor = MeterSource.ColorOrBrush(variables, "Gray", Changed);
         CheckedText = MeterSource.String(variables, "On", Changed);
         UncheckedText = MeterSource.String(variables, "Off", Changed);
         FontFamily = MeterSource.String(variables, "Segoe UI", Changed);
@@ -58,6 +61,9 @@ public sealed class RadioListViewModel : BaseControlViewModel
     public MeterSource TextAlignment { get; }
     public MeterSource Indicator { get; }
     public MeterSource LabelColor { get; }
+    public MeterSource SelectedTextColor { get; }
+    public MeterSource UnselectedTextColor { get; }
+    public bool UseStateTextColors { get => _useStateTextColors; set { if (SetProperty(ref _useStateTextColors, value)) Changed(); } }
     public MeterSource CheckedColor { get; }
     public MeterSource UncheckedColor { get; }
     public MeterSource CheckedText { get; }
@@ -73,7 +79,7 @@ public sealed class RadioListViewModel : BaseControlViewModel
     public IRelayCommand RemoveItemCommand { get; }
     public string SelectStatus { get => _selectStatus; private set => SetProperty(ref _selectStatus, value); }
 
-    private IEnumerable<MeterSource> SharedSources => new[] { ItemCount, ColumnCount, FillDirection, Selected, TextAlignment, Indicator, LabelColor, CheckedColor, UncheckedColor, CheckedText, UncheckedText, FontFamily, FontSize };
+    private IEnumerable<MeterSource> SharedSources => new[] { ItemCount, ColumnCount, FillDirection, Selected, TextAlignment, Indicator, LabelColor, SelectedTextColor, UnselectedTextColor, CheckedColor, UncheckedColor, CheckedText, UncheckedText, FontFamily, FontSize };
 
     private void Changed() { if (_loading) return; RaiseDocumentDataChanged(); Update(); }
     private void Update()
@@ -124,15 +130,15 @@ public sealed class RadioListViewModel : BaseControlViewModel
     public override IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         GetBindingReferences().Concat(VariabeleReference.From(
                 (ItemCount.PropertyName, "Item count"), (ColumnCount.PropertyName, "Column count"), (FillDirection.PropertyName, "Fill direction"), (Selected.PropertyName, "Selected item"), (TextAlignment.PropertyName, "Text alignment"), (Indicator.PropertyName, "Indicator"),
-                (LabelColor.PropertyName, "Label color"), (CheckedColor.PropertyName, "Selected color"), (UncheckedColor.PropertyName, "Unselected color"),
+                (LabelColor.PropertyName, "Label color"), (SelectedTextColor.PropertyName, "Selected text color"), (UnselectedTextColor.PropertyName, "Unselected text color"), (CheckedColor.PropertyName, "Selected color"), (UncheckedColor.PropertyName, "Unselected color"),
                 (CheckedText.PropertyName, "Selected text"), (UncheckedText.PropertyName, "Unselected text"), (FontFamily.PropertyName, "Font"), (FontSize.PropertyName, "Font size")))
             .Concat(Items.Select((item, index) => new VariabeleReference(item.Name.PropertyName, $"Item {index + 1} name")).Where(r => r.PropertyName.Length > 0)),
         name => VariabeleBinding.GetRootName(_variables, name));
 
     private sealed record Settings(JsonElement Base, MeterSource.Settings ItemCount, MeterSource.Settings Selected, List<RadioItem.Settings> Items, MeterSource.Settings TextAlignment, MeterSource.Settings Indicator,
-        MeterSource.Settings LabelColor, MeterSource.Settings CheckedColor, MeterSource.Settings UncheckedColor, MeterSource.Settings CheckedText, MeterSource.Settings UncheckedText, MeterSource.Settings FontFamily, MeterSource.Settings FontSize, MeterSource.Settings? ColumnCount = null, MeterSource.Settings? FillDirection = null);
+        MeterSource.Settings LabelColor, MeterSource.Settings CheckedColor, MeterSource.Settings UncheckedColor, MeterSource.Settings CheckedText, MeterSource.Settings UncheckedText, MeterSource.Settings FontFamily, MeterSource.Settings FontSize, MeterSource.Settings? ColumnCount = null, MeterSource.Settings? FillDirection = null, bool UseStateTextColors = false, MeterSource.Settings? SelectedTextColor = null, MeterSource.Settings? UnselectedTextColor = null);
     public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), ItemCount.Save(), Selected.Save(), Items.Select(i => i.Save()).ToList(), TextAlignment.Save(), Indicator.Save(),
-        LabelColor.Save(), CheckedColor.Save(), UncheckedColor.Save(), CheckedText.Save(), UncheckedText.Save(), FontFamily.Save(), FontSize.Save(), ColumnCount.Save(), FillDirection.Save()));
+        LabelColor.Save(), CheckedColor.Save(), UncheckedColor.Save(), CheckedText.Save(), UncheckedText.Save(), FontFamily.Save(), FontSize.Save(), ColumnCount.Save(), FillDirection.Save(), UseStateTextColors, SelectedTextColor.Save(), UnselectedTextColor.Save()));
     public override void LoadDocumentData(JsonElement data)
     {
         Settings saved;
@@ -147,6 +153,9 @@ public sealed class RadioListViewModel : BaseControlViewModel
             ItemCount.Restore(saved.ItemCount); ColumnCount.Restore(data.TryGetProperty(nameof(Settings.ColumnCount), out _) ? saved.ColumnCount : new MeterSource.Settings("1", ""));
             FillDirection.Restore(data.TryGetProperty(nameof(Settings.FillDirection), out _) ? saved.FillDirection : new MeterSource.Settings("Horizontal", "")); Selected.Restore(saved.Selected); TextAlignment.Restore(saved.TextAlignment); Indicator.Restore(saved.Indicator);
             LabelColor.Restore(saved.LabelColor); CheckedColor.Restore(saved.CheckedColor); UncheckedColor.Restore(saved.UncheckedColor);
+            UseStateTextColors = saved.UseStateTextColors;
+            SelectedTextColor.Restore(saved.SelectedTextColor ?? new MeterSource.Settings("Black", ""));
+            UnselectedTextColor.Restore(saved.UnselectedTextColor ?? new MeterSource.Settings("Black", ""));
             CheckedText.Restore(saved.CheckedText); UncheckedText.Restore(saved.UncheckedText); FontFamily.Restore(saved.FontFamily); FontSize.Restore(saved.FontSize);
             Items.Clear(); foreach (var item in items) Items.Add(item);
         }

@@ -4,7 +4,9 @@ The column count (1–32) can be entered directly or bound to a numeric Variable
 
 Add **Buttons** from the Controls group in the document tree. Its default size is 240 by 240; width and height can be changed independently using the Base Control settings. The optional grid-cell fit preserves the chosen aspect ratio.
 
-Buttons retain their configured color and show hover, pressed, keyboard-focus and disabled feedback. Label color is chosen for contrast against the button color, with translucent colors displayed over the system control background.
+Buttons retain their configured color and show hover, pressed, keyboard-focus and disabled feedback. Button and per-state LED colors can bind to Color or Brush variables (including gradients); direct values remain colors. Invalid or unavailable sources report a status and use the direct color. Accessible mutable brushes are rendered as frozen snapshots. LEDs use the existing lens effect for colors and display brush variables directly. By default, label color is chosen for contrast against the button color, with translucent colors displayed over the system control background. For gradients, contrast uses the average luminance of the stops, so individual areas may have lower contrast.
+
+Each channel can instead enable **Use selected and unselected text colors** and configure both colors directly or bind them to Color or Brush variables. State 0 uses the unselected color; all other states use the selected color. These settings affect the label, not the LED or focus outline. Disabling them restores automatic contrast. Existing documents retain automatic contrast.
 
 **LED diameter** applies to all channels in the control. Set it directly or bind it to a numeric Variable Manager property or struct field. It accepts values from 1 to 1000 device-independent units and defaults to 14 for new and existing documents. LEDs scale down when button space is insufficient; grid-cell fit may also scale the entire control. Invalid values report an error and use the direct fallback.
 

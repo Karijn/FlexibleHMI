@@ -47,8 +47,8 @@ public sealed class JoystickViewModel : BaseControlViewModel
         AddBinding(nameof(ShowScale), BaseControlVariabeleKind.Boolean, () => ShowScale);
         AddBinding(nameof(ScaleStyle), BaseControlVariabeleKind.String, () => ScaleStyle.ToString());
         AddBinding(nameof(ScaleSteps), BaseControlVariabeleKind.Number, () => ScaleSteps);
-        AddBinding(nameof(KnobColor), BaseControlVariabeleKind.Color, () => KnobColor);
-        AddBinding(nameof(ScaleColor), BaseControlVariabeleKind.Color, () => ScaleColor);
+        AddBinding(nameof(KnobColor), BaseControlVariabeleKind.ColorOrBrush, () => KnobColor);
+        AddBinding(nameof(ScaleColor), BaseControlVariabeleKind.ColorOrBrush, () => ScaleColor);
     }
 
     public override string Kind => "joystick";

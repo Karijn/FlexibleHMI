@@ -33,6 +33,8 @@ public class Joystick : BaseControl
     public static readonly DependencyProperty ScaleStepsProperty = DependencyProperty.Register(nameof(ScaleSteps), typeof(int), typeof(Joystick), new PropertyMetadata(4, OnVisualChanged), value => value is int steps && steps is >= 1 and <= 50);
     public static readonly DependencyProperty KnobColorProperty = DependencyProperty.Register(nameof(KnobColor), typeof(Color), typeof(Joystick), new PropertyMetadata(Colors.DarkOrange, OnVisualChanged));
     public static readonly DependencyProperty ScaleColorProperty = DependencyProperty.Register(nameof(ScaleColor), typeof(Color), typeof(Joystick), new PropertyMetadata(Colors.Gray, OnVisualChanged));
+    public static readonly DependencyProperty KnobBrushProperty = DependencyProperty.Register(nameof(KnobBrush), typeof(Brush), typeof(Joystick), new PropertyMetadata(null, OnVisualChanged));
+    public static readonly DependencyProperty ScaleBrushProperty = DependencyProperty.Register(nameof(ScaleBrush), typeof(Brush), typeof(Joystick), new PropertyMetadata(null, OnVisualChanged));
 
     public double MinimumX { get => (double)GetValue(MinimumXProperty); set => SetValue(MinimumXProperty, value); }
     /// <summary>Upper X bound, coerced to at least <see cref="MinimumX"/>.</summary>
@@ -54,6 +56,8 @@ public class Joystick : BaseControl
     public int ScaleSteps { get => (int)GetValue(ScaleStepsProperty); set => SetValue(ScaleStepsProperty, value); }
     public Color KnobColor { get => (Color)GetValue(KnobColorProperty); set => SetValue(KnobColorProperty, value); }
     public Color ScaleColor { get => (Color)GetValue(ScaleColorProperty); set => SetValue(ScaleColorProperty, value); }
+    public Brush? KnobBrush { get => (Brush?)GetValue(KnobBrushProperty); set => SetValue(KnobBrushProperty, value); }
+    public Brush? ScaleBrush { get => (Brush?)GetValue(ScaleBrushProperty); set => SetValue(ScaleBrushProperty, value); }
 
     public Joystick()
     {
@@ -220,11 +224,13 @@ public class Joystick : BaseControl
             var area = Area;
             if (area.Width <= 0 || area.Height <= 0) return;
             var scale = owner.ScaleColor;
-            var faint = new Pen(new SolidColorBrush(Color.FromArgb(110, scale.R, scale.G, scale.B)), 1);
-            var strong = new Pen(new SolidColorBrush(scale), 1.5);
+            Brush WithOpacity(Brush brush, double opacity) { var copy = brush.CloneCurrentValue(); copy.Opacity *= opacity; return copy; }
+            var scaleBrush = owner.ScaleBrush ?? new SolidColorBrush(scale);
+            var faint = new Pen(owner.ScaleBrush is null ? new SolidColorBrush(Color.FromArgb(110, scale.R, scale.G, scale.B)) : WithOpacity(scaleBrush, 110d / 255), 1);
+            var strong = new Pen(scaleBrush, 1.5);
             var center = ToPoint(area, owner.CenterX, owner.CenterY);
 
-            dc.DrawRoundedRectangle(new SolidColorBrush(Color.FromArgb(24, scale.R, scale.G, scale.B)), faint, area, 6, 6);
+            dc.DrawRoundedRectangle(owner.ScaleBrush is null ? new SolidColorBrush(Color.FromArgb(24, scale.R, scale.G, scale.B)) : WithOpacity(scaleBrush, 24d / 255), faint, area, 6, 6);
             if (owner.ShowScale)
             {
                 dc.PushClip(new RectangleGeometry(area, 6, 6));
@@ -248,14 +254,16 @@ public class Joystick : BaseControl
                 dc.DrawLine(strong, new Point(center.X, area.Top), new Point(center.X, area.Bottom));
                 dc.Pop();
             }
-            else dc.DrawEllipse(new SolidColorBrush(scale), null, center, 2, 2);
+            else dc.DrawEllipse(scaleBrush, null, center, 2, 2);
 
             var knob = ToPoint(area, owner.ValueX, owner.ValueY);
             var color = owner.KnobColor;
-            dc.DrawLine(new Pen(new SolidColorBrush(Color.FromArgb(160, color.R, color.G, color.B)), 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, center, knob);
-            var brush = new RadialGradientBrush(Color.FromRgb((byte)Math.Min(255, color.R + 90), (byte)Math.Min(255, color.G + 90), (byte)Math.Min(255, color.B + 90)), color) { GradientOrigin = new Point(.35, .3) };
+            var lineBrush = owner.KnobBrush is null ? new SolidColorBrush(Color.FromArgb(160, color.R, color.G, color.B)) : WithOpacity(owner.KnobBrush, 160d / 255);
+            dc.DrawLine(new Pen(lineBrush, 3) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round }, center, knob);
+            var brush = owner.KnobBrush ?? new RadialGradientBrush(Color.FromRgb((byte)Math.Min(255, color.R + 90), (byte)Math.Min(255, color.G + 90), (byte)Math.Min(255, color.B + 90)), color) { GradientOrigin = new Point(.35, .3) };
+            var outline = owner.KnobBrush ?? new SolidColorBrush(Color.FromRgb((byte)(color.R / 2), (byte)(color.G / 2), (byte)(color.B / 2)));
             dc.DrawEllipse(new SolidColorBrush(Color.FromArgb(64, 0, 0, 0)), null, new Point(knob.X + 1.5, knob.Y + 2), KnobRadius, KnobRadius);
-            dc.DrawEllipse(brush, new Pen(new SolidColorBrush(Color.FromRgb((byte)(color.R / 2), (byte)(color.G / 2), (byte)(color.B / 2))), 1.2), knob, KnobRadius, KnobRadius);
+            dc.DrawEllipse(brush, new Pen(outline, 1.2), knob, KnobRadius, KnobRadius);
             if (owner.IsKeyboardFocused)
                 dc.DrawRectangle(null, new Pen(Brushes.DodgerBlue, 1) { DashStyle = DashStyles.Dot }, new Rect(1, 1, Math.Max(0, ActualWidth - 2), Math.Max(0, ActualHeight - 2)));
         }

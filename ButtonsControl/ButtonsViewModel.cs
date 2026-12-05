@@ -140,12 +140,15 @@ public sealed class ButtonChannel : ObservableObject
     private readonly IVariableHandler _variables;
     private readonly Action _changed;
     private bool _isActive;
+    private bool _useStateTextColors;
     private string _writeStatus = "";
     internal ButtonChannel(IVariableHandler variables, Action changed, int number)
     {
         _variables = variables; _changed = changed; Number = number;
         Name = MeterSource.String(variables, $"Button {number}", changed);
-        Color = MeterSource.Color(variables, "LightGray", changed);
+        Color = MeterSource.ColorOrBrush(variables, "LightGray", changed);
+        SelectedTextColor = MeterSource.ColorOrBrush(variables, "Black", changed);
+        UnselectedTextColor = MeterSource.ColorOrBrush(variables, "Black", changed);
         StateCount = MeterSource.Number(variables, 2, 1, MaximumStates, true, changed);
         State = MeterSource.Number(variables, 0, 0, MaximumStates - 1, true, changed, allowBoolean: true);
         ShowLed = MeterSource.Boolean(variables, true, changed);
@@ -158,6 +161,9 @@ public sealed class ButtonChannel : ObservableObject
     public int Number { get; }
     public MeterSource Name { get; }
     public MeterSource Color { get; }
+    public MeterSource SelectedTextColor { get; }
+    public MeterSource UnselectedTextColor { get; }
+    public bool UseStateTextColors { get => _useStateTextColors; set { if (SetProperty(ref _useStateTextColors, value)) _changed(); } }
     public MeterSource StateCount { get; }
     public MeterSource State { get; }
     public MeterSource ShowLed { get; }
@@ -170,17 +176,19 @@ public sealed class ButtonChannel : ObservableObject
     public bool IsActive { get => _isActive; internal set => SetProperty(ref _isActive, value); }
     public string WriteStatus { get => _writeStatus; private set => SetProperty(ref _writeStatus, value); }
     public int EffectiveState => Math.Min((int)State.NumberValue, (int)StateCount.NumberValue - 1);
+    public bool IsSelected => EffectiveState != 0;
     public string StateRangeStatus => State.NumberValue >= StateCount.NumberValue ? "State exceeds the configured state count; showing the last state." : "";
     public string LedColor => States[EffectiveState].Color.Effective;
+    public object LedPaint => States[EffectiveState].Color.EffectivePaint;
     public bool LedVisible => ShowLed.BooleanValue;
-    internal IEnumerable<MeterSource> Sources => new[] { Name, Color, StateCount, State, ShowLed, FontFamily, FontSize, TextPosition }.Concat(States.Select(s => s.Color));
-    internal IEnumerable<(MeterSource Source, string Label)> References => new (MeterSource, string)[] { (Name, "name"), (Color, "color"), (StateCount, "state count"), (State, "state"), (ShowLed, "LED visibility"), (FontFamily, "font"), (FontSize, "font size"), (TextPosition, "text position") }.Concat(States.Select((s, i) => (s.Color, $"state {i} LED color")));
+    internal IEnumerable<MeterSource> Sources => new[] { Name, Color, SelectedTextColor, UnselectedTextColor, StateCount, State, ShowLed, FontFamily, FontSize, TextPosition }.Concat(States.Select(s => s.Color));
+    internal IEnumerable<(MeterSource Source, string Label)> References => new (MeterSource, string)[] { (Name, "name"), (Color, "color"), (SelectedTextColor, "selected text color"), (UnselectedTextColor, "unselected text color"), (StateCount, "state count"), (State, "state"), (ShowLed, "LED visibility"), (FontFamily, "font"), (FontSize, "font size"), (TextPosition, "text position") }.Concat(States.Select((s, i) => (s.Color, $"state {i} LED color")));
     internal void Refresh()
     {
-        Name.Refresh(); Color.Refresh(); StateCount.Refresh(); State.Refresh(); ShowLed.Refresh(); FontFamily.Refresh(); FontSize.Refresh(); TextPosition.Refresh();
+        Name.Refresh(); Color.Refresh(); SelectedTextColor.Refresh(); UnselectedTextColor.Refresh(); StateCount.Refresh(); State.Refresh(); ShowLed.Refresh(); FontFamily.Refresh(); FontSize.Refresh(); TextPosition.Refresh();
         while (States.Count < (int)StateCount.NumberValue) States.Add(new ButtonState(_variables, _changed, States.Count));
         for (int i = 0; i < States.Count; i++) { States[i].IsActive = i < (int)StateCount.NumberValue; States[i].Color.Refresh(); }
-        OnPropertyChanged(nameof(EffectiveState)); OnPropertyChanged(nameof(StateRangeStatus)); OnPropertyChanged(nameof(LedColor)); OnPropertyChanged(nameof(LedVisible)); OnPropertyChanged(nameof(EffectiveFontSize));
+        OnPropertyChanged(nameof(EffectiveState)); OnPropertyChanged(nameof(IsSelected)); OnPropertyChanged(nameof(StateRangeStatus)); OnPropertyChanged(nameof(LedColor)); OnPropertyChanged(nameof(LedPaint)); OnPropertyChanged(nameof(LedVisible)); OnPropertyChanged(nameof(EffectiveFontSize));
     }
     private void Press()
     {
@@ -202,8 +210,8 @@ public sealed class ButtonChannel : ObservableObject
         { WriteStatus = $"Property '{name}' must be an existing writable Boolean or numeric state in the valid range; state was not changed."; return; }
         WriteStatus = ""; Refresh();
     }
-    internal sealed record Settings(MeterSource.Settings Name, MeterSource.Settings Color, MeterSource.Settings StateCount, MeterSource.Settings State, MeterSource.Settings ShowLed, List<MeterSource.Settings> States, MeterSource.Settings? FontFamily = null, MeterSource.Settings? FontSize = null, MeterSource.Settings? TextPosition = null);
-    internal Settings Save() => new(Name.Save(), Color.Save(), StateCount.Save(), State.Save(), ShowLed.Save(), States.Select(s => s.Color.Save()).ToList(), FontFamily.Save(), FontSize.Save(), TextPosition.Save());
+    internal sealed record Settings(MeterSource.Settings Name, MeterSource.Settings Color, MeterSource.Settings StateCount, MeterSource.Settings State, MeterSource.Settings ShowLed, List<MeterSource.Settings> States, MeterSource.Settings? FontFamily = null, MeterSource.Settings? FontSize = null, MeterSource.Settings? TextPosition = null, bool UseStateTextColors = false, MeterSource.Settings? SelectedTextColor = null, MeterSource.Settings? UnselectedTextColor = null);
+    internal Settings Save() => new(Name.Save(), Color.Save(), StateCount.Save(), State.Save(), ShowLed.Save(), States.Select(s => s.Color.Save()).ToList(), FontFamily.Save(), FontSize.Save(), TextPosition.Save(), UseStateTextColors, SelectedTextColor.Save(), UnselectedTextColor.Save());
     internal static ButtonChannel Restore(Settings? settings, IVariableHandler vars, Action changed, int number)
     {
         if (settings is null || settings.States is null || settings.States.Count is < 1 or > MaximumStates) throw new InvalidDataException("Invalid button channel settings.");
@@ -212,6 +220,9 @@ public sealed class ButtonChannel : ObservableObject
         if (settings.FontFamily is not null) channel.FontFamily.Restore(settings.FontFamily);
         if (settings.FontSize is not null) channel.FontSize.Restore(settings.FontSize);
         if (settings.TextPosition is not null) channel.TextPosition.Restore(settings.TextPosition);
+        channel._useStateTextColors = settings.UseStateTextColors;
+        if (settings.SelectedTextColor is not null) channel.SelectedTextColor.Restore(settings.SelectedTextColor);
+        if (settings.UnselectedTextColor is not null) channel.UnselectedTextColor.Restore(settings.UnselectedTextColor);
 
         channel.States.Clear();
         for (int i = 0; i < settings.States.Count; i++) { var state = new ButtonState(vars, changed, i); state.Color.Restore(settings.States[i]); channel.States.Add(state); }
@@ -223,7 +234,7 @@ public sealed class ButtonState : ObservableObject
 {
     private bool _isActive;
     internal ButtonState(IVariableHandler variables, Action changed, int number)
-    { Number = number; Color = MeterSource.Color(variables, number == 0 ? "Gray" : "LimeGreen", changed); Color.Refresh(); }
+    { Number = number; Color = MeterSource.ColorOrBrush(variables, number == 0 ? "Gray" : "LimeGreen", changed); Color.Refresh(); }
     public int Number { get; }
     public MeterSource Color { get; }
     public bool IsActive { get => _isActive; internal set => SetProperty(ref _isActive, value); }

@@ -80,11 +80,7 @@ public sealed class BaseControlVariabeleBinding : ObservableObject
                 if (VariabeleBinding.TryGet<bool>(variables, PropertyName, out var b)) { result = b; return true; }
                 break;
             case BaseControlVariabeleKind.ColorOrBrush:
-                if (VariabeleBinding.TryGet<Brush>(variables, PropertyName, out var brush) && brush is not null && brush.CheckAccess())
-                {
-                    if (brush.IsFrozen) { result = brush; return true; }
-                    if (brush.CanFreeze) { var copy = brush.CloneCurrentValue(); copy.Freeze(); result = copy; return true; }
-                }
+                if (VariableBrush.TryGet(variables, PropertyName, out var brush)) { result = brush; return true; }
                 goto case BaseControlVariabeleKind.Color;
             case BaseControlVariabeleKind.Color:
                 if (VariabeleBinding.TryGet<System.Drawing.Color>(variables, PropertyName, out var color)) { result = Color.FromArgb(color.A, color.R, color.G, color.B); return true; }

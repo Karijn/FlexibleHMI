@@ -162,7 +162,7 @@ public sealed class LedChannel : ObservableObject
     {
         _variables = variables; _changed = changed; Number = number;
         Name = MeterSource.String(variables, $"LED {number}", changed);
-        Color = MeterSource.Color(variables, "Black", changed);
+        Color = MeterSource.ColorOrBrush(variables, "Black", changed);
         StateCount = MeterSource.Number(variables, 2, 1, MaximumStates, true, changed);
         State = MeterSource.Number(variables, 0, 0, MaximumStates - 1, true, changed, allowBoolean: true);
         FontFamily = MeterSource.String(variables, "Segoe UI", changed);
@@ -182,6 +182,7 @@ public sealed class LedChannel : ObservableObject
     public int EffectiveState => Math.Min((int)State.NumberValue, (int)StateCount.NumberValue - 1);
     public string StateRangeStatus => State.NumberValue >= StateCount.NumberValue ? "State exceeds the configured state count; showing the last state." : "";
     public string LedColor => States[EffectiveState].Color.Effective;
+    public object LedPaint => States[EffectiveState].Color.EffectivePaint;
     internal IEnumerable<MeterSource> Sources => new[] { Name, Color, StateCount, State, FontFamily, FontSize }.Concat(States.Select(s => s.Color));
     internal IEnumerable<(MeterSource Source, string Label)> References => new (MeterSource, string)[] { (Name, "name"), (Color, "label color"), (StateCount, "state count"), (State, "state"), (FontFamily, "font"), (FontSize, "font size") }.Concat(States.Select((s, i) => (s.Color, $"state {i} LED color")));
 
@@ -191,7 +192,7 @@ public sealed class LedChannel : ObservableObject
         FontFamily.Refresh(); FontSize.Refresh();
         while (States.Count < (int)StateCount.NumberValue) States.Add(new LedState(_variables, _changed, States.Count));
         for (int i = 0; i < States.Count; i++) { States[i].IsActive = i < (int)StateCount.NumberValue; States[i].Color.Refresh(); }
-        OnPropertyChanged(nameof(EffectiveState)); OnPropertyChanged(nameof(StateRangeStatus)); OnPropertyChanged(nameof(LedColor)); OnPropertyChanged(nameof(EffectiveFontSize));
+        OnPropertyChanged(nameof(EffectiveState)); OnPropertyChanged(nameof(StateRangeStatus)); OnPropertyChanged(nameof(LedColor)); OnPropertyChanged(nameof(LedPaint)); OnPropertyChanged(nameof(EffectiveFontSize));
     }
     internal sealed record Settings(MeterSource.Settings Name, MeterSource.Settings Color, MeterSource.Settings StateCount, MeterSource.Settings State, List<MeterSource.Settings> States, MeterSource.Settings? FontFamily = null, MeterSource.Settings? FontSize = null);
     internal Settings Save() => new(Name.Save(), Color.Save(), StateCount.Save(), State.Save(), States.Select(s => s.Color.Save()).ToList(), FontFamily.Save(), FontSize.Save());
@@ -213,7 +214,7 @@ public sealed class LedState : ObservableObject
     private bool _isActive;
     internal LedState(IVariableHandler variables, Action changed, int number)
     {
-        Number = number; Color = MeterSource.Color(variables, number == 0 ? "Gray" : "LimeGreen", changed); Color.Refresh();
+        Number = number; Color = MeterSource.ColorOrBrush(variables, number == 0 ? "Gray" : "LimeGreen", changed); Color.Refresh();
     }
     public int Number { get; }
     public MeterSource Color { get; }

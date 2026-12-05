@@ -10,6 +10,7 @@ public sealed class ScopeTrace
 
     public string Name { get; set; } = "";
     public Color Color { get; set; } = Colors.Lime;
+    public Brush? Brush { get; set; }
     /// <summary>Added to the signal before scaling, in signal units.</summary>
     public double Offset { get; set; }
     /// <summary>Signal units per vertical division; always greater than zero.</summary>

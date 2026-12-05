@@ -11,6 +11,8 @@ public sealed class MeterSource : ObservableObject
     private readonly Action _changed;
     private readonly Func<string, bool> _valid;
     private readonly Func<string, string?> _resolve;
+    private Func<string, System.Windows.Media.Brush?>? _resolveBrush;
+    private System.Windows.Media.Brush? _effectiveBrush;
     private readonly string _requirement;
     private readonly bool _numeric;
     private string _text, _propertyName = "", _status = "", _inputStatus = "";
@@ -35,12 +37,16 @@ public sealed class MeterSource : ObservableObject
     public string PropertyName { get => _propertyName; set { if (SetProperty(ref _propertyName, value?.Trim() ?? "")) { Refresh(); _changed(); } } }
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public string Effective { get; private set; } = "";
+    public object EffectivePaint => (object?)_effectiveBrush ?? Effective;
     internal double NumberValue => double.Parse(Effective, CultureInfo.InvariantCulture);
     internal bool BooleanValue => bool.Parse(Effective);
     internal void Refresh()
     {
         var previous = Effective;
+        var previousBrush = _effectiveBrush;
+        _effectiveBrush = PropertyName.Length == 0 ? null : _resolveBrush?.Invoke(PropertyName);
         if (PropertyName.Length == 0) { Effective = _text; Status = _inputStatus; }
+        else if (_effectiveBrush is not null) { Effective = _text; Status = ""; }
         else
         {
             var value = _resolve(PropertyName);
@@ -48,6 +54,7 @@ public sealed class MeterSource : ObservableObject
             else { Effective = _text; Status = $"Property '{PropertyName}' must be {_requirement}; using the direct value."; }
         }
         if (previous != Effective) OnPropertyChanged(nameof(Effective));
+        if (previous != Effective || !ReferenceEquals(previousBrush, _effectiveBrush)) OnPropertyChanged(nameof(EffectivePaint));
     }
     internal sealed record Settings(string Text, string PropertyName);
     internal Settings Save() => new(_text, PropertyName);
@@ -72,5 +79,14 @@ public sealed class MeterSource : ObservableObject
             ? choices.FirstOrDefault(choice => string.Equals(choice, text.Trim(), StringComparison.OrdinalIgnoreCase)) : null;
         return new(initial, string.Join(" or ", choices), Valid, Resolve, changed);
     }
-    internal static MeterSource Color(IVariableHandler vars, string initial, Action changed) => new(initial, "a color", s => ColorValue.TryParse(s, out _), name => VariabeleBinding.TryGet<System.Drawing.Color>(vars, name, out var c) ? $"#{c.A:X2}{c.R:X2}{c.G:X2}{c.B:X2}" : null, changed);
+    private static string? ResolveColor(IVariableHandler vars, string name) => VariabeleBinding.TryGet<System.Drawing.Color>(vars, name, out var color) ? ColorValue.Format(color) : null;
+    internal static MeterSource Color(IVariableHandler vars, string initial, Action changed) => new(initial, "a color", s => ColorValue.TryParse(s, out _), name => ResolveColor(vars, name), changed);
+    internal static MeterSource ColorOrBrush(IVariableHandler vars, string initial, Action changed)
+    {
+        System.Windows.Media.Brush? ResolveBrush(string name)
+        {
+            return Controls.UI.VariableBrush.TryGet(vars, name, out var brush) ? brush : null;
+        }
+        return new(initial, "a color or brush", s => ColorValue.TryParse(s, out _), name => ResolveColor(vars, name), changed) { _resolveBrush = ResolveBrush };
+    }
 }

@@ -50,7 +50,7 @@ public sealed class XYScope : BaseControl
             double dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
             foreach (var channel in model.Channels)
             {
-                Color color = channel.EffectiveColor;
+                var paint = channel.EffectiveBrush ?? new SolidColorBrush(channel.EffectiveColor);
                 if (channel.EffectiveShowTrail)
                 {
                     var trail = channel.Trail;
@@ -58,15 +58,16 @@ public sealed class XYScope : BaseControl
                     {
                         if (trail[i].BreakBefore) continue;
                         double opacity = Math.Clamp(1 - (now - trail[i].Time) / channel.EffectiveTrailSeconds, 0, 1);
-                        var brush = new SolidColorBrush(color) { Opacity = opacity };
-                        dc.DrawLine(new Pen(brush, 1.5), Transform(trail[i - 1].Position), Transform(trail[i].Position));
+                        dc.PushOpacity(opacity);
+                        dc.DrawLine(new Pen(paint, 1.5), Transform(trail[i - 1].Position), Transform(trail[i].Position));
+                        dc.Pop();
                     }
                 }
                 if (channel.Position is { } position)
-                    dc.DrawEllipse(new SolidColorBrush(color), null, Transform(position), 3, 3);
+                    dc.DrawEllipse(paint, null, Transform(position), 3, 3);
                 if (channel.EffectiveName.Length > 0)
                 {
-                    var text = new FormattedText(channel.EffectiveName, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(SystemFonts.MessageFontFamily.Source), 11, new SolidColorBrush(color), dpi);
+                    var text = new FormattedText(channel.EffectiveName, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(SystemFonts.MessageFontFamily.Source), 11, paint, dpi);
                     dc.DrawText(text, new Point(6, legendY)); legendY += text.Height + 1;
                 }
             }

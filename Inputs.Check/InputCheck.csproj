@@ -9,6 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="..\AnalogVuMeterControl\AnalogVuMeterControl.csproj" />
     <ProjectReference Include="..\ButtonsControl\ButtonsControl.csproj" />
+    <ProjectReference Include="..\RadioButtonControl\RadioButtonControl.csproj" />
+    <ProjectReference Include="..\CheckListControl\CheckListControl.csproj" />
     <ProjectReference Include="..\Containers.UI\Containers.UI.csproj" />
     <ProjectReference Include="..\CommunicationManager.UI\CommunicationManager.UI.csproj" />
     <ProjectReference Include="..\Calculator.UI\Calculator.UI.csproj" />
@@ -18,6 +20,9 @@
     <ProjectReference Include="..\Inputs.UI\Inputs.UI.csproj" />
     <ProjectReference Include="..\LedBarControl\LedBarControl.csproj" />
     <ProjectReference Include="..\LedsControl\LedsControl.csproj" />
+    <ProjectReference Include="..\FormattedTextControl\FormattedTextControl.csproj" />
+    <ProjectReference Include="..\SevenSegmentControl\SevenSegmentControl.csproj" />
+    <ProjectReference Include="..\JoystickControl\JoystickControl.csproj" />
     <ProjectReference Include="..\OscilloscopeControl\OscilloscopeControl.csproj" />
     <ProjectReference Include="..\XYScopeControl\XYScopeControl.csproj" />
     <ProjectReference Include="..\PotmeterControl\PotmeterControl.csproj" />

@@ -87,14 +87,14 @@ public class Scope : BaseControl
                     }
                 }
                 geometry.Freeze();
-                dc.DrawGeometry(null, new Pen(new SolidColorBrush(trace.Color), 1.5) { LineJoin = PenLineJoin.Round }, geometry);
+                dc.DrawGeometry(null, new Pen(trace.Brush ?? new SolidColorBrush(trace.Color), 1.5) { LineJoin = PenLineJoin.Round }, geometry);
             }
 
             double legendY = 4;
             var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
             foreach (var trace in traces.Where(trace => trace.Name.Length > 0))
             {
-                var text = new FormattedText(trace.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(SystemFonts.MessageFontFamily.Source), 11, new SolidColorBrush(trace.Color), dpi);
+                var text = new FormattedText(trace.Name, CultureInfo.CurrentCulture, FlowDirection.LeftToRight, new Typeface(SystemFonts.MessageFontFamily.Source), 11, trace.Brush ?? new SolidColorBrush(trace.Color), dpi);
                 dc.DrawText(text, new Point(6, legendY));
                 legendY += text.Height + 1;
             }

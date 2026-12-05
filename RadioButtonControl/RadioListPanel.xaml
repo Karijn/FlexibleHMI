@@ -8,7 +8,7 @@
             <Setter Property="Padding" Value="4,2" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Foreground" Value="{Binding Owner.UncheckedColor.Effective, Converter={StaticResource Brush}}" />
+            <Setter Property="Foreground" Value="{Binding Owner.UncheckedColor.EffectivePaint, Converter={StaticResource Brush}}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="local:RadioItemToggle">
@@ -31,7 +31,7 @@
                                     <Path x:Name="Cross" Width="14" Height="14" Data="M3,3 L13,13 M13,3 L3,13" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed" Stretch="Uniform" />
                                     <Border x:Name="Dash" Width="12" Height="2" CornerRadius="1" Background="{TemplateBinding Foreground}" Visibility="Collapsed" />
                                     <Ellipse x:Name="Led" Width="18" Height="18" Stroke="#66000000" StrokeThickness="1" Visibility="Collapsed">
-                                        <Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="{Binding Owner.UncheckedColor.Effective, Converter={StaticResource LensBrush}}" /><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Fill" Value="{Binding Owner.CheckedColor.Effective, Converter={StaticResource LensBrush}}" /></DataTrigger></Style.Triggers></Style></Ellipse.Style>
+                                        <Ellipse.Style><Style TargetType="Ellipse"><Setter Property="Fill" Value="{Binding Owner.UncheckedColor.EffectivePaint, Converter={StaticResource LensBrush}}" /><Style.Triggers><DataTrigger Binding="{Binding IsSelected}" Value="True"><Setter Property="Fill" Value="{Binding Owner.CheckedColor.EffectivePaint, Converter={StaticResource LensBrush}}" /></DataTrigger></Style.Triggers></Style></Ellipse.Style>
                                     </Ellipse>
                                     <TextBlock x:Name="StateText" Text="Off" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
                                     <TextBlock x:Name="CustomText" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" FontFamily="{Binding Owner.FontFamily.Effective}" FontSize="{Binding Owner.EffectiveFontSize}" MaxWidth="160" TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed">
@@ -63,7 +63,7 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
-            <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{Binding Owner.CheckedColor.Effective, Converter={StaticResource Brush}}" /></Trigger></Style.Triggers>
+            <Style.Triggers><Trigger Property="IsChecked" Value="True"><Setter Property="Foreground" Value="{Binding Owner.CheckedColor.EffectivePaint, Converter={StaticResource Brush}}" /></Trigger></Style.Triggers>
         </Style>
     </UserControl.Resources>
     <ItemsControl ItemsSource="{Binding Items}">
@@ -71,7 +71,15 @@
         <ItemsControl.ItemContainerStyle><Style TargetType="ContentPresenter"><Setter Property="Visibility" Value="{Binding IsActive, Converter={StaticResource Visible}}" /></Style></ItemsControl.ItemContainerStyle>
         <ItemsControl.ItemTemplate><DataTemplate>
             <local:RadioItemToggle Style="{StaticResource RadioItem}" Command="{Binding SelectCommand}" IsChecked="{Binding IsSelected, Mode=OneWay}" Margin="2" ToolTip="{Binding Owner.SelectStatus}" AutomationProperties.Name="{Binding Name.Effective}">
-                <TextBlock Text="{Binding Name.Effective}" Margin="4,2" TextWrapping="Wrap" TextAlignment="{Binding Owner.TextAlignment.Effective, Converter={StaticResource Align}, ConverterParameter=T}" FontFamily="{Binding Owner.FontFamily.Effective}" FontSize="{Binding Owner.EffectiveFontSize}" HorizontalAlignment="{Binding Owner.TextAlignment.Effective, Converter={StaticResource Align}, ConverterParameter=H}" Foreground="{Binding Owner.LabelColor.Effective, Converter={StaticResource Brush}}" />
+                <TextBlock Text="{Binding Name.Effective}" Margin="4,2" TextWrapping="Wrap" TextAlignment="{Binding Owner.TextAlignment.Effective, Converter={StaticResource Align}, ConverterParameter=T}" FontFamily="{Binding Owner.FontFamily.Effective}" FontSize="{Binding Owner.EffectiveFontSize}" HorizontalAlignment="{Binding Owner.TextAlignment.Effective, Converter={StaticResource Align}, ConverterParameter=H}">
+                    <TextBlock.Style><Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{Binding Owner.LabelColor.EffectivePaint, Converter={StaticResource Brush}}" />
+                        <Style.Triggers>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Owner.UseStateTextColors}" Value="True"/><Condition Binding="{Binding IsSelected}" Value="True"/></MultiDataTrigger.Conditions><Setter Property="Foreground" Value="{Binding Owner.SelectedTextColor.EffectivePaint, Converter={StaticResource Brush}}"/></MultiDataTrigger>
+                            <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Owner.UseStateTextColors}" Value="True"/><Condition Binding="{Binding IsSelected}" Value="False"/></MultiDataTrigger.Conditions><Setter Property="Foreground" Value="{Binding Owner.UnselectedTextColor.EffectivePaint, Converter={StaticResource Brush}}"/></MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style></TextBlock.Style>
+                </TextBlock>
             </local:RadioItemToggle>
         </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>

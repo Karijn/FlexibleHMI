@@ -35,7 +35,7 @@
                                         <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:ScopeDetails}}}" PropertyName="{Binding SignalProperty, Mode=TwoWay}" LiteralValue="{Binding SignalText, Mode=TwoWay}" />
                                         <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding InputStatus}" />
                                         <TextBlock Text="Color" />
-                                        <controls:PropertyValueSelector Kind="Color" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:ScopeDetails}}}" PropertyName="{Binding ColorProperty, Mode=TwoWay}" LiteralValue="{Binding ColorText, Mode=TwoWay}" />
+                                        <controls:PropertyValueSelector Kind="ColorOrBrush" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:ScopeDetails}}}" PropertyName="{Binding ColorProperty, Mode=TwoWay}" LiteralValue="{Binding ColorText, Mode=TwoWay}" />
                                         <TextBlock Text="Offset (signal units)" />
                                         <controls:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType={x:Type local:ScopeDetails}}}" PropertyName="{Binding OffsetProperty, Mode=TwoWay}" LiteralValue="{Binding OffsetText, Mode=TwoWay}" />
                                         <TextBlock Foreground="Firebrick" TextWrapping="Wrap" Text="{Binding OffsetInputStatus}" />

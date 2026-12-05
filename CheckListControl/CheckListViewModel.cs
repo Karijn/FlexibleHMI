@@ -116,21 +116,24 @@ public sealed class CheckListViewModel : BaseControlViewModel
 public sealed class CheckItem : ObservableObject
 {
     private readonly IVariableHandler _variables;
-    private bool _isActive;
+    private readonly Action _changed;
+    private bool _isActive, _useStateTextColors;
     private string _writeStatus = "";
 
     internal CheckItem(IVariableHandler variables, Action changed, int number)
     {
-        _variables = variables; Number = number;
+        _variables = variables; _changed = changed; Number = number;
         Name = MeterSource.String(variables, $"Item {number}", changed);
-        Color = MeterSource.Color(variables, "Black", changed);
+        Color = MeterSource.ColorOrBrush(variables, "Black", changed);
+        SelectedTextColor = MeterSource.ColorOrBrush(variables, "Black", changed);
+        UnselectedTextColor = MeterSource.ColorOrBrush(variables, "Black", changed);
         State = MeterSource.Number(variables, 0, 0, 1, true, changed, allowBoolean: true);
         FontFamily = MeterSource.String(variables, "Segoe UI", changed);
         FontSize = MeterSource.Number(variables, 12, 1, 200, false, changed);
         TextPosition = MeterSource.Choice(variables, "MiddleLeft", CheckListViewModel.PositionChoices, changed);
         Indicator = MeterSource.Choice(variables, "CheckBox", CheckListViewModel.IndicatorChoices, changed);
-        CheckedColor = MeterSource.Color(variables, "ForestGreen", changed);
-        UncheckedColor = MeterSource.Color(variables, "Gray", changed);
+        CheckedColor = MeterSource.ColorOrBrush(variables, "ForestGreen", changed);
+        UncheckedColor = MeterSource.ColorOrBrush(variables, "Gray", changed);
         CheckedText = MeterSource.String(variables, "On", changed);
         UncheckedText = MeterSource.String(variables, "Off", changed);
         ToggleCommand = new RelayCommand(Toggle);
@@ -140,6 +143,9 @@ public sealed class CheckItem : ObservableObject
     public int Number { get; }
     public MeterSource Name { get; }
     public MeterSource Color { get; }
+    public MeterSource SelectedTextColor { get; }
+    public MeterSource UnselectedTextColor { get; }
+    public bool UseStateTextColors { get => _useStateTextColors; set { if (SetProperty(ref _useStateTextColors, value)) _changed(); } }
     public MeterSource State { get; }
     public MeterSource FontFamily { get; }
     public MeterSource FontSize { get; }
@@ -154,8 +160,8 @@ public sealed class CheckItem : ObservableObject
     public IRelayCommand ToggleCommand { get; }
     public bool IsActive { get => _isActive; internal set => SetProperty(ref _isActive, value); }
     public string WriteStatus { get => _writeStatus; private set => SetProperty(ref _writeStatus, value); }
-    internal IEnumerable<MeterSource> Sources => new[] { Name, Color, State, FontFamily, FontSize, TextPosition, Indicator, CheckedColor, UncheckedColor, CheckedText, UncheckedText };
-    internal IEnumerable<(MeterSource Source, string Label)> References => new (MeterSource, string)[] { (Name, "name"), (Color, "color"), (State, "checked state"), (FontFamily, "font"), (FontSize, "font size"), (TextPosition, "text position"), (Indicator, "indicator"), (CheckedColor, "checked color"), (UncheckedColor, "unchecked color"), (CheckedText, "checked text"), (UncheckedText, "unchecked text") };
+    internal IEnumerable<MeterSource> Sources => new[] { Name, Color, SelectedTextColor, UnselectedTextColor, State, FontFamily, FontSize, TextPosition, Indicator, CheckedColor, UncheckedColor, CheckedText, UncheckedText };
+    internal IEnumerable<(MeterSource Source, string Label)> References => new (MeterSource, string)[] { (Name, "name"), (Color, "color"), (SelectedTextColor, "selected text color"), (UnselectedTextColor, "unselected text color"), (State, "checked state"), (FontFamily, "font"), (FontSize, "font size"), (TextPosition, "text position"), (Indicator, "indicator"), (CheckedColor, "checked color"), (UncheckedColor, "unchecked color"), (CheckedText, "checked text"), (UncheckedText, "unchecked text") };
 
     internal void Refresh()
     {
@@ -176,8 +182,8 @@ public sealed class CheckItem : ObservableObject
         WriteStatus = ""; Refresh();
     }
 
-    internal sealed record Settings(MeterSource.Settings Name, MeterSource.Settings Color, MeterSource.Settings State, MeterSource.Settings? FontFamily = null, MeterSource.Settings? FontSize = null, MeterSource.Settings? TextPosition = null, MeterSource.Settings? Indicator = null, MeterSource.Settings? CheckedColor = null, MeterSource.Settings? UncheckedColor = null, MeterSource.Settings? CheckedText = null, MeterSource.Settings? UncheckedText = null);
-    internal Settings Save() => new(Name.Save(), Color.Save(), State.Save(), FontFamily.Save(), FontSize.Save(), TextPosition.Save(), Indicator.Save(), CheckedColor.Save(), UncheckedColor.Save(), CheckedText.Save(), UncheckedText.Save());
+    internal sealed record Settings(MeterSource.Settings Name, MeterSource.Settings Color, MeterSource.Settings State, MeterSource.Settings? FontFamily = null, MeterSource.Settings? FontSize = null, MeterSource.Settings? TextPosition = null, MeterSource.Settings? Indicator = null, MeterSource.Settings? CheckedColor = null, MeterSource.Settings? UncheckedColor = null, MeterSource.Settings? CheckedText = null, MeterSource.Settings? UncheckedText = null, bool UseStateTextColors = false, MeterSource.Settings? SelectedTextColor = null, MeterSource.Settings? UnselectedTextColor = null);
+    internal Settings Save() => new(Name.Save(), Color.Save(), State.Save(), FontFamily.Save(), FontSize.Save(), TextPosition.Save(), Indicator.Save(), CheckedColor.Save(), UncheckedColor.Save(), CheckedText.Save(), UncheckedText.Save(), UseStateTextColors, SelectedTextColor.Save(), UnselectedTextColor.Save());
     internal static CheckItem Restore(Settings? settings, IVariableHandler vars, Action changed, int number)
     {
         if (settings is null) throw new InvalidDataException("Invalid check list item settings.");
@@ -191,6 +197,9 @@ public sealed class CheckItem : ObservableObject
         if (settings.UncheckedColor is not null) item.UncheckedColor.Restore(settings.UncheckedColor);
         if (settings.CheckedText is not null) item.CheckedText.Restore(settings.CheckedText);
         if (settings.UncheckedText is not null) item.UncheckedText.Restore(settings.UncheckedText);
+        item._useStateTextColors = settings.UseStateTextColors;
+        if (settings.SelectedTextColor is not null) item.SelectedTextColor.Restore(settings.SelectedTextColor);
+        if (settings.UnselectedTextColor is not null) item.UnselectedTextColor.Restore(settings.UnselectedTextColor);
         item.Refresh(); return item;
     }
 }

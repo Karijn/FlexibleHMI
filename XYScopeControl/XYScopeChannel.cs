@@ -68,6 +68,7 @@ public sealed class XYScopeChannel : ObservableObject
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public string EffectiveName { get; private set; } = "";
     public Color EffectiveColor { get; private set; }
+    public Brush? EffectiveBrush { get; private set; }
     public Point? Position { get; private set; }
     internal IReadOnlyList<TrailPoint> Trail => _trail;
     internal readonly record struct TrailPoint(Point Position, double Time, bool BreakBefore);
@@ -110,10 +111,12 @@ public sealed class XYScopeChannel : ObservableObject
             else errors.Add($"Name: property '{NameProperty}' is unavailable or not a string.");
         }
         EffectiveColor = Color;
+        EffectiveBrush = null;
         if (ColorProperty.Length > 0)
         {
-            if (VariabeleBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out var color)) EffectiveColor = Color.FromArgb(color.A, color.R, color.G, color.B);
-            else errors.Add($"Color: property '{ColorProperty}' is unavailable or not a color.");
+            if (Controls.UI.VariableBrush.TryGet(_variables, ColorProperty, out var brush)) EffectiveBrush = brush;
+            else if (VariabeleBinding.TryGet<System.Drawing.Color>(_variables, ColorProperty, out var color)) EffectiveColor = Color.FromArgb(color.A, color.R, color.G, color.B);
+            else errors.Add($"Color: property '{ColorProperty}' is unavailable or not a color or brush.");
         }
         var x = ResolveNumber(XProperty, X, "X", false, errors);
         var y = ResolveNumber(YProperty, Y, "Y", false, errors);

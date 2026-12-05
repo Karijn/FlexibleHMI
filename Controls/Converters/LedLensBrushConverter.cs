@@ -10,6 +10,7 @@ public sealed class LedLensBrushConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
+        if (value is Brush suppliedBrush) return suppliedBrush;
         if (value is not string text || !ColorValue.TryParse(text, out var color)) throw new InvalidOperationException("Invalid effective LED color.");
         var baseColor = Color.FromArgb(color.A, color.R, color.G, color.B);
         var highlight = Color.FromArgb(color.A, Blend(color.R, 255, .48), Blend(color.G, 255, .48), Blend(color.B, 255, .48));

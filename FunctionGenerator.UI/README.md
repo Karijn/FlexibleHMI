@@ -1,4 +1,4 @@
-# Function generator property control
+add brushes support to the# Function generator property control
 
 Select an existing Boolean property in **Start/stop Boolean property** to control all waveform outputs. `true` starts the outputs and `false` stops them; newly added outputs start when the property is true. Changes made by other controls or on background threads are reflected automatically. If the property is deleted or is not Boolean, outputs stop and an error is displayed. The binding is saved with the document and reapplied after the document is attached. Leave the field blank for manual control.
 

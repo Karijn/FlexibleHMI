@@ -9,9 +9,9 @@
                 <Grid Margin="2">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" MaxWidth="120" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
                     <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Margin="0,0,6,0">
-                        <TextBlock Text="{Binding Name.Effective}" FontSize="14" Foreground="{Binding Color.Effective, Converter={StaticResource Brush}}" />
+                        <TextBlock Text="{Binding Name.Effective}" FontSize="14" Foreground="{Binding Color.EffectivePaint, Converter={StaticResource Brush}}" />
                     </Viewbox>
-                    <local:SevenSegmentDisplay Grid.Column="1" Value="{Binding EffectiveValue}" Digits="{Binding EffectiveDigits}" Decimals="{Binding EffectiveDecimals}" Thickness="{Binding Thickness}" IsItalic="{Binding IsItalic}" Color="{Binding Color.Effective, Converter={StaticResource Brush}}" />
+                    <local:SevenSegmentDisplay Grid.Column="1" Value="{Binding EffectiveValue}" Digits="{Binding EffectiveDigits}" Decimals="{Binding EffectiveDecimals}" Thickness="{Binding Thickness}" IsItalic="{Binding IsItalic}" Color="{Binding Color.EffectivePaint, Converter={StaticResource Brush}}" />
                 </Grid>
             </DataTemplate>
         </ItemsControl.ItemTemplate>
