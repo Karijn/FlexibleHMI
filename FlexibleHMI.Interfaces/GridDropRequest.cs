@@ -43,6 +43,15 @@ public interface ICellDropTarget
     void PlaceInCell(TreeItemNode child, object cell);
 }
 
+/// <summary>A cell container that can create a cell at an uncovered grid position.</summary>
+public interface ICellPositionDropTarget : ICellDropTarget
+{
+    /// <summary>Checks whether the position is inside the current grid.</summary>
+    bool ContainsPosition(int row, int column);
+    /// <summary>Gets the covering cell or creates a cell for the position.</summary>
+    object GetOrCreateCell(int row, int column);
+}
+
 /// <summary>Allows the host to position an item after it has been added to a grid.</summary>
 public interface IGridDropTarget
 {

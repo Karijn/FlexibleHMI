@@ -15,7 +15,7 @@
         <ItemsControl x:Name="CellItems" ItemsSource="{Binding Cells}" Focusable="False">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <local:CellGridPanel
+                    <local:CellGridPanel Background="Transparent" AllowDrop="True" DragOver="Cell_DragOver" Drop="Grid_Drop"
                         RowCount="{Binding DataContext.EffectiveRowCount, RelativeSource={RelativeSource AncestorType=local:GridDocumentView}}"
                         ColumnCount="{Binding DataContext.EffectiveColumnCount, RelativeSource={RelativeSource AncestorType=local:GridDocumentView}}"
                         EqualRowHeights="{Binding DataContext.EffectiveEqualRowHeights, RelativeSource={RelativeSource AncestorType=local:GridDocumentView}}"
@@ -48,7 +48,7 @@
                                         <Setter Property="ItemsPanel">
                                             <Setter.Value>
                                                 <ItemsPanelTemplate>
-                                                    <StackPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                                    <local:FitCellStackPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                                                 </ItemsPanelTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -57,7 +57,7 @@
                                                 <Setter Property="ItemsPanel">
                                                     <Setter.Value>
                                                         <ItemsPanelTemplate>
-                                                            <WrapPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                                            <local:FitCellWrapPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                                                         </ItemsPanelTemplate>
                                                     </Setter.Value>
                                                 </Setter>

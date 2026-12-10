@@ -67,7 +67,10 @@ public partial class MainWindow : Window
         Height = Math.Clamp(userSettingsService.WindowHeight, MinHeight, Math.Max(MinHeight, SystemParameters.WorkArea.Height));
         DataContext = viewModel;
         viewModel.PropertyChanged += ViewModel_PropertyChanged;
+        viewModel.DocumentSize.PropertyChanged += DocumentSize_PropertyChanged;
+        AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler(Presentation_PreviewKeyDown), true);
         viewModel.TreeItemRevealRequested += RevealTreeItem;
+        viewModel.DocumentPropertiesRequested += () => DocumentTabs.SelectedIndex = 1;
         viewModel.AboutRequested += ShowAboutDialog;
         viewModel.MessagePopupRequested += ShowMessage;
     }
@@ -168,8 +171,8 @@ public partial class MainWindow : Window
             return;
         }
 
-        var width = WindowState == WindowState.Normal ? ActualWidth : RestoreBounds.Width;
-        var height = WindowState == WindowState.Normal ? ActualHeight : RestoreBounds.Height;
+        var width = _presentationMode ? _previousWindowBounds.Width : WindowState == WindowState.Normal ? ActualWidth : RestoreBounds.Width;
+        var height = _presentationMode ? _previousWindowBounds.Height : WindowState == WindowState.Normal ? ActualHeight : RestoreBounds.Height;
 
         try
         {
@@ -379,7 +382,9 @@ public partial class MainWindow : Window
         if (DataContext is not MainWindowViewModel viewModel) return;
         e.Succeeded = e.Cell is not null
             ? viewModel.DropOnCell(e.Data, e.Target, e.Cell, e.Copy)
-            : viewModel.DropOnGrid(e.Data, e.Target, e.Row, e.Column, e.Copy);
+            : e.Target is ICellPositionDropTarget
+                ? viewModel.DropOnCellPosition(e.Data, e.Target, e.Row, e.Column, e.Copy)
+                : viewModel.DropOnGrid(e.Data, e.Target, e.Row, e.Column, e.Copy);
         e.Handled = true;
     }
 

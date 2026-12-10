@@ -6,7 +6,7 @@ using System.Windows.Media;
 
 namespace Controls.UI;
 
-public class BaseControl : UserControl
+public class BaseControl : UserControl, IBaseControl
 {
     static BaseControl() => DefaultStyleKeyProperty.OverrideMetadata(typeof(BaseControl), new FrameworkPropertyMetadata(typeof(BaseControl)));
 

@@ -15,7 +15,7 @@ using VariabeleManager.Interfaces;
 namespace GridControl;
 
 /// <summary>Document settings, cells and Variabele Manager bindings of the cell grid.</summary>
-public sealed class GridControlViewModel : BaseControlViewModel, ICellDropTarget
+public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDropTarget
 {
     public const string KindName = "grid-control";
     public const int MaxTracks = 100;
@@ -209,6 +209,16 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellDropTarget
     }
 
     bool ICellDropTarget.ContainsCell(object cell) => cell is GridCellDefinition definition && Cells.Contains(definition);
+
+    bool ICellPositionDropTarget.ContainsPosition(int row, int column) =>
+        row >= 0 && row < EffectiveRowCount && column >= 0 && column < EffectiveColumnCount;
+
+    object ICellPositionDropTarget.GetOrCreateCell(int row, int column)
+    {
+        if (!((ICellPositionDropTarget)this).ContainsPosition(row, column)) throw new ArgumentOutOfRangeException(nameof(row), "The destination must be inside the grid.");
+        return Cells.FirstOrDefault(cell => row >= cell.EffectiveRow && row < cell.EffectiveRow + cell.EffectiveRowSpan &&
+            column >= cell.EffectiveColumn && column < cell.EffectiveColumn + cell.EffectiveColumnSpan) ?? AddCell(row, column);
+    }
 
     void ICellDropTarget.PlaceInCell(TreeItemNode child, object cell)
     {

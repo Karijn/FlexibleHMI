@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:pg="clr-namespace:WpfVariabeleGrid;assembly=WpfVariabeleGrid"
         xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
+        xmlns:controlui="clr-namespace:Controls.UI;assembly=Controls.UI"
         xmlns:converters="clr-namespace:FlexibleHMI.Converters"
         xmlns:local="clr-namespace:FlexibleHMI" xmlns:viewmodels="clr-namespace:FlexibleHMI.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel}"
         mc:Ignorable="d"
@@ -219,7 +220,7 @@
         <KeyBinding Key="Enter" Modifiers="Control+Alt" Command="{Binding AddBeforeItemCommand}" />
     </Window.InputBindings>
 
-    <Grid Margin="16"
+    <Grid x:Name="WindowLayout" Margin="16"
           Background="{DynamicResource WindowBackgroundBrush}"
           RowDefinitions="Auto 50 Auto * 5 Auto Auto">
 
@@ -338,6 +339,7 @@
             </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="Document _edit mode" IsCheckable="True" IsChecked="{Binding IsEditMode, Mode=TwoWay}" />
+                <MenuItem x:Name="FullScreenMenuItem" Header="_Full screen" InputGestureText="Ctrl+E" Click="FullScreen_Click" ToolTip="Toggle full screen and editing with Ctrl+E." />
                 <Separator />
                 <MenuItem Header="_Theme">
                     <MenuItem Header="Light" IsCheckable="True" IsChecked="{Binding IsLightTheme, Mode=OneWay}"
@@ -719,19 +721,46 @@
                           DragCompleted="LeftPanelSplitter_DragCompleted"
                           Visibility="{Binding IsEditMode, Converter={StaticResource BooleanToVisibilityConverter}}" />
 
-            <TabControl Grid.Column="2">
+            <TabControl x:Name="DocumentTabs" Grid.Column="2">
 
-                <TabItem Header="Main document">
-                    <ItemsControl x:Name="MainDocument" ItemsSource="{Binding RootItems}" ItemContainerStyle="{StaticResource MainDocumentItemStyle}"
-                                  PreviewMouseLeftButtonDown="MainDocument_PreviewMouseLeftButtonDown">
-                        <ItemsControl.Template>
-                            <ControlTemplate TargetType="ItemsControl">
-                                <ScrollViewer>
-                                    <ItemsPresenter />
-                                </ScrollViewer>
-                            </ControlTemplate>
-                        </ItemsControl.Template>
-                    </ItemsControl>
+                <TabItem x:Name="MainDocumentTab" Header="Main document">
+                    <DockPanel x:Name="DocumentPanel">
+                        <StackPanel x:Name="ZoomToolbar" DockPanel.Dock="Top" Orientation="Horizontal" Margin="4">
+                            <TextBlock Text="Zoom" VerticalAlignment="Center" />
+                            <Slider x:Name="DocumentZoom" Minimum="0.1" Maximum="4" Value="1" Width="160" Margin="8,0" ValueChanged="DocumentZoom_ValueChanged" AutomationProperties.Name="Document zoom" />
+                            <TextBlock Text="{Binding ScaleX, ElementName=DocumentScale, StringFormat={}{0:P0}}" VerticalAlignment="Center" />
+                            <CheckBox x:Name="ZoomToFit" Content="Zoom to fit" Margin="12,0,0,0" VerticalAlignment="Center" Checked="ZoomToFit_Changed" Unchecked="ZoomToFit_Changed" />
+                        </StackPanel>
+                        <ScrollViewer x:Name="DocumentViewport" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" CanContentScroll="False" SizeChanged="DocumentViewport_SizeChanged">
+                            <Border x:Name="DocumentSurface" Width="{Binding DocumentSize.EffectiveWidth}" Height="{Binding DocumentSize.EffectiveHeight}" HorizontalAlignment="Left" VerticalAlignment="Top" ClipToBounds="True">
+                                <Border.LayoutTransform>
+                                    <ScaleTransform x:Name="DocumentScale" />
+                                </Border.LayoutTransform>
+                                <ItemsControl x:Name="MainDocument" ItemsSource="{Binding RootItems}" ItemContainerStyle="{StaticResource MainDocumentItemStyle}"
+                                              PreviewMouseLeftButtonDown="MainDocument_PreviewMouseLeftButtonDown" />
+                            </Border>
+                        </ScrollViewer>
+                    </DockPanel>
+                </TabItem>
+
+                <TabItem Header="Document properties">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel DataContext="{Binding DocumentSize}" Margin="12" MaxWidth="500" HorizontalAlignment="Left">
+                            <TextBlock Text="Document size (device-independent pixels)" FontWeight="Bold" Margin="0,0,0,8" />
+                            <TextBlock Text="Width source" />
+                            <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="1" Variables="{Binding Variables}" PropertyName="{Binding WidthSource, Mode=TwoWay}" AutomationProperties.Name="Document width source" />
+                            <TextBlock Text="Width (direct value or fallback)" Margin="0,4,0,0" />
+                            <TextBox x:Name="DocumentWidthEditor" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="Document width" />
+                            <TextBlock Text="{Binding ElementName=DocumentWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding WidthStatus}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            <TextBlock Text="Height source" Margin="0,8,0,0" />
+                            <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="1" Variables="{Binding Variables}" PropertyName="{Binding HeightSource, Mode=TwoWay}" AutomationProperties.Name="Document height source" />
+                            <TextBlock Text="Height (direct value or fallback)" Margin="0,4,0,0" />
+                            <TextBox x:Name="DocumentHeightEditor" Text="{Binding Height, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="Document height" />
+                            <TextBlock Text="{Binding ElementName=DocumentHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            <TextBlock Text="{Binding HeightStatus}" Foreground="Firebrick" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
                 </TabItem>
 
                 <TabItem Header="Variable Manager">
@@ -925,5 +954,8 @@
                                     HorizontalAlignment="Right" VerticalAlignment="Stretch"
                                     MaxWidth="360" Margin="0,64,0,0"
                                     ClipToBounds="True" IsHitTestVisible="False" />
+        <ContentControl x:Name="FullScreenHost" Grid.RowSpan="7" Panel.ZIndex="100" Visibility="Collapsed"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                        Background="{DynamicResource WindowBackgroundBrush}" />
     </Grid>
 </Window>

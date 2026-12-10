@@ -31,8 +31,9 @@ internal static class PotMeterRegistrationChecks
         var model = (PotMeterViewModel)option.Create();
         Check(model.Kind == "potmeter" && !model.CanAcceptChildren && model.Bindings["Width"].PropertyName == "Global_Width", "registered option creates a base-derived leaf with global defaults");
         var templates = provider.GetServices<ViewTemplateRegistration>().Where(t => t.ViewModelType == typeof(PotMeterViewModel)).ToArray();
-        Check(templates.Single(t => t.View == ViewKind.MainView).Template.LoadContent() is PotMeterDocumentView, "main view template");
+        Check(templates.Single(t => t.View == ViewKind.MainView).Template.LoadContent() is Border, "details panel has no preview");
         Check(templates.Single(t => t.View == ViewKind.DetailsView).Template.LoadContent() is PotMeterDetails, "details view template");
+        Check(((DataTemplate)resources[new DataTemplateKey(typeof(PotMeterViewModel))]).LoadContent() is PotMeterDocumentView, "document view template");
         model.OnDocumentItemReattached();
         model.ValueProperty = "level";
         var view = new PotMeterDocumentView { DataContext = model };

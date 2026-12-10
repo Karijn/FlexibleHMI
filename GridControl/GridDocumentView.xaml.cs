@@ -16,6 +16,23 @@ public partial class GridDocumentView : UserControl
         e.Handled = true;
     }
 
+    private void Grid_Drop(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(typeof(TreeDragData))) return;
+        e.Handled = true;
+        if (DataContext is not GridControlViewModel model || sender is not CellGridPanel panel ||
+            !panel.TryGetCellAt(e.GetPosition(panel), out var row, out var column))
+        {
+            e.Effects = DragDropEffects.None;
+            return;
+        }
+        var data = (TreeDragData)e.Data.GetData(typeof(TreeDragData))!;
+        var copy = data.Option is not null || e.KeyStates.HasFlag(DragDropKeyStates.ControlKey);
+        var request = new GridDropRequest(data, model, row, column, copy);
+        RaiseEvent(request);
+        e.Effects = request.Succeeded ? (copy ? DragDropEffects.Copy : DragDropEffects.Move) : DragDropEffects.None;
+    }
+
     private void Cell_Drop(object sender, DragEventArgs e)
     {
         if (!e.Data.GetDataPresent(typeof(TreeDragData))) return;

@@ -2,6 +2,14 @@
 
 Flexible HMI is a plugin-based application for building documents with live properties, calculations, signal generators, and visual controls. The Variable Manager, Calculator, and Function Generator are available on their respective tabs.
 
+## Document size and zoom
+
+The **Document properties** tab sets the document width and height in WPF device-independent pixels. New documents and older documents without saved dimensions default to the primary screen size. Each dimension can use a positive finite Integer or Double from Variable Manager; its direct value is retained as a fallback if the variable is missing or invalid. Dimensions and variable sources are saved with the document.
+
+The **Main document** tab clips content to these dimensions. Use its zoom slider and scrollbars to inspect the document at different scales, or select **Zoom to fit** to fit the whole document in the available viewport. Fit updates when the window or document size changes; clear it to return to the manual zoom. Zoom does not change the saved document size.
+
+Choose **View > Full screen** or press **Ctrl+E** to show the document without window borders or application headers. Press **Ctrl+E** again to return to editing mode.
+
 ## Selecting document objects
 
 Click an object in **Main document** to select it in the document tree and show its settings in the right panel. For nested grids, the object under the pointer is selected; click an exposed part of a grid to select the grid itself. Clicking does not suppress the object's normal interaction, so a button or slider can still operate. Selection also works outside edit mode; the tree reflects it when the editing panel is shown again.

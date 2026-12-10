@@ -12,7 +12,9 @@ public sealed class VariabeleUsageSearch(IServiceProvider services) : IVariabele
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(propertyName);
         var results = new List<VariabeleUsage>();
-        foreach (var root in services.GetRequiredService<MainWindowViewModel>().RootItems)
+        var mainWindow = services.GetRequiredService<MainWindowViewModel>();
+        Visit(mainWindow.DocumentSize, mainWindow.DocumentSize.Name, propertyName, results);
+        foreach (var root in mainWindow.RootItems)
         {
             Visit(root, root.Name, propertyName, results);
         }
@@ -24,6 +26,11 @@ public sealed class VariabeleUsageSearch(IServiceProvider services) : IVariabele
     {
         ArgumentNullException.ThrowIfNull(usage);
         var mainWindow = services.GetRequiredService<MainWindowViewModel>();
+        if (ReferenceEquals(usage.Item, mainWindow.DocumentSize))
+        {
+            mainWindow.ShowDocumentProperties();
+            return true;
+        }
         if (!ContainsItem(mainWindow.RootItems, usage.Item)) return false;
         mainWindow.SelectAndRevealTreeItem(usage.Item);
         return true;

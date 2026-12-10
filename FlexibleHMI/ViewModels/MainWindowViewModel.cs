@@ -160,8 +160,11 @@ public partial class MainWindowViewModel : ObservableObject
         ITreeDocumentVariabeles treeDocumentProperties,
         IUserSettingsService userSettingsService,
         IDictionary<string, TreeItemOption> creators,
-        IApplicationLog? applicationLog = null)
+        IApplicationLog? applicationLog = null,
+        VariabeleManager.Interfaces.IVariableHandler? variables = null)
     {
+        DocumentSize = new DocumentSizeViewModel(variables);
+        DocumentSize.Changed += (_, _) => IsDirty = true;
         _confirmationService = confirmationService;
         _themeService = themeService;
         _treeDocumentService = treeDocumentService;
@@ -210,6 +213,12 @@ public partial class MainWindowViewModel : ObservableObject
     /// <summary>Raised when the UI should scroll to and select the specified tree item.</summary>
     public event Action<TreeItemNode>? TreeItemRevealRequested;
 
+    /// <summary>Raised when the document properties tab should be displayed.</summary>
+    public event Action? DocumentPropertiesRequested;
+
+    /// <summary>Requests navigation to the document properties tab.</summary>
+    public void ShowDocumentProperties() => DocumentPropertiesRequested?.Invoke();
+
     /// <summary>Raised when the user requests the About window.</summary>
     public event Action? AboutRequested;
 
@@ -218,6 +227,9 @@ public partial class MainWindowViewModel : ObservableObject
 
     /// <summary>Gets the window title, prefixed with an asterisk while the document has unsaved changes.</summary>
     public string WindowTitle => IsDirty ? "*Flexible HMI" : "Flexible HMI";
+
+    /// <summary>Gets the dimensions and variable sources of the document.</summary>
+    public DocumentSizeViewModel DocumentSize { get; }
 
     /// <summary>Gets the registered item types available for insertion, excluding required document managers.</summary>
     public ObservableCollection<TreeItemOption> AvailableItems { get; }
@@ -598,6 +610,7 @@ public partial class MainWindowViewModel : ObservableObject
         }
 
         _treeDocumentProperties.LoadVariabeles([]);
+        DocumentSize.Reset();
         RootItems.Clear();
         EnsureRequiredManagers();
         CaptureManagerData();
@@ -694,6 +707,7 @@ public partial class MainWindowViewModel : ObservableObject
                 throw;
             }
 
+            DocumentSize.Load(document.Size);
             RootItems.Clear();
             foreach (var item in document.Items)
             {
@@ -824,7 +838,7 @@ public partial class MainWindowViewModel : ObservableObject
         saveCanceled = false;
         try
         {
-            var path = _treeDocumentService.Save(RootItems, _currentFilePath, saveAs);
+            var path = _treeDocumentService.Save(RootItems, _currentFilePath, saveAs, DocumentSize.Save());
             if (path is null)
             {
                 saveCanceled = true;
@@ -1462,6 +1476,30 @@ public partial class MainWindowViewModel : ObservableObject
 
         container.PlaceInCell(item!, cell);
         SetDropStatus($"{(copy ? "Copied" : "Moved")} {item!.Name} into the cell.");
+        return true;
+    }
+
+    /// <summary>Moves or copies an item to a cell-grid position, creating a cell when necessary.</summary>
+    public bool DropOnCellPosition(TreeDragData data, TreeItemNode target, int row, int column, bool copy)
+    {
+        if (target is not ICellPositionDropTarget container || !IsInTree(target) || !container.ContainsPosition(row, column))
+        {
+            SetDropStatus("Drop is not allowed at this position.");
+            return false;
+        }
+
+        TreeItemNode? item;
+        if (!copy && data.Node is { } moving && ReferenceEquals(moving.Parent, target) && IsInTree(moving))
+            item = moving;
+        else if (!Drop(data, target, DropPosition.Child, copy, out item))
+        {
+            SetDropStatus("Drop is not allowed at this position.");
+            return false;
+        }
+
+        var cell = container.GetOrCreateCell(row, column);
+        container.PlaceInCell(item!, cell);
+        SetDropStatus($"{(copy ? "Copied" : "Moved")} {item!.Name} to row {row}, column {column}.");
         return true;
     }
 

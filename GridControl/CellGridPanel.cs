@@ -24,6 +24,32 @@ public sealed class CellGridPanel : Grid
 
     private static void OnLayoutChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((CellGridPanel)d).Rebuild();
 
+    /// <summary>Finds the visible row and column at a point in the panel.</summary>
+    public bool TryGetCellAt(Point position, out int row, out int column)
+    {
+        row = FindTrack(position.Y, RowDefinitions.Select(definition => definition.ActualHeight));
+        column = FindTrack(position.X, ColumnDefinitions.Select(definition => definition.ActualWidth));
+        return row >= 0 && column >= 0;
+    }
+
+    private static int FindTrack(double position, IEnumerable<double> sizes)
+    {
+        if (!double.IsFinite(position) || position < 0) return -1;
+        double end = 0;
+        int index = 0, lastVisible = -1;
+        foreach (var size in sizes)
+        {
+            end += size;
+            if (size > 0)
+            {
+                lastVisible = index;
+                if (position < end) return index;
+            }
+            index++;
+        }
+        return position == end ? lastVisible : -1;
+    }
+
     /// <summary>Equal sizing wins over individual sizes; otherwise a blank size means content sizing.</summary>
     internal static GridLength TrackLength(bool equal, IReadOnlyList<GridLength?>? sizes, int index) =>
         equal ? new GridLength(1, GridUnitType.Star) : sizes is not null && index < sizes.Count && sizes[index] is { } length ? length : GridLength.Auto;

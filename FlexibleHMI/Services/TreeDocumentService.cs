@@ -33,7 +33,7 @@ public sealed class TreeDocumentService : ITreeDocumentService
     private static IDictionary<string, TreeItemOption>? _creators;
 
     /// <inheritdoc/>
-    public string? Save(IReadOnlyCollection<TreeItemNode> items, string? currentFilePath, bool saveAs)
+    public string? Save(IReadOnlyCollection<TreeItemNode> items, string? currentFilePath, bool saveAs, DocumentSizeSettings size)
     {
         var path = !saveAs && !string.IsNullOrWhiteSpace(currentFilePath)
             ? currentFilePath
@@ -48,7 +48,9 @@ public sealed class TreeDocumentService : ITreeDocumentService
         {
             Version = CurrentDocumentVersion,
             Items = items.Select(ToDocumentItem).ToList(),
-            Properties = _treeDocumentProperties.GetVariabeles().ToList()
+            Properties = _treeDocumentProperties.GetVariabeles().ToList(),
+            Width = size.Width, Height = size.Height,
+            WidthSource = size.WidthSource, HeightSource = size.HeightSource
         };
 
         var json = JsonSerializer.Serialize(document, SerializerOptions);
@@ -80,6 +82,11 @@ public sealed class TreeDocumentService : ITreeDocumentService
             throw new InvalidDataException("The HMI document is missing its root items.");
         }
 
+        if (document.Width.HasValue != document.Height.HasValue ||
+            (document.Width.HasValue && (!double.IsFinite(document.Width.Value) || document.Width.Value <= 0 || !double.IsFinite(document.Height!.Value) || document.Height.Value <= 0)) ||
+            (!document.Width.HasValue && (!string.IsNullOrEmpty(document.WidthSource) || !string.IsNullOrEmpty(document.HeightSource))))
+            throw new InvalidDataException("Invalid document dimensions.");
+        var size = document.Width.HasValue ? new DocumentSizeSettings(document.Width.Value, document.Height!.Value, document.WidthSource, document.HeightSource) : null;
         var itemCount = 0;
         var items = new List<TreeItemNode>(document.Items.Count);
         foreach (var item in document.Items)
@@ -91,7 +98,7 @@ public sealed class TreeDocumentService : ITreeDocumentService
             }
         }
 
-        return new LoadedTreeDocument(filePath, items, document.Properties ?? []);
+        return new LoadedTreeDocument(filePath, items, document.Properties ?? [], size);
     }
 
     private static HmiTreeItem ToDocumentItem(TreeItemNode item)
@@ -196,6 +203,11 @@ public sealed class TreeDocumentService : ITreeDocumentService
         public List<HmiTreeItem>? Items { get; set; }
 
         public List<TreeDocumentVariabele>? Properties { get; set; } = [];
+
+        public double? Width { get; set; }
+        public double? Height { get; set; }
+        public string? WidthSource { get; set; }
+        public string? HeightSource { get; set; }
     }
 
     private sealed class HmiTreeItem

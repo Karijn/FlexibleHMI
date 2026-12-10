@@ -410,12 +410,22 @@ internal static class Program
         if (args.Length == 1 && args[0] == "display-control-brushes")
         {
             DisplayControlBrushChecks.Run();
+            JoystickDetailsPreviewChecks.Run();
             Console.WriteLine("Display control brush verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "document-size")
+        {
+            DocumentSizeChecks.Run();
+            DocumentSizeViewChecks.Run();
+            Console.WriteLine("Document size verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "grid-control")
         {
             GridControlChecks.Run();
+            GridCellFitChecks.Run();
+            GridCellDropChecks.Run();
             Console.WriteLine("Grid control verification passed.");
             return;
         }

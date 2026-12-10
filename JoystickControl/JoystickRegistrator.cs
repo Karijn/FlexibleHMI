@@ -19,7 +19,7 @@ public sealed class JoystickRegistrator : IAddInRegistrator
     public void InitializeAddIn(ServiceProvider serviceProvider, IDataTemplateManager dataTemplateManager)
     {
         dataTemplateManager.RegisterDataTemplate<JoystickViewModel, JoystickDocumentView>();
-        dataTemplateManager.RegisterKeyedTemplate<JoystickDocumentView>("JoystickMain");
+        dataTemplateManager.RegisterKeyedTemplate<System.Windows.Controls.Border>("JoystickMain");
         dataTemplateManager.RegisterKeyedTemplate<JoystickDetails>("JoystickDetails");
     }
 }

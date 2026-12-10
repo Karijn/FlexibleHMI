@@ -19,7 +19,7 @@ public sealed class PotMeterRegistrator : IAddInRegistrator
     public void InitializeAddIn(ServiceProvider serviceProvider, IDataTemplateManager dataTemplateManager)
     {
         dataTemplateManager.RegisterDataTemplate<PotMeterViewModel, PotMeterDocumentView>();
-        dataTemplateManager.RegisterKeyedTemplate<PotMeterDocumentView>("PotMeterMain");
+        dataTemplateManager.RegisterKeyedTemplate<System.Windows.Controls.Border>("PotMeterMain");
         dataTemplateManager.RegisterKeyedTemplate<PotMeterDetails>("PotMeterDetails");
     }
 }
