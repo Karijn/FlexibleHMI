@@ -238,7 +238,7 @@ internal static class XYScopeChecks
             var controls = Descendants(details).ToArray();
             var channel = model.Channels[0];
             var selectors = controls.OfType<PropertyValueSelector>().Where(s => ReferenceEquals(s.DataContext, channel)).ToArray();
-            Check(selectors.Length == 10 && selectors.All(s => ReferenceEquals(s.Variables, variables)), "all channel properties use connected selectors");
+            Check(selectors.Length == 11 && selectors.All(s => ReferenceEquals(s.Variables, variables)), "all channel properties use connected selectors");
             var xSelector = selectors.Single(s => s.GetBindingExpression(PropertyValueSelector.PropertyNameProperty)?.ParentBinding.Path.Path == "XProperty");
             xSelector.SetCurrentValue(PropertyValueSelector.PropertyNameProperty, "x");
             Check(channel.XProperty == "x" && xSelector.IsValid, "channel selector accepts a numeric property");

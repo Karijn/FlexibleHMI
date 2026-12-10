@@ -57,6 +57,9 @@ public sealed class GridCellDefinition : ObservableObject
     /// <summary>The controls shown in this cell, in tree order.</summary>
     public ObservableCollection<TreeItemNode> Children { get; } = [];
 
+    /// <summary>The cell assignments for these controls, in tree order.</summary>
+    public ObservableCollection<GridChildAssignment> ControlAssignments { get; } = [];
+
     internal IEnumerable<BaseControlVariabeleBinding> Bindings => _bindings.Values;
     public string Label => $"Row {_row}, column {_column} ({_rowSpan} x {_columnSpan})";
 

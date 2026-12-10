@@ -54,12 +54,13 @@ public sealed class XYScope : BaseControl
                 if (channel.EffectiveShowTrail)
                 {
                     var trail = channel.Trail;
+                    var pen = new Pen(paint, channel.EffectiveStrokeWidth);
                     for (int i = 1; i < trail.Count; i++)
                     {
                         if (trail[i].BreakBefore) continue;
                         double opacity = Math.Clamp(1 - (now - trail[i].Time) / channel.EffectiveTrailSeconds, 0, 1);
                         dc.PushOpacity(opacity);
-                        dc.DrawLine(new Pen(paint, 1.5), Transform(trail[i - 1].Position), Transform(trail[i].Position));
+                        dc.DrawLine(pen, Transform(trail[i - 1].Position), Transform(trail[i].Position));
                         dc.Pop();
                     }
                 }

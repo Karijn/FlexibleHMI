@@ -45,6 +45,9 @@
                                         <controls:PropertyValueSelector x:Name="NameSelector" Kind="String" CommitTextOnLostFocus="True" PropertyName="{Binding NameProperty, Mode=TwoWay}" LiteralValue="{Binding Name, Mode=TwoWay}" />
                                         <TextBlock Text="Color" />
                                         <controls:PropertyValueSelector x:Name="ColorSelector" Kind="ColorOrBrush" PropertyName="{Binding ColorProperty, Mode=TwoWay}" LiteralValue="{Binding Color, Mode=TwoWay, Converter={StaticResource ColorText}}" />
+                                        <TextBlock Text="Trail stroke width (0.1-100)" />
+                                        <controls:PropertyValueSelector x:Name="StrokeWidthSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding StrokeWidthProperty, Mode=TwoWay}" LiteralValue="{Binding StrokeWidthEditor.Text, Mode=TwoWay}" />
+                                        <TextBlock Style="{StaticResource Status}" Text="{Binding StrokeWidthEditor.Status}" />
                                         <TextBlock Text="X" />
                                         <controls:PropertyValueSelector x:Name="XSelector" Kind="Number" CommitTextOnLostFocus="True" PropertyName="{Binding XProperty, Mode=TwoWay}" LiteralValue="{Binding XEditor.Text, Mode=TwoWay}" />
                                         <TextBlock Style="{StaticResource Status}" Text="{Binding XEditor.Status}" />

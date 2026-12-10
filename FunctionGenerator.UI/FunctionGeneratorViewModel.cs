@@ -36,6 +36,9 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
     /// <summary>Gets the waveform outputs configured for this item.</summary>
     public ObservableCollection<FunctionOutputViewModel> Outputs { get; } = [];
 
+    /// <summary>Gets the variable store used by the input selectors.</summary>
+    public IVariableHandler Variables => _variableHandler;
+
     /// <inheritdoc/>
     public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         VariabeleReference.From((StartStopPropertyName, "Start/stop"))

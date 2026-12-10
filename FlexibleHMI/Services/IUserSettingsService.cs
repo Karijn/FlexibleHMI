@@ -9,6 +9,18 @@ public interface IUserSettingsService
     /// <summary>Gets the last saved window height.</summary>
     double WindowHeight { get; }
 
+    /// <summary>Gets whether the window was maximized outside presentation mode.</summary>
+    bool IsWindowMaximized { get; }
+
+    /// <summary>Gets whether the application was in full-screen presentation mode.</summary>
+    bool IsPresentationFullScreen { get; }
+
+    /// <summary>Gets the saved manual document zoom factor.</summary>
+    double DocumentZoom { get; }
+
+    /// <summary>Gets whether the document is automatically zoomed to fit.</summary>
+    bool ZoomToFit { get; }
+
     /// <summary>Gets the selected application theme.</summary>
     AppTheme Theme { get; }
 
@@ -53,6 +65,9 @@ public interface IUserSettingsService
     /// <param name="width">The window width.</param>
     /// <param name="height">The window height.</param>
     void SaveWindowSize(double width, double height);
+
+    /// <summary>Persists window placement and document zoom preferences together.</summary>
+    void SaveWindowPlacement(double width, double height, bool isMaximized, bool isPresentationFullScreen, double documentZoom, bool zoomToFit);
 
     /// <summary>Persists the selected theme.</summary>
     /// <param name="theme">The theme to save.</param>

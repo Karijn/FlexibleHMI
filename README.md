@@ -6,9 +6,9 @@ Flexible HMI is a plugin-based application for building documents with live prop
 
 The **Document properties** tab sets the document width and height in WPF device-independent pixels. New documents and older documents without saved dimensions default to the primary screen size. Each dimension can use a positive finite Integer or Double from Variable Manager; its direct value is retained as a fallback if the variable is missing or invalid. Dimensions and variable sources are saved with the document.
 
-The **Main document** tab clips content to these dimensions. Use its zoom slider and scrollbars to inspect the document at different scales, or select **Zoom to fit** to fit the whole document in the available viewport. Fit updates when the window or document size changes; clear it to return to the manual zoom. Zoom does not change the saved document size.
+The **Main document** tab clips content to these dimensions. Use its zoom slider and scrollbars to inspect the document at different scales, or select **Zoom to fit** to fit the whole document in the available viewport. Fit updates when the window or document size changes; clear it to return to the manual zoom. The manual zoom and zoom-to-fit setting are remembered when the application closes. Zoom does not change the saved document size.
 
-Choose **View > Full screen** or press **Ctrl+E** to show the document without window borders or application headers. Press **Ctrl+E** again to return to editing mode.
+Choose **View > Full screen** or press **Ctrl+E** to show the document without window borders or application headers. Press **Ctrl+E** again to return to editing mode. The application remembers its window size, maximized state, and full-screen mode when closed; exiting full screen restores the prior window state.
 
 ## Selecting document objects
 

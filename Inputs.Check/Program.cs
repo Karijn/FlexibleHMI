@@ -418,7 +418,8 @@ internal static class Program
         {
             DocumentSizeChecks.Run();
             DocumentSizeViewChecks.Run();
-            Console.WriteLine("Document size verification passed.");
+            WindowPlacementChecks.Run();
+            Console.WriteLine("Document size and window placement verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "grid-control")
@@ -426,6 +427,8 @@ internal static class Program
             GridControlChecks.Run();
             GridCellFitChecks.Run();
             GridCellDropChecks.Run();
+            GridCellBorderChecks.Run();
+            GridCellDetailsChecks.Run();
             Console.WriteLine("Grid control verification passed.");
             return;
         }
@@ -486,7 +489,14 @@ internal static class Program
         if (args.Length == 1 && args[0] == "xy-scope")
         {
             XYScopeChecks.Run();
+            XYScopeStrokeWidthChecks.Run();
             Console.WriteLine("XY scope verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "xy-scope-stroke-width")
+        {
+            XYScopeStrokeWidthChecks.Run();
+            Console.WriteLine("XY scope stroke width verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "led-bar-control")

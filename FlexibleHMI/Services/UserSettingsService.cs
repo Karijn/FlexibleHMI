@@ -12,12 +12,14 @@ public sealed class UserSettingsService : IUserSettingsService
     private readonly UserSettings _settings;
 
     /// <summary>Loads saved preferences and removes unavailable or duplicate recent-file entries.</summary>
-    public UserSettingsService()
+    public UserSettingsService() : this(Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "FlexibleHMI", "settings.json"))
     {
-        var directory = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "FlexibleHMI");
-        _settingsPath = Path.Combine(directory, "settings.json");
+    }
+
+    internal UserSettingsService(string settingsPath)
+    {
+        _settingsPath = settingsPath;
 
         if (File.Exists(_settingsPath))
         {
@@ -42,6 +44,18 @@ public sealed class UserSettingsService : IUserSettingsService
 
     /// <inheritdoc/>
     public double WindowHeight => IsValidSize(_settings.WindowHeight) ? _settings.WindowHeight : 450;
+
+    /// <inheritdoc/>
+    public bool IsWindowMaximized => _settings.IsWindowMaximized;
+
+    /// <inheritdoc/>
+    public bool IsPresentationFullScreen => _settings.IsPresentationFullScreen;
+
+    /// <inheritdoc/>
+    public double DocumentZoom => IsValidZoom(_settings.DocumentZoom) ? _settings.DocumentZoom : 1;
+
+    /// <inheritdoc/>
+    public bool ZoomToFit => _settings.ZoomToFit;
 
     /// <inheritdoc/>
     public AppTheme Theme => Enum.IsDefined(_settings.Theme) ? _settings.Theme : AppTheme.Light;
@@ -105,6 +119,22 @@ public sealed class UserSettingsService : IUserSettingsService
     }
 
     /// <inheritdoc/>
+    public void SaveWindowPlacement(double width, double height, bool isMaximized, bool isPresentationFullScreen, double documentZoom, bool zoomToFit)
+    {
+        if (!IsValidSize(width)) throw new ArgumentOutOfRangeException(nameof(width));
+        if (!IsValidSize(height)) throw new ArgumentOutOfRangeException(nameof(height));
+        if (!IsValidZoom(documentZoom)) throw new ArgumentOutOfRangeException(nameof(documentZoom));
+
+        _settings.WindowWidth = width;
+        _settings.WindowHeight = height;
+        _settings.IsWindowMaximized = isMaximized;
+        _settings.IsPresentationFullScreen = isPresentationFullScreen;
+        _settings.DocumentZoom = documentZoom;
+        _settings.ZoomToFit = zoomToFit;
+        Save();
+    }
+
+    /// <inheritdoc/>
     public void SaveTheme(AppTheme theme)
     {
         if (!Enum.IsDefined(theme))
@@ -163,6 +193,9 @@ public sealed class UserSettingsService : IUserSettingsService
     private static bool IsValidSize(double size) =>
         double.IsFinite(size) && size >= 300 && size <= 10000;
 
+    private static bool IsValidZoom(double zoom) =>
+        double.IsFinite(zoom) && zoom >= 0.1 && zoom <= 4;
+
     private sealed class UserSettings
     {
         public UserSettings()
@@ -172,6 +205,14 @@ public sealed class UserSettingsService : IUserSettingsService
         public double WindowWidth { get; set; } = 800;
 
         public double WindowHeight { get; set; } = 450;
+
+        public bool IsWindowMaximized { get; set; }
+
+        public bool IsPresentationFullScreen { get; set; }
+
+        public double DocumentZoom { get; set; } = 1;
+
+        public bool ZoomToFit { get; set; }
 
         public AppTheme Theme { get; set; } = AppTheme.Light;
 

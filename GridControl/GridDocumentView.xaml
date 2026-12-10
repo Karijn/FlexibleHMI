@@ -12,6 +12,7 @@
                           SelectedBorderColor="{Binding Bindings[SelectedBorderColor].Effective}" SelectedBorderWidth="{Binding Bindings[SelectedBorderWidth].Effective}"
                           ErrorBorderColor="{Binding Bindings[ErrorBorderColor].Effective}" ErrorBorderWidth="{Binding Bindings[ErrorBorderWidth].Effective}"
                           IsEnabled="{Binding Bindings[IsEnabled].Effective}" IsSelected="{Binding Bindings[IsSelected].Effective}" HasError="{Binding Bindings[HasError].Effective}">
+        <Grid>
         <ItemsControl x:Name="CellItems" ItemsSource="{Binding Cells}" Focusable="False">
             <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -41,7 +42,17 @@
                     <Border Background="{Binding OuterBrush}" AllowDrop="True" DragOver="Cell_DragOver" Drop="Cell_Drop">
                         <Border Margin="{Binding EffectiveMargin}" Padding="{Binding EffectivePadding}" Background="{Binding BackgroundBrush}"
                                                         HorizontalAlignment="{Binding EffectiveHorizontalAlignment}" VerticalAlignment="{Binding EffectiveVerticalAlignment}"
-                                BorderBrush="{Binding BorderBrush}" BorderThickness="{Binding EffectiveBorderThickness}">
+                                BorderBrush="Transparent">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="BorderThickness" Value="{Binding EffectiveBorderThickness}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding DataContext.EffectiveShowCellBorders, RelativeSource={RelativeSource AncestorType=local:GridDocumentView}}" Value="False">
+                                            <Setter Property="BorderThickness" Value="0" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <ItemsControl ItemsSource="{Binding Children}" Focusable="False">
                                 <ItemsControl.Style>
                                     <Style TargetType="ItemsControl">
@@ -94,5 +105,7 @@
                 </DataTemplate>
             </ItemsControl.ItemTemplate>
         </ItemsControl>
+        <local:CellBordersOverlay ItemsHost="{Binding ElementName=CellItems}" IsHitTestVisible="False" />
+        </Grid>
     </controls:BaseControl>
 </UserControl>

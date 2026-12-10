@@ -15,9 +15,9 @@ public sealed class XYScopeChannel : ObservableObject
     private readonly Action _changed;
     private string _name = "Channel", _nameProperty = "", _colorProperty = "", _xProperty = "", _yProperty = "";
     private string _xOffsetProperty = "", _yOffsetProperty = "", _xAmplitudeProperty = "", _yAmplitudeProperty = "";
-    private string _showTrailProperty = "", _trailSecondsProperty = "";
+    private string _showTrailProperty = "", _trailSecondsProperty = "", _strokeWidthProperty = "";
     private Color _color = Colors.Lime;
-    private double _x, _y, _xOffset, _yOffset, _xAmplitude = 1, _yAmplitude = 1, _trailSeconds = 2;
+    private double _x, _y, _xOffset, _yOffset, _xAmplitude = 1, _yAmplitude = 1, _trailSeconds = 2, _strokeWidth = 1.5;
     private bool _showTrail;
     private readonly List<TrailPoint> _trail = [];
     private bool _breakTrail = true;
@@ -33,6 +33,7 @@ public sealed class XYScopeChannel : ObservableObject
         XAmplitudeEditor = NumberEditor(nameof(XAmplitude), () => XAmplitude, value => XAmplitude = value, () => XAmplitudeProperty, 1e-9, 1e9);
         YAmplitudeEditor = NumberEditor(nameof(YAmplitude), () => YAmplitude, value => YAmplitude = value, () => YAmplitudeProperty, 1e-9, 1e9);
         TrailSecondsEditor = NumberEditor(nameof(TrailSeconds), () => TrailSeconds, value => TrailSeconds = value, () => TrailSecondsProperty, 0.02, 100);
+        StrokeWidthEditor = NumberEditor(nameof(StrokeWidth), () => StrokeWidth, value => StrokeWidth = value, () => StrokeWidthProperty, 0.1, 100);
     }
     private XYScopeNumberEditor NumberEditor(string property, Func<double> get, Action<double> set, Func<string> source, double min, double max) => new(this, property, get, set, source, min, max);
     public XYScopeNumberEditor XEditor { get; }
@@ -42,6 +43,7 @@ public sealed class XYScopeChannel : ObservableObject
     public XYScopeNumberEditor XAmplitudeEditor { get; }
     public XYScopeNumberEditor YAmplitudeEditor { get; }
     public XYScopeNumberEditor TrailSecondsEditor { get; }
+    public XYScopeNumberEditor StrokeWidthEditor { get; }
     public string Name { get => _name; set => Set(ref _name, value ?? throw new ArgumentNullException(nameof(value))); }
     public string NameProperty { get => _nameProperty; set => SetBinding(ref _nameProperty, value); }
     public Color Color { get => _color; set => Set(ref _color, value); }
@@ -63,8 +65,12 @@ public sealed class XYScopeChannel : ObservableObject
     /// <summary>Time in seconds until a trail point has faded completely.</summary>
     public double TrailSeconds { get => _trailSeconds; set { if (!double.IsFinite(value) || value < 0.02 || value > 100) throw new ArgumentOutOfRangeException(nameof(value), "Trail duration must be between 0.02 and 100 seconds."); Set(ref _trailSeconds, value); } }
     public string TrailSecondsProperty { get => _trailSecondsProperty; set => SetBinding(ref _trailSecondsProperty, value); }
+    /// <summary>Width of the trail in device-independent pixels.</summary>
+    public double StrokeWidth { get => _strokeWidth; set { if (!ValidStrokeWidth(value)) throw new ArgumentOutOfRangeException(nameof(value), "Stroke width must be between 0.1 and 100."); Set(ref _strokeWidth, value); } }
+    public string StrokeWidthProperty { get => _strokeWidthProperty; set => SetBinding(ref _strokeWidthProperty, value); }
     public bool EffectiveShowTrail { get; private set; }
     public double EffectiveTrailSeconds { get; private set; } = 2;
+    public double EffectiveStrokeWidth { get; private set; } = 1.5;
     public string Status { get => _status; private set => SetProperty(ref _status, value); }
     public string EffectiveName { get; private set; } = "";
     public Color EffectiveColor { get; private set; }
@@ -76,7 +82,7 @@ public sealed class XYScopeChannel : ObservableObject
     internal IEnumerable<(string Name, string Label)> References =>
     [ (XProperty, "X"), (YProperty, "Y"), (XOffsetProperty, "X offset"), (YOffsetProperty, "Y offset"),
       (XAmplitudeProperty, "X amplitude"), (YAmplitudeProperty, "Y amplitude"), (NameProperty, "name"), (ColorProperty, "color"),
-      (ShowTrailProperty, "trail"), (TrailSecondsProperty, "trail duration") ];
+      (ShowTrailProperty, "trail"), (TrailSecondsProperty, "trail duration"), (StrokeWidthProperty, "stroke width") ];
 
     private void Set<T>(ref T field, T value, [CallerMemberName] string? property = null)
     {
@@ -89,6 +95,7 @@ public sealed class XYScopeChannel : ObservableObject
         Set(ref field, value, property);
     }
     private static bool ValidNumber(double value, bool positive) => double.IsFinite(value) && (positive ? value is >= 1e-9 and <= 1e9 : value is >= -1e12 and <= 1e12);
+    private static bool ValidStrokeWidth(double value) => double.IsFinite(value) && value is >= 0.1 and <= 100;
 
     private double? ResolveNumber(string property, double direct, string label, bool positive, List<string> errors)
     {
@@ -140,6 +147,13 @@ public sealed class XYScopeChannel : ObservableObject
         }
         EffectiveTrailSeconds = duration ?? TrailSeconds;
         EffectiveShowTrail = showTrail && duration.HasValue;
+        var strokeWidth = ResolveNumber(StrokeWidthProperty, StrokeWidth, "Stroke width", false, errors);
+        if (strokeWidth.HasValue && !ValidStrokeWidth(strokeWidth.Value))
+        {
+            errors.Add("Stroke width must be between 0.1 and 100.");
+            strokeWidth = null;
+        }
+        EffectiveStrokeWidth = strokeWidth ?? StrokeWidth;
         Status = string.Join(" ", errors);
         if (!EffectiveShowTrail) { _trail.Clear(); _breakTrail = true; return; }
         int expired = 0;
@@ -154,14 +168,14 @@ public sealed class XYScopeChannel : ObservableObject
 
     internal void ResetHistory() { _trail.Clear(); _breakTrail = true; Position = null; }
 
-    internal Settings Save() => new(Name, NameProperty, Color.ToString(), ColorProperty, X, XProperty, Y, YProperty, XOffset, XOffsetProperty, YOffset, YOffsetProperty, XAmplitude, XAmplitudeProperty, YAmplitude, YAmplitudeProperty, ShowTrail, TrailSeconds, ShowTrailProperty, TrailSecondsProperty);
+    internal Settings Save() => new(Name, NameProperty, Color.ToString(), ColorProperty, X, XProperty, Y, YProperty, XOffset, XOffsetProperty, YOffset, YOffsetProperty, XAmplitude, XAmplitudeProperty, YAmplitude, YAmplitudeProperty, ShowTrail, TrailSeconds, ShowTrailProperty, TrailSecondsProperty, StrokeWidth, StrokeWidthProperty);
     internal sealed record Settings(string Name, string NameProperty, string Color, string ColorProperty, double X, string XProperty, double Y, string YProperty,
-        double XOffset, string XOffsetProperty, double YOffset, string YOffsetProperty, double XAmplitude, string XAmplitudeProperty, double YAmplitude, string YAmplitudeProperty, bool ShowTrail, double TrailSeconds, string? ShowTrailProperty = "", string? TrailSecondsProperty = "");
+        double XOffset, string XOffsetProperty, double YOffset, string YOffsetProperty, double XAmplitude, string XAmplitudeProperty, double YAmplitude, string YAmplitudeProperty, bool ShowTrail, double TrailSeconds, string? ShowTrailProperty = "", string? TrailSecondsProperty = "", double StrokeWidth = 1.5, string? StrokeWidthProperty = "");
 
     internal static XYScopeChannel Restore(Settings? s, IVariableHandler variables, Action changed)
     {
-        if (s is null || s.Name is null || s.NameProperty is null || s.ColorProperty is null || s.XProperty is null || s.YProperty is null || s.XOffsetProperty is null || s.YOffsetProperty is null || s.XAmplitudeProperty is null || s.YAmplitudeProperty is null || s.ShowTrailProperty is null || s.TrailSecondsProperty is null || string.IsNullOrWhiteSpace(s.Color) ||
-            !ValidNumber(s.X, false) || !ValidNumber(s.Y, false) || !ValidNumber(s.XOffset, false) || !ValidNumber(s.YOffset, false) || !ValidNumber(s.XAmplitude, true) || !ValidNumber(s.YAmplitude, true) || !double.IsFinite(s.TrailSeconds) || s.TrailSeconds < 0.02 || s.TrailSeconds > 100)
+        if (s is null || s.Name is null || s.NameProperty is null || s.ColorProperty is null || s.XProperty is null || s.YProperty is null || s.XOffsetProperty is null || s.YOffsetProperty is null || s.XAmplitudeProperty is null || s.YAmplitudeProperty is null || s.ShowTrailProperty is null || s.TrailSecondsProperty is null || s.StrokeWidthProperty is null || string.IsNullOrWhiteSpace(s.Color) ||
+            !ValidNumber(s.X, false) || !ValidNumber(s.Y, false) || !ValidNumber(s.XOffset, false) || !ValidNumber(s.YOffset, false) || !ValidNumber(s.XAmplitude, true) || !ValidNumber(s.YAmplitude, true) || !double.IsFinite(s.TrailSeconds) || s.TrailSeconds < 0.02 || s.TrailSeconds > 100 || !ValidStrokeWidth(s.StrokeWidth))
             throw new InvalidDataException("Invalid XY scope channel settings.");
         Color color;
         try { color = (Color)ColorConverter.ConvertFromString(s.Color); }
@@ -170,6 +184,6 @@ public sealed class XYScopeChannel : ObservableObject
             X = s.X, XProperty = s.XProperty, Y = s.Y, YProperty = s.YProperty, XOffset = s.XOffset, XOffsetProperty = s.XOffsetProperty,
             YOffset = s.YOffset, YOffsetProperty = s.YOffsetProperty, XAmplitude = s.XAmplitude, XAmplitudeProperty = s.XAmplitudeProperty,
             YAmplitude = s.YAmplitude, YAmplitudeProperty = s.YAmplitudeProperty, ShowTrail = s.ShowTrail, TrailSeconds = s.TrailSeconds,
-            ShowTrailProperty = s.ShowTrailProperty, TrailSecondsProperty = s.TrailSecondsProperty };
+            ShowTrailProperty = s.ShowTrailProperty, TrailSecondsProperty = s.TrailSecondsProperty, StrokeWidth = s.StrokeWidth, StrokeWidthProperty = s.StrokeWidthProperty };
     }
 }

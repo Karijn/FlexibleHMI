@@ -41,6 +41,15 @@
             <Setter Property="VerticalAlignment" Value="Top" />
         </Style>
 
+        <DataTemplate x:Key="ControlAssignmentTemplate">
+            <StackPanel Margin="0,2,0,2">
+                <TextBlock Text="{Binding Node.Name}" TextTrimming="CharacterEllipsis" />
+                <ComboBox ItemsSource="{Binding DataContext.Cells, RelativeSource={RelativeSource AncestorType=local:GridDetails}}"
+                          SelectedItem="{Binding Cell, Mode=TwoWay}" DisplayMemberPath="Label"
+                          AutomationProperties.Name="{Binding Node.Name, StringFormat=Cell for {0}}" />
+            </StackPanel>
+        </DataTemplate>
+
         <DataTemplate DataType="{x:Type local:GridTextField}">
             <StackPanel>
                 <TextBlock Text="{Binding Label}" />
@@ -111,38 +120,35 @@
             <Expander Header="Cells (sorted by row, then column)" IsExpanded="True">
                 <StackPanel Margin="8,2,0,4">
                     <Button Content="Add cell" HorizontalAlignment="Left" Command="{Binding AddCellCommand}" Margin="0,2,0,4" />
+                    <TextBlock Text="Add controls as children in the tree. Choose a cell below to move a control; controls follow tree order." TextWrapping="Wrap" Opacity="0.7" />
                     <ItemsControl ItemsSource="{Binding Cells}" Focusable="False">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Expander Margin="0,2,0,2">
-                                    <Expander.Header>
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
-                                            <Button Content="Remove" Margin="8,0,0,0" Padding="6,0"
-                                                    Command="{Binding DataContext.RemoveCellCommand, RelativeSource={RelativeSource AncestorType=local:GridDetails}}" CommandParameter="{Binding}" />
-                                        </StackPanel>
-                                    </Expander.Header>
-                                    <ItemsControl Margin="8,2,0,4" ItemsSource="{Binding Fields}" Focusable="False" />
-                                </Expander>
+                                <StackPanel Margin="0,4,0,4">
+                                    <Expander>
+                                        <Expander.Header>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center" />
+                                                <Button Content="Remove" Margin="8,0,0,0" Padding="6,0"
+                                                        Command="{Binding DataContext.RemoveCellCommand, RelativeSource={RelativeSource AncestorType=local:GridDetails}}" CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </Expander.Header>
+                                        <ItemsControl Margin="8,2,0,4" ItemsSource="{Binding Fields}" Focusable="False" />
+                                    </Expander>
+                                    <ItemsControl Margin="16,0,0,0" ItemsSource="{Binding ControlAssignments}" ItemTemplate="{StaticResource ControlAssignmentTemplate}" Focusable="False" />
+                                </StackPanel>
                             </DataTemplate>
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
                 </StackPanel>
             </Expander>
-            <Expander Header="Controls in cells" IsExpanded="True">
+            <Expander Header="Controls without a cell" IsExpanded="True">
+                <Expander.Style><Style TargetType="Expander"><Setter Property="Visibility" Value="Visible" /><Style.Triggers>
+                    <DataTrigger Binding="{Binding UnassignedControls.Count}" Value="0"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger>
+                </Style.Triggers></Style></Expander.Style>
                 <StackPanel Margin="8,2,0,4">
-                    <TextBlock Text="Add controls as children of this item in the tree, then choose their cell here. Controls in one cell follow the tree order." TextWrapping="Wrap" Opacity="0.7" />
-                    <ItemsControl ItemsSource="{Binding Assignments}" Focusable="False">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Margin="0,4,0,0">
-                                    <TextBlock Text="{Binding Node.Name}" TextTrimming="CharacterEllipsis" />
-                                    <ComboBox ItemsSource="{Binding DataContext.Cells, RelativeSource={RelativeSource AncestorType=local:GridDetails}}"
-                                              SelectedItem="{Binding Cell, Mode=TwoWay}" DisplayMemberPath="Label" />
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                    <TextBlock Text="Choose a cell for each control, or add a cell if none exist." TextWrapping="Wrap" Opacity="0.7" />
+                    <ItemsControl ItemsSource="{Binding UnassignedControls}" ItemTemplate="{StaticResource ControlAssignmentTemplate}" Focusable="False" />
                 </StackPanel>
             </Expander>
         </StackPanel>

@@ -27,7 +27,7 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
     private bool _attached;
     private int _version;
     private int _rowCount = 2, _columnCount = 2;
-    private bool _equalRowHeights = true, _equalColumnWidths = true, _showGrid;
+    private bool _equalRowHeights = true, _equalColumnWidths = true, _showGrid, _showCellBorders = true;
 
     public GridControlViewModel(IVariableHandler variables) : base(variables ?? throw new ArgumentNullException(nameof(variables)), true)
     {
@@ -44,6 +44,7 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
         AddBinding(nameof(EqualRowHeights), BaseControlVariabeleKind.Boolean, () => EqualRowHeights);
         AddBinding(nameof(EqualColumnWidths), BaseControlVariabeleKind.Boolean, () => EqualColumnWidths);
         AddBinding(nameof(ShowGrid), BaseControlVariabeleKind.Boolean, () => ShowGrid);
+        AddBinding(nameof(ShowCellBorders), BaseControlVariabeleKind.Boolean, () => ShowCellBorders);
         GridFields =
         [
             new GridTextField("Rows (1-100)", Bindings[nameof(RowCount)], () => RowCount.ToString(CultureInfo.InvariantCulture), text => RowCount = ParseCount(text)),
@@ -51,7 +52,7 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
             new GridBoolField("Equal row heights", Bindings[nameof(EqualRowHeights)], () => EqualRowHeights, value => EqualRowHeights = value),
             new GridBoolField("Equal column widths", Bindings[nameof(EqualColumnWidths)], () => EqualColumnWidths, value => EqualColumnWidths = value),
             new GridBoolField("Show grid", Bindings[nameof(ShowGrid)], () => ShowGrid, value => ShowGrid = value),
-
+            new GridBoolField("Show cell borders", Bindings[nameof(ShowCellBorders)], () => ShowCellBorders, value => ShowCellBorders = value),
         ];
         AddCellCommand = new RelayCommand(() => { var (row, column) = FindFreeSlot(); AddCell(row, column); });
         RemoveCellCommand = new RelayCommand<GridCellDefinition>(cell => { if (cell is not null) RemoveCell(cell); });
@@ -77,6 +78,9 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
 
     /// <summary>Which cell holds each child control, in child order.</summary>
     public ObservableCollection<GridChildAssignment> Assignments { get; } = [];
+
+    /// <summary>Controls waiting for a cell, in child order.</summary>
+    public ObservableCollection<GridChildAssignment> UnassignedControls { get; } = [];
 
     public IRelayCommand AddCellCommand { get; }
     public IRelayCommand<GridCellDefinition> RemoveCellCommand { get; }
@@ -104,12 +108,14 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
     public bool EqualRowHeights { get => _equalRowHeights; set => SetProperty(ref _equalRowHeights, value); }
     public bool EqualColumnWidths { get => _equalColumnWidths; set => SetProperty(ref _equalColumnWidths, value); }
     public bool ShowGrid { get => _showGrid; set => SetProperty(ref _showGrid, value); }
+    public bool ShowCellBorders { get => _showCellBorders; set => SetProperty(ref _showCellBorders, value); }
 
     public int EffectiveRowCount => Count(nameof(RowCount), _rowCount);
     public int EffectiveColumnCount => Count(nameof(ColumnCount), _columnCount);
     public bool EffectiveEqualRowHeights => Bindings[nameof(EqualRowHeights)].Effective is bool on ? on : _equalRowHeights;
     public bool EffectiveEqualColumnWidths => Bindings[nameof(EqualColumnWidths)].Effective is bool on ? on : _equalColumnWidths;
     public bool EffectiveShowGrid => Bindings[nameof(ShowGrid)].Effective is bool on ? on : _showGrid;
+    public bool EffectiveShowCellBorders => Bindings[nameof(ShowCellBorders)].Effective is bool on ? on : _showCellBorders;
     public IReadOnlyList<GridLength?> EffectiveRowSizes => RowTracks.Select(track => track.EffectiveLength).ToArray();
     public IReadOnlyList<GridLength?> EffectiveColumnSizes => ColumnTracks.Select(track => track.EffectiveLength).ToArray();
 
@@ -156,6 +162,7 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
             case nameof(EqualRowHeights): OnPropertyChanged(nameof(EffectiveEqualRowHeights)); break;
             case nameof(EqualColumnWidths): OnPropertyChanged(nameof(EffectiveEqualColumnWidths)); break;
             case nameof(ShowGrid): OnPropertyChanged(nameof(EffectiveShowGrid)); break;
+            case nameof(ShowCellBorders): OnPropertyChanged(nameof(EffectiveShowCellBorders)); break;
         }
     }
 
@@ -188,6 +195,7 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
         var fallback = Cells.FirstOrDefault();
         foreach (var assignment in Assignments.Where(item => ReferenceEquals(item.Cell, cell))) assignment.SetCell(fallback);
         cell.Children.Clear();
+        cell.ControlAssignments.Clear();
         SyncCellChildren();
         RaiseDocumentDataChanged();
     }
@@ -237,10 +245,23 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
     {
         foreach (var cell in Cells)
         {
-            var wanted = Assignments.Where(item => ReferenceEquals(item.Cell, cell)).Select(item => item.Node).ToList();
-            if (cell.Children.SequenceEqual(wanted)) continue;
-            cell.Children.Clear();
-            foreach (var node in wanted) cell.Children.Add(node);
+            var wanted = Assignments.Where(item => ReferenceEquals(item.Cell, cell)).ToList();
+            SyncCollection(cell.Children, wanted.Select(item => item.Node).ToList());
+            SyncCollection(cell.ControlAssignments, wanted);
+        }
+        SyncCollection(UnassignedControls, Assignments.Where(item => item.Cell is null).ToList());
+    }
+
+    private static void SyncCollection<T>(ObservableCollection<T> collection, IReadOnlyList<T> wanted)
+    {
+        for (int i = collection.Count - 1; i >= 0; i--)
+            if (!wanted.Contains(collection[i])) collection.RemoveAt(i);
+        for (int i = 0; i < wanted.Count; i++)
+        {
+            if (i < collection.Count && EqualityComparer<T>.Default.Equals(collection[i], wanted[i])) continue;
+            int existing = collection.IndexOf(wanted[i]);
+            if (existing >= 0) collection.Move(existing, i);
+            else collection.Insert(i, wanted[i]);
         }
     }
 
@@ -329,12 +350,12 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
 
     private sealed record Settings(
         JsonElement Base, int RowCount, int ColumnCount, bool EqualRowHeights, bool EqualColumnWidths, bool ShowGrid,
-        List<TrackSettings> Rows, List<TrackSettings> Columns, List<GridCellSettings> Cells, List<int> ChildCells);
+        List<TrackSettings> Rows, List<TrackSettings> Columns, List<GridCellSettings> Cells, List<int> ChildCells, bool ShowCellBorders = true);
 
     public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(
         base.SaveDocumentData(), RowCount, ColumnCount, EqualRowHeights, EqualColumnWidths, ShowGrid,
         RowTracks.Select(SaveTrack).ToList(), ColumnTracks.Select(SaveTrack).ToList(), Cells.Select(cell => cell.Save()).ToList(),
-        Assignments.Select(item => item.Cell is null ? -1 : Cells.IndexOf(item.Cell)).ToList()));
+        Assignments.Select(item => item.Cell is null ? -1 : Cells.IndexOf(item.Cell)).ToList(), ShowCellBorders));
 
     private static TrackSettings SaveTrack(GridTrackDefinition track) => new(track.Size, track.Binding.PropertyName.Length > 0 ? track.Binding.PropertyName : null);
 
@@ -381,6 +402,7 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
         _equalRowHeights = saved.EqualRowHeights;
         _equalColumnWidths = saved.EqualColumnWidths;
         _showGrid = saved.ShowGrid;
+        _showCellBorders = saved.ShowCellBorders;
         RowTracks.Clear();
         foreach (var track in rows) RowTracks.Add(track);
         ColumnTracks.Clear();
@@ -400,7 +422,7 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
         SortCells();
         SyncCellChildren();
 
-        foreach (var name in new[] { nameof(RowCount), nameof(ColumnCount), nameof(EqualRowHeights), nameof(EqualColumnWidths), nameof(ShowGrid),
+        foreach (var name in new[] { nameof(RowCount), nameof(ColumnCount), nameof(EqualRowHeights), nameof(EqualColumnWidths), nameof(ShowGrid), nameof(ShowCellBorders),
             nameof(EffectiveRowSizes), nameof(EffectiveColumnSizes) })
             OnPropertyChanged(name);
         foreach (var field in GridFields) field.Refresh();

@@ -102,11 +102,54 @@ internal static class VariableComboGroupingChecks
         try
         {
             Pump();
-            var combos = Descendants(generatorView).OfType<ComboBox>().Where(combo => VariableGrouping.GetSource(combo) is not null).ToArray();
-            Check(combos.Length == 7, "generator variable selectors use grouping");
-            Check(combos.Count(combo => combo.Items.Cast<object>().Contains("Pump_Speed")) == 5, "generator numeric selectors retain their filter");
-            Check(combos.Count(combo => combo.Items.Cast<object>().Contains("wrong_type")) == 2, "generator Boolean selectors retain their filter");
-            Check(combos.All(combo => combo.Items.Groups is not null), "generator selectors expose groups");
+            var selectors = Descendants(generatorView).OfType<PropertyValueSelector>().ToArray();
+            Check(selectors.Length == 6, "generator exposes six typed input selectors");
+            var numeric = selectors.Where(item => item.Kind == VariabeleValueKind.Number).ToArray();
+            var boolean = selectors.Where(item => item.Kind == VariabeleValueKind.Boolean).ToArray();
+            Check(numeric.Length == 4 && boolean.Length == 2 && selectors.All(item => ReferenceEquals(item.Variables, variables)), "generator selectors use the correct kinds and variable store");
+            string Name(object item) => (string)item.GetType().GetProperty("Name")!.GetValue(item)!;
+            ComboBox Source(PropertyValueSelector item) => (ComboBox)item.FindName("SourceSelector");
+            Check(numeric.All(item => Source(item).Items.Cast<object>().Any(option => Name(option) == "Pump_Speed") && !Source(item).Items.Cast<object>().Any(option => Name(option) == "wrong_type")), "numeric inputs filter property choices");
+            Check(boolean.All(item => Source(item).Items.Cast<object>().Any(option => Name(option) == "wrong_type") && !Source(item).Items.Cast<object>().Any(option => Name(option) == "Pump_Speed")), "Boolean inputs filter property choices");
+            Check(selectors.All(item => Source(item).Items.Groups is not null), "generator input selectors expose groups");
+            var outputCombo = Descendants(generatorView).OfType<ComboBox>().Single(combo => combo.IsEditable && VariableGrouping.GetSource(combo) is not null);
+            outputCombo.Text = "NewOutput"; Pump();
+            Check(generator.Outputs[0].PropertyName == "NewOutput", "output destination remains editable");
+            var frequency = numeric.Single(item => item.GetBindingExpression(PropertyValueSelector.PropertyNameProperty)!.ParentBinding.Path.Path == "FrequencyPropertyName");
+            var literalEditor = (TextBox)frequency.FindName("LiteralEditor");
+            literalEditor.Focus(); literalEditor.Text = 2.5.ToString(System.Globalization.CultureInfo.CurrentCulture);
+            outputCombo.Focus(); Pump();
+            Check(generator.Outputs[0].Frequency == 2.5, "direct numeric text updates generator on focus loss");
+            var frequencySource = Source(frequency);
+            frequencySource.SelectedItem = frequencySource.Items.Cast<object>().Single(option => Name(option) == "Pump_Device.Level"); Pump();
+            Check(generator.Outputs[0].FrequencyPropertyName == "Pump_Device.Level" && generator.Outputs[0].Frequency == 2.5, "field selection retains the direct value");
+            variables.Remove("Pump_Device"); Pump();
+            Check(!frequency.IsValid && generator.Outputs[0].FrequencyPropertyName == "Pump_Device.Level", "unavailable selection is retained and reported");
+            variables.Set("Pump_Device", new StructValue("Device", new Dictionary<string, object?> { ["Level"] = 2d })); Pump();
+            Check(frequency.IsValid, "restored field becomes available");
+            var saved = generator.SaveDocumentData();
+            var restored = new FunctionGenerator.UI.FunctionGeneratorViewModel(variables); restored.LoadDocumentData(saved);
+            Check(restored.Outputs[0].FrequencyPropertyName == "Pump_Device.Level" && restored.Outputs[0].Frequency == 2.5, "source and direct value survive save and load");
+            frequencySource.SelectedItem = frequencySource.Items.Cast<object>().Single(option => Name(option) == ""); Pump();
+            Check(generator.Outputs[0].FrequencyPropertyName == "" && generator.Outputs[0].Frequency == 2.5, "switching to direct restores the value");
+            var interval = numeric.Single(item => item.GetBindingExpression(PropertyValueSelector.PropertyNameProperty)!.ParentBinding.Path.Path == "UpdateIntervalPropertyName");
+            var intervalEditor = Descendants(generatorView).OfType<TextBox>().Single(item => item.GetBindingExpression(TextBox.TextProperty)?.ParentBinding.Path.Path == "UpdateIntervalMilliseconds");
+            Check(intervalEditor.Visibility == Visibility.Visible, "direct interval editor is visible");
+            Source(interval).SelectedItem = Source(interval).Items.Cast<object>().Single(option => Name(option) == "Pump_Device.Level"); Pump();
+            Check(intervalEditor.Visibility == Visibility.Collapsed && generator.Outputs[0].UpdateIntervalPropertyName == "Pump_Device.Level" && generator.Outputs[0].UpdateIntervalMilliseconds == 50, "interval source retains and hides direct value");
+            Source(interval).SelectedItem = Source(interval).Items.Cast<object>().Single(option => Name(option) == ""); Pump();
+            Check(intervalEditor.Visibility == Visibility.Visible && generator.Outputs[0].UpdateIntervalMilliseconds == 50, "direct interval is restored");
+            var global = boolean.Single(item => item.GetBindingExpression(PropertyValueSelector.PropertyNameProperty)!.ParentBinding.Path.Path == "StartStopPropertyName");
+            variables.Set("wrong_type", false);
+            Source(global).SelectedItem = Source(global).Items.Cast<object>().Single(option => Name(option) == "wrong_type"); Pump();
+            Check(generator.StartStopPropertyName == "wrong_type" && !generator.Outputs[0].IsRunning, "Boolean selection controls the generator");
+            variables.Set("wrong_type", true); Pump();
+            Check(generator.Outputs[0].IsRunning, "Boolean source starts output");
+            variables.Set("wrong_type", false); Pump();
+            Check(!generator.Outputs[0].IsRunning, "Boolean source stops output");
+            var running = boolean.Single(item => item.GetBindingExpression(PropertyValueSelector.PropertyNameProperty)!.ParentBinding.Path.Path == "RunningPropertyName");
+            Source(running).SelectedItem = Source(running).Items.Cast<object>().Single(option => Name(option) == "wrong_type"); Pump();
+            Check(generator.Outputs[0].RunningPropertyName == "wrong_type", "per-output Boolean selection updates generator");
         }
         finally { generator.OnDocumentItemDetached(); generatorWindow.Close(); }
     }

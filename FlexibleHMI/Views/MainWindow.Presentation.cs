@@ -87,6 +87,12 @@ public partial class MainWindow
 
     private void FullScreen_Click(object sender, RoutedEventArgs e) => TogglePresentation();
 
+    private void RestoreFullScreenOnStartup(object? sender, EventArgs e)
+    {
+        ContentRendered -= RestoreFullScreenOnStartup;
+        if (!_presentationMode) TogglePresentation();
+    }
+
     private void TogglePresentation()
     {
         if (_presentationMode) { RestoreEditing(); return; }
@@ -100,8 +106,8 @@ public partial class MainWindow
         _previousLayoutMargin = WindowLayout.Margin;
         _previousTabIndex = DocumentTabs.SelectedIndex;
         _previousWindowBounds = WindowState == WindowState.Normal ? new Rect(Left, Top, ActualWidth, ActualHeight) : RestoreBounds;
-        WindowState = WindowState.Normal;
         _presentationMode = true;
+        WindowState = WindowState.Normal;
         ViewModel.IsEditMode = false;
         DocumentTabs.SelectedIndex = 0;
         MainDocumentTab.Content = null;

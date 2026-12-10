@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     private readonly IVariableHandler? _variables;
     private GridLength _leftEditWidth;
     private GridLength _rightEditWidth;
+    private bool _lastWindowWasMaximized;
 
     private MainWindowViewModel ViewModel { get => (MainWindowViewModel)DataContext; }
 
@@ -65,7 +66,18 @@ public partial class MainWindow : Window
         _userSettingsService = userSettingsService;
         Width = Math.Clamp(userSettingsService.WindowWidth, MinWidth, Math.Max(MinWidth, SystemParameters.WorkArea.Width));
         Height = Math.Clamp(userSettingsService.WindowHeight, MinHeight, Math.Max(MinHeight, SystemParameters.WorkArea.Height));
+        _lastWindowWasMaximized = userSettingsService.IsWindowMaximized;
+        if (_lastWindowWasMaximized) WindowState = WindowState.Maximized;
+        StateChanged += (_, _) =>
+        {
+            if (!_presentationMode && WindowState != WindowState.Minimized)
+                _lastWindowWasMaximized = WindowState == WindowState.Maximized;
+        };
+        if (userSettingsService.IsPresentationFullScreen) ContentRendered += RestoreFullScreenOnStartup;
         DataContext = viewModel;
+        var savedZoom = userSettingsService.DocumentZoom;
+        DocumentZoom.Value = double.IsFinite(savedZoom) && savedZoom >= ManualZoomMinimum && savedZoom <= ManualZoomMaximum ? savedZoom : 1;
+        ZoomToFit.IsChecked = userSettingsService.ZoomToFit;
         viewModel.PropertyChanged += ViewModel_PropertyChanged;
         viewModel.DocumentSize.PropertyChanged += DocumentSize_PropertyChanged;
         AddHandler(Keyboard.PreviewKeyDownEvent, new KeyEventHandler(Presentation_PreviewKeyDown), true);
@@ -173,17 +185,20 @@ public partial class MainWindow : Window
 
         var width = _presentationMode ? _previousWindowBounds.Width : WindowState == WindowState.Normal ? ActualWidth : RestoreBounds.Width;
         var height = _presentationMode ? _previousWindowBounds.Height : WindowState == WindowState.Normal ? ActualHeight : RestoreBounds.Height;
+        var maximized = _presentationMode ? _previousWindowState == WindowState.Maximized : _lastWindowWasMaximized;
+        var zoomToFit = ZoomToFit.IsChecked == true;
+        var manualZoom = zoomToFit ? _manualZoom : DocumentZoom.Value;
 
         try
         {
-            _userSettingsService.SaveWindowSize(width, height);
+            _userSettingsService.SaveWindowPlacement(width, height, maximized, _presentationMode, manualZoom, zoomToFit);
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or ArgumentOutOfRangeException)
         {
             e.Cancel = true;
             if (DataContext is MainWindowViewModel viewModel)
             {
-                var message = $"Could not save window size: {exception.Message}";
+                var message = $"Could not save window settings: {exception.Message}";
                 viewModel.ReportError(message);
                 viewModel.SetDropStatus(message);
             }
