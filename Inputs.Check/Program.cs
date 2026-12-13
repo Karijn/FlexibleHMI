@@ -374,7 +374,9 @@ internal static class Program
         {
             VariableGroupingChecks.Run();
             VariableComboGroupingChecks.Run();
-            Console.WriteLine("Variable grouping verification passed.");
+            FunctionGeneratorDestinationsChecks.Run();
+            FunctionGeneratorIndependentOutputsChecks.Run();
+            Console.WriteLine("Variable grouping and function generator destination verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "brush-variables")

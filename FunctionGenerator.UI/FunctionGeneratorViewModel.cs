@@ -14,7 +14,7 @@ namespace FunctionGenerator.UI;
 /// <summary>
 /// Represents a document item that generates configured waveforms into live properties and controls its output lifecycle.
 /// </summary>
-public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumentData, IRuntimeStartStopController, IDocumentItemDetached, IVariabeleUsageProvider
+public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumentData, IRuntimeStartStopController, IDocumentItemDetached, IVariabeleUsageProvider, IDocumentDataChangeNotifier
 {
     private readonly IVariableHandler _variableHandler;
     private bool _isDetached = true;
@@ -40,12 +40,24 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
     public IVariableHandler Variables => _variableHandler;
 
     /// <inheritdoc/>
+    public event EventHandler? DocumentDataChanged;
+
+    private void OnDestinationsChanged(FunctionOutputViewModel output)
+    {
+        if (!_isDetached && Outputs.Contains(output)) DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <inheritdoc/>
     public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
         VariabeleReference.From((StartStopPropertyName, "Start/stop"))
             .Concat(Outputs.SelectMany((output, index) => VariabeleReference.From(
                 (output.PropertyName, $"Output {index + 1}"), (output.FrequencyPropertyName, $"Output {index + 1} frequency"),
                 (output.AmplitudePropertyName, $"Output {index + 1} amplitude"), (output.OffsetPropertyName, $"Output {index + 1} offset"),
-                (output.UpdateIntervalPropertyName, $"Output {index + 1} interval"), (output.RunningPropertyName, $"Output {index + 1} running")))),
+                (output.UpdateIntervalPropertyName, $"Output {index + 1} interval"), (output.RunningPropertyName, $"Output {index + 1} running"))
+                .Concat(output.AdditionalDestinations.SelectMany((destination, destinationIndex) => VariabeleReference.From(
+                    (destination.PropertyName, $"Output {index + 1} destination {destinationIndex + 2}"),
+                    (destination.AmplitudePropertyName, $"Output {index + 1} destination {destinationIndex + 2} amplitude"),
+                    (destination.OffsetPropertyName, $"Output {index + 1} destination {destinationIndex + 2} offset")))))),
         name => VariabeleBinding.GetRootName(_variableHandler, name));
 
     /// <inheritdoc/>
@@ -158,7 +170,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         copy.StartStopPropertyName = StartStopPropertyName;
         foreach (var output in Outputs)
         {
-            copy.Outputs.Add(output.Copy(_variableHandler, copy.IsControlProperty, copy.ApplyOutputControl));
+            copy.Outputs.Add(output.Copy(_variableHandler, copy.IsControlProperty, copy.ApplyOutputControl, copy.OnDestinationsChanged));
         }
 
         return copy;
@@ -179,7 +191,11 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
                 output.AmplitudePropertyName,
                 output.OffsetPropertyName,
                 output.UpdateIntervalPropertyName,
-                output.RunningPropertyName)).ToList()));
+                output.RunningPropertyName,
+                output.AdditionalDestinations.Select(destination => destination.PropertyName).ToList(),
+                output.AdditionalDestinations.Select(destination => new FunctionDestinationSettings(
+                    false, destination.Waveform, destination.Amplitude, destination.AmplitudePropertyName,
+                    destination.Offset, destination.OffsetPropertyName)).ToList())).ToList()));
 
     /// <inheritdoc/>
     public void LoadDocumentData(JsonElement data)
@@ -203,6 +219,11 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         foreach (var output in settings)
         {
             if (string.IsNullOrWhiteSpace(output.PropertyName) ||
+                (output.AdditionalDestinations is not null && output.AdditionalDestinations.Any(destination => destination is null)) ||
+                (output.DestinationSettings is not null && (output.AdditionalDestinations is null ||
+                    output.DestinationSettings.Count != output.AdditionalDestinations.Count ||
+                    output.DestinationSettings.Any(destination => destination is null || !Enum.IsDefined(destination.Waveform) || !double.IsFinite(destination.Amplitude) ||
+                        (destination.Offset.HasValue && !double.IsFinite(destination.Offset.Value))))) ||
                 !Enum.IsDefined(output.Waveform) ||
                 !double.IsFinite(output.Frequency) || output.Frequency is <= 0 or > 1000 ||
                 !double.IsFinite(output.Amplitude) || !double.IsFinite(output.Offset) ||
@@ -220,7 +241,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         Outputs.Clear();
         foreach (var output in settings)
         {
-            Outputs.Add(new FunctionOutputViewModel(_variableHandler, output.PropertyName, IsControlProperty, ApplyOutputControl)
+            var channel = new FunctionOutputViewModel(_variableHandler, output.PropertyName, IsControlProperty, ApplyOutputControl, OnDestinationsChanged)
             {
                 Waveform = output.Waveform,
                 Frequency = output.Frequency,
@@ -232,7 +253,25 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
                 OffsetPropertyName = output.OffsetPropertyName ?? string.Empty,
                 UpdateIntervalPropertyName = output.UpdateIntervalPropertyName ?? string.Empty,
                 RunningPropertyName = output.RunningPropertyName ?? string.Empty
-            });
+            };
+            if (output.AdditionalDestinations is not null)
+            {
+                for (int i = 0; i < output.AdditionalDestinations.Count; i++)
+                {
+                    var settingsForDestination = output.DestinationSettings?[i];
+                    bool shared = settingsForDestination is null || settingsForDestination.UseChannelSettings;
+                    var destination = new FunctionDestination(output.AdditionalDestinations[i])
+                    {
+                        Waveform = shared ? output.Waveform : settingsForDestination!.Waveform,
+                        Amplitude = shared ? output.Amplitude : settingsForDestination!.Amplitude,
+                        AmplitudePropertyName = shared ? output.AmplitudePropertyName ?? string.Empty : settingsForDestination!.AmplitudePropertyName ?? string.Empty,
+                        Offset = settingsForDestination?.Offset ?? output.Offset,
+                        OffsetPropertyName = settingsForDestination?.Offset is null ? output.OffsetPropertyName ?? string.Empty : settingsForDestination.OffsetPropertyName ?? string.Empty
+                    };
+                    channel.AdditionalDestinations.Add(destination);
+                }
+            }
+            Outputs.Add(channel);
         }
 
         _nextOutputNumber = Outputs.Count + 1;
@@ -247,9 +286,9 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         {
             name = $"Signal{_nextOutputNumber++}";
         }
-        while (Outputs.Any(output => string.Equals(output.PropertyName, name, StringComparison.Ordinal)));
+        while (Outputs.Any(output => string.Equals(output.PropertyName, name, StringComparison.Ordinal) || output.AdditionalDestinations.Any(destination => string.Equals(destination.PropertyName, name, StringComparison.Ordinal))));
 
-        return new FunctionOutputViewModel(_variableHandler, name, IsControlProperty, ApplyOutputControl);
+        return new FunctionOutputViewModel(_variableHandler, name, IsControlProperty, ApplyOutputControl, OnDestinationsChanged);
     }
 
     private void OnVariableChanged(object? sender, VariableChanged change)
@@ -336,7 +375,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         }
 
         if (_isDetached) return;
-        if (Outputs.Any(output => string.Equals(output.ActiveOutputPropertyName, propertyName, StringComparison.Ordinal)))
+        if (Outputs.Any(output => output.ActiveOutputPropertyNames.Contains(propertyName, StringComparer.Ordinal)))
         {
             Stop();
             ControlStatus = "An output was writing to the start/stop property; outputs stopped.";
@@ -373,7 +412,7 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         if (_isDetached || !Outputs.Contains(output)) return;
         var name = output.RunningPropertyName.Trim();
         if (name.Length == 0) { output.RunningControlStatus = string.Empty; return; }
-        foreach (var running in Outputs.Where(item => string.Equals(item.ActiveOutputPropertyName, name, StringComparison.Ordinal)).ToArray())
+        foreach (var running in Outputs.Where(item => item.ActiveOutputPropertyNames.Contains(name, StringComparer.Ordinal)).ToArray())
         {
             running.StopGeneration();
             running.Status = "Stopped: an output cannot write to a start/stop property.";
@@ -407,6 +446,8 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
     /// <param name="OffsetPropertyName">Optional numeric property bound to offset.</param>
     /// <param name="UpdateIntervalPropertyName">Optional numeric property bound to the sample interval.</param>
     /// <param name="RunningPropertyName">Optional Boolean property that controls this output.</param>
+    /// <param name="AdditionalDestinations">Additional destination property names.</param>
+    /// <param name="DestinationSettings">Optional per-destination waveform and amplitude settings.</param>
     public sealed record FunctionOutputSettings(
         string PropertyName,
         SignalWaveform Waveform,
@@ -418,7 +459,13 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         string? AmplitudePropertyName = null,
         string? OffsetPropertyName = null,
         string? UpdateIntervalPropertyName = null,
-        string? RunningPropertyName = null);
+        string? RunningPropertyName = null,
+        List<string>? AdditionalDestinations = null,
+        List<FunctionDestinationSettings>? DestinationSettings = null);
+
+    /// <summary>Stores an additional output's waveform, amplitude, and offset.</summary>
+    public sealed record FunctionDestinationSettings(bool UseChannelSettings, SignalWaveform Waveform, double Amplitude, string? AmplitudePropertyName,
+        double? Offset = null, string? OffsetPropertyName = null);
 }
 
 /// <summary>Defines the function-generator option shown by the host when adding a document item.</summary>

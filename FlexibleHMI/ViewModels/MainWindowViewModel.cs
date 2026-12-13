@@ -908,6 +908,18 @@ public partial class MainWindowViewModel : ObservableObject
             return true;
         }
 
+        foreach (var item in EnumerateTreeItems(RootItems).OfType<IDocumentItemDetached>())
+        {
+            try
+            {
+                item.OnDocumentItemReattached();
+            }
+            catch (Exception exception) when (exception is IOException or InvalidOperationException or UnauthorizedAccessException)
+            {
+                errors.Add(exception);
+            }
+        }
+
         ReportError($"Could not stop document activity: {string.Join("; ", errors.Select(error => error.Message))}");
         DropStatus = StatusMessage;
         return false;

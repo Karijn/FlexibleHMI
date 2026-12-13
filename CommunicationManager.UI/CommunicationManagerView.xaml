@@ -29,6 +29,11 @@
                                         </DockPanel>
                                         <WrapPanel Margin="0,0,0,8" VerticalAlignment="Center">
                                             <StackPanel Width="180" Margin="0,0,12,8">
+                                                <TextBlock Margin="0,0,0,4" Text="Connection name (optional)" />
+                                                <TextBox Text="{Binding ConnectionName, UpdateSourceTrigger=PropertyChanged}"
+                                                         IsEnabled="{Binding CanConfigure}" />
+                                            </StackPanel>
+                                            <StackPanel Width="180" Margin="0,0,12,8">
                                                 <TextBlock Margin="0,0,0,4" Text="Serial port" />
                                                 <ComboBox IsEditable="True" ItemsSource="{Binding PortNames}"
                                                           Text="{Binding PortName, UpdateSourceTrigger=PropertyChanged}"
@@ -42,10 +47,15 @@
                                             <Button Margin="0,18,8,8" Padding="10,5" Content="Refresh ports"
                                                     Command="{Binding RefreshPortsCommand}" IsEnabled="{Binding CanConfigure}" />
                                             <Button Margin="0,18,8,8" Padding="10,5" Content="Connect"
-                                                    Command="{Binding StartCommand}" IsEnabled="{Binding CanConfigure}" />
+                                                    Command="{Binding StartCommand}" />
                                             <Button Margin="0,18,0,8" Padding="10,5" Content="Disconnect"
-                                                    Command="{Binding StopCommand}" IsEnabled="{Binding IsRunning}" />
+                                                    Command="{Binding StopCommand}" />
                                         </WrapPanel>
+                                        <TextBlock Text="Connection control (true = connected)" Margin="0,0,0,4" />
+                                        <grouping:PropertyValueSelector Kind="Boolean" Variables="{Binding Variables}"
+                                                                        HideDirectEditor="True" LiteralValue="False"
+                                                                        PropertyName="{Binding ConnectionControlPropertyName, Mode=TwoWay}" />
+                                        <TextBlock Text="{Binding ConnectionControlStatus}" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8" />
 
                                         <ui:ComplexMessageReviewView />
 
@@ -68,16 +78,24 @@
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
                                                             <ComboBox IsEditable="True" grouping:VariableGrouping.Source="{Binding DataContext.PropertyNames, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                                      Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
+                                                                      Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsMapped}" />
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
                                                 </DataGridTemplateColumn>
                                                 <DataGridTextColumn Header="External name" Width="2*" MinWidth="120"
                                                                     Binding="{Binding ExternalName, UpdateSourceTrigger=PropertyChanged}" />
-                                                <DataGridTemplateColumn Header="Send updates" Width="Auto">
+                                                <DataGridTemplateColumn Header="Not mapped" Width="Auto">
                                                     <DataGridTemplateColumn.CellTemplate>
                                                         <DataTemplate>
                                                             <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                      IsChecked="{Binding IsNotMapped, UpdateSourceTrigger=PropertyChanged}" />
+                                                        </DataTemplate>
+                                                    </DataGridTemplateColumn.CellTemplate>
+                                                </DataGridTemplateColumn>
+                                                <DataGridTemplateColumn Header="Send updates" Width="Auto">
+                                                    <DataGridTemplateColumn.CellTemplate>
+                                                        <DataTemplate>
+                                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding IsMapped}"
                                                                       IsChecked="{Binding SendUpdates, UpdateSourceTrigger=PropertyChanged}" />
                                                         </DataTemplate>
                                                     </DataGridTemplateColumn.CellTemplate>
@@ -96,7 +114,7 @@
                                         <ItemsControl ItemsSource="{Binding Mappings}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate>
-                                                    <Expander Header="{Binding ExternalName, StringFormat=Array-to-struct mapping for {0}}" Margin="0,4">
+                                                    <Expander Header="{Binding ExternalName, StringFormat=Array-to-struct mapping for {0}}" Margin="0,4" IsEnabled="{Binding IsMapped}">
                                                         <StackPanel>
                                                             <WrapPanel>
                                                                 <Button Content="Set up from struct property" Margin="0,0,6,4" Command="{Binding DataContext.ConfigureArrayMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />

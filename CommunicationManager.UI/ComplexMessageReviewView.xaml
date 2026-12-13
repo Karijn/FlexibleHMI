@@ -10,6 +10,7 @@
                         <TextBlock FontWeight="SemiBold" Text="{Binding ExternalName, StringFormat=Review incoming message: {0}}" />
                     </Expander.Header>
                     <StackPanel Margin="8">
+                        <TextBlock Text="{Binding PropertyName, StringFormat=Property to create: {0}}" TextWrapping="Wrap" />
                         <TextBlock Text="First received value (later values are ignored until reviewed):" TextWrapping="Wrap" />
                         <TextBox Margin="0,4,0,8" Text="{Binding Json, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" MaxHeight="120" VerticalScrollBarVisibility="Auto" />
                         <TextBlock Text="Property type (e.g. Integer, Boolean, String, Integer[], Point):" />
@@ -96,6 +97,7 @@
                         <WrapPanel Margin="0,6,0,0">
                             <Button Content="Create property" Margin="0,0,8,4" Padding="8,4" Command="{Binding DataContext.AcceptComplexValueCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
                             <Button Content="Save as text" Margin="0,0,8,4" Padding="8,4" Command="{Binding DataContext.AcceptComplexValueAsTextCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                            <Button Content="Not mapped" Margin="0,0,8,4" Padding="8,4" Command="{Binding DataContext.IgnoreComplexValueCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
                             <Button Content="Ignore until reconnect" Margin="0,0,8,4" Padding="8,4" Command="{Binding DataContext.DismissComplexValueCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
                         </WrapPanel>
                     </StackPanel>

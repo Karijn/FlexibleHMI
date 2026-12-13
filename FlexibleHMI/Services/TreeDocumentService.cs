@@ -163,16 +163,6 @@ public sealed class TreeDocumentService : ITreeDocumentService
                 documentData.LoadDocumentData(data);
             }
 
-            //node = item.Kind switch
-            //{
-            //    "leaf" => new LeafItemNode() { Name = item.Name, Description = item.Description },
-            //    "singleChild" => new SingleChildItemNode() { Name = item.Name, Description = item.Description },
-            //    "collection" => new CollectionItemNode() { Name = item.Name, Description = item.Description },
-            //    "grid" => new GridItemNode() { Name = item.Name, Description = item.Description },
-            //    "Vu meter" => new VuMeterNode() { Name = item.Name, Description = item.Description },
-            //    _ => throw new InvalidDataException($"Unsupported tree item kind '{item.Kind}'.")
-            //};
-
             foreach (var child in item.Children)
             {
                 var childNode = FromDocumentItem(child, depth + 1, ref itemCount);

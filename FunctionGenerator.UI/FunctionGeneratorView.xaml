@@ -23,7 +23,7 @@
                            Text="{Binding ControlStatus}" />
             </StackPanel>
         </StackPanel>
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Outputs}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
@@ -37,33 +37,43 @@
                                             CommandParameter="{Binding}" />
                                     <TextBlock FontSize="16" FontWeight="SemiBold" Text="Waveform output" />
                                 </DockPanel>
+                                <StackPanel HorizontalAlignment="Left" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="260" /><ColumnDefinition Width="260" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="Output property" />
+                                        <TextBlock Grid.Column="1" Text="Signal / noise" />
+                                        <TextBlock Grid.Column="2" Text="Amplitude" />
+                                        <TextBlock Grid.Column="3" Text="Offset" />
+                                    </Grid>
+                                    <Grid Margin="0,3,0,0">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="260" /><ColumnDefinition Width="260" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <ComboBox Grid.Column="0" Margin="0,0,10,0" IsEditable="True" IsSynchronizedWithCurrentItem="False" grouping:VariableGrouping.Source="{Binding DataContext.AvailableProperties, RelativeSource={RelativeSource AncestorType=UserControl}}" Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
+                                        <ComboBox Grid.Column="1" Margin="0,0,10,0" ItemsSource="{Binding Waveforms}" SelectedItem="{Binding Waveform}" />
+                                        <grouping:PropertyValueSelector Grid.Column="2" Margin="0,0,10,0" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}" PropertyName="{Binding AmplitudePropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude, Mode=TwoWay}" />
+                                        <grouping:PropertyValueSelector Grid.Column="3" Margin="0,0,10,0" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}" PropertyName="{Binding OffsetPropertyName, Mode=TwoWay}" LiteralValue="{Binding Offset, Mode=TwoWay}" />
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding AdditionalDestinations}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid Margin="0,6,0,0">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="260" /><ColumnDefinition Width="260" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                    <ComboBox Grid.Column="0" Margin="0,0,10,0" IsEditable="True" IsSynchronizedWithCurrentItem="False" grouping:VariableGrouping.Source="{Binding DataContext.AvailableProperties, RelativeSource={RelativeSource AncestorType=UserControl}}" Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
+                                                    <ComboBox Grid.Column="1" Margin="0,0,10,0" ItemsSource="{Binding Waveforms}" SelectedItem="{Binding Waveform}" />
+                                                    <grouping:PropertyValueSelector Grid.Column="2" Margin="0,0,10,0" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}" PropertyName="{Binding AmplitudePropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude, Mode=TwoWay}" />
+                                                    <grouping:PropertyValueSelector Grid.Column="3" Margin="0,0,10,0" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}" PropertyName="{Binding OffsetPropertyName, Mode=TwoWay}" LiteralValue="{Binding Offset, Mode=TwoWay}" />
+                                                    <Button Grid.Column="4" Content="Remove" Padding="6,0" Command="{Binding DataContext.RemoveDestinationCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                    <Button Content="Add output property" HorizontalAlignment="Left" Margin="0,4,0,0" Command="{Binding AddDestinationCommand}" />
+                                </StackPanel>
                                 <WrapPanel>
-                                    <StackPanel Width="170" Margin="0,0,12,8">
-                                        <TextBlock Margin="0,0,0,3" Text="Output property" />
-                                        <ComboBox IsEditable="True" grouping:VariableGrouping.Source="{Binding DataContext.AvailableProperties, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                  Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
-                                    </StackPanel>
-                                    <StackPanel Width="150" Margin="0,0,12,8">
-                                        <TextBlock Margin="0,0,0,3" Text="Signal / noise" />
-                                        <ComboBox ItemsSource="{Binding Waveforms}" SelectedItem="{Binding Waveform}" />
-                                    </StackPanel>
                                     <StackPanel Width="250" Margin="0,0,12,8">
                                         <TextBlock Margin="0,0,0,3" Text="Frequency (Hz)" />
                                         <grouping:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True"
                                             Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             PropertyName="{Binding FrequencyPropertyName, Mode=TwoWay}" LiteralValue="{Binding Frequency, Mode=TwoWay}" />
-                                    </StackPanel>
-                                    <StackPanel Width="250" Margin="0,0,12,8">
-                                        <TextBlock Margin="0,0,0,3" Text="Amplitude" />
-                                        <grouping:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True"
-                                            Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            PropertyName="{Binding AmplitudePropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude, Mode=TwoWay}" />
-                                    </StackPanel>
-                                    <StackPanel Width="250" Margin="0,0,12,8">
-                                        <TextBlock Margin="0,0,0,3" Text="Offset" />
-                                        <grouping:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True"
-                                            Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                            PropertyName="{Binding OffsetPropertyName, Mode=TwoWay}" LiteralValue="{Binding Offset, Mode=TwoWay}" />
                                     </StackPanel>
                                     <StackPanel Width="250" Margin="0,0,12,8">
                                         <TextBlock Margin="0,0,0,3" Text="Update interval (ms)" />

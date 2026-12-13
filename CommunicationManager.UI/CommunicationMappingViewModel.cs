@@ -29,4 +29,12 @@ public partial class CommunicationMappingViewModel : ObservableObject
     /// <summary>Gets or sets the optional array-to-struct mapping.</summary>
     [ObservableProperty]
     private ArrayStructMappingViewModel? _arrayMapping;
+
+    /// <summary>Gets or sets whether this message is deliberately ignored.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsMapped))]
+    private bool _isNotMapped;
+
+    /// <summary>Gets whether property and outgoing settings are active.</summary>
+    public bool IsMapped => !IsNotMapped;
 }

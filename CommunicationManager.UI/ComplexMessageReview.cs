@@ -41,9 +41,10 @@ public sealed partial class ComplexMessageReview : ObservableObject
     private bool _refreshingExistingTypes;
 
     /// <summary>Creates a review and proposes a type for the received argument.</summary>
-    public ComplexMessageReview(string externalName, string json, bool isComplex, IReadOnlyList<StructTypeDefinition> existing)
+    public ComplexMessageReview(string externalName, string json, bool isComplex, IReadOnlyList<StructTypeDefinition> existing, string? propertyName = null)
     {
         ExternalName = externalName;
+        PropertyName = propertyName ?? externalName;
         Json = json;
         IsComplex = isComplex;
         _arraySuffix = isComplex ? GetArraySuffix(json) : "";
@@ -60,8 +61,10 @@ public sealed partial class ComplexMessageReview : ObservableObject
 
     /// <summary>Gets whether the argument is a JSON object or array.</summary>
     public bool IsComplex { get; }
-    /// <summary>Gets the protocol name and proposed property name.</summary>
+    /// <summary>Gets the protocol name.</summary>
     public string ExternalName { get; }
+    /// <summary>Gets the proposed property name.</summary>
+    public string PropertyName { get; }
     /// <summary>Gets the first message held for review.</summary>
     public string Json { get; }
     /// <summary>Gets whether the scalar value can also be interpreted as a Boolean.</summary>

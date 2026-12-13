@@ -241,8 +241,14 @@ public partial class MainWindow : Window
             if (node is null) continue;
 
             var root = node;
-            while (root.Parent is not null) root = root.Parent;
+            var inGrid = false;
+            for (var ancestor = node; ancestor is not null; ancestor = ancestor.Parent)
+            {
+                root = ancestor;
+                inGrid |= ancestor is IGridDropTarget or ICellDropTarget;
+            }
             if (!viewModel.RootItems.Contains(root)) continue;
+            if (inGrid && e.ClickCount < 2) return;
             viewModel.SelectedTreeItem = node;
             return;
         }

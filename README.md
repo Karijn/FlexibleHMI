@@ -12,7 +12,7 @@ Choose **View > Full screen** or press **Ctrl+E** to show the document without w
 
 ## Selecting document objects
 
-Click an object in **Main document** to select it in the document tree and show its settings in the right panel. For nested grids, the object under the pointer is selected; click an exposed part of a grid to select the grid itself. Clicking does not suppress the object's normal interaction, so a button or slider can still operate. Selection also works outside edit mode; the tree reflects it when the editing panel is shown again.
+Click an object in **Main document** to select it in the document tree and show its settings in the right panel. For grids and objects inside them, double-click instead; the object under the pointer is selected, or double-click an exposed part of a grid to select the grid itself. Clicking does not suppress the object's normal interaction, so a button or slider can still operate. Selection also works outside edit mode; the tree reflects it when the editing panel is shown again.
 
 ## Message popups
 
@@ -165,6 +165,8 @@ Example: `lineargradientangle('relative', 90, 50, 50, 100, 'Red', 0, rgb(0,0,255
 The Function Generator writes sampled Double values to named output properties. Use **Add waveform output** to configure multiple outputs, each with its own start and stop buttons. **Start all outputs** and **Stop all outputs** operate on every output. Available waveforms are Sawtooth, Sinus, Cosinus, Block, Triangle, WhiteNoise, GaussianNoise, PinkNoise, and BrownNoise.
 
 For each output, set the output variabele name, waveform, frequency, amplitude, offset, and update interval. Frequency must be greater than 0 and at most 1000 Hz; amplitude and offset must be finite; the update interval is 1-10000 ms. The generated value is `offset + amplitude * waveform`. Timing is software-based, not a real-time guarantee.
+
+Use **Add output property** to add destinations to a channel. Each destination has its own waveform, amplitude, and offset; destinations share the channel's frequency, update interval, and phase. New rows initially copy the first output's settings.
 
 The optional selectors beneath frequency, amplitude, offset, and interval bind those settings to existing Integer or Double properties. A blank selector uses the manual value; bound values are read while running. An invalid bound value stops the output and displays an error. Stop and restart to apply changes to the waveform, output variabele, or binding names; values of already-bound properties update live.
 

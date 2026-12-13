@@ -23,7 +23,8 @@ public sealed class CommunicationErrorEventArgs(string message, CommunicationCom
 /// <param name="ExternalName">The case-sensitive external message name.</param>
 /// <param name="PropertyName">The document property created or selected for the message.</param>
 /// <param name="ArrayMapping">The optional array-to-struct mapping for the route.</param>
-public sealed class CommunicationPropertyDiscoveredEventArgs(string ExternalName, string PropertyName, CommunicationArrayStructMapping? ArrayMapping = null) : EventArgs
+/// <param name="IsNotMapped">Whether the message is deliberately ignored.</param>
+public sealed class CommunicationPropertyDiscoveredEventArgs(string ExternalName, string PropertyName, CommunicationArrayStructMapping? ArrayMapping = null, bool IsNotMapped = false) : EventArgs
 {
     /// <summary>Gets the case-sensitive external message name.</summary>
     public string ExternalName { get; } = ExternalName;
@@ -32,6 +33,8 @@ public sealed class CommunicationPropertyDiscoveredEventArgs(string ExternalName
     public string PropertyName { get; } = PropertyName;
     /// <summary>Gets the optional array-to-struct mapping.</summary>
     public CommunicationArrayStructMapping? ArrayMapping { get; } = ArrayMapping;
+    /// <summary>Gets whether the message is deliberately ignored.</summary>
+    public bool IsNotMapped { get; } = IsNotMapped;
 }
 
 /// <summary>Describes an incoming value waiting for review before property creation.</summary>
@@ -59,11 +62,13 @@ public sealed record CommunicationArrayStructMapping(IReadOnlyList<Communication
 /// <param name="PropertyName">The name of the property to read or update.</param>
 /// <param name="SendUpdates">Whether property changes are sent to the serial device.</param>
 /// <param name="ArrayMapping">Optional mapping of array positions to struct fields.</param>
+/// <param name="IsNotMapped">Whether this protocol name is deliberately ignored.</param>
 public sealed record CommunicationPropertyRoute(
     string ExternalName,
     string PropertyName,
     bool SendUpdates,
-    CommunicationArrayStructMapping? ArrayMapping = null);
+    CommunicationArrayStructMapping? ArrayMapping = null,
+    bool IsNotMapped = false);
 
 /// <summary>Provides serial-port discovery and line-based communication.</summary>
 /// <remarks>Implementations raise message and error events for device activity.</remarks>

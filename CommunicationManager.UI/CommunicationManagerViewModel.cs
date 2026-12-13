@@ -66,7 +66,7 @@ public sealed partial class CommunicationMessageFilter : ObservableObject
 }
 
 /// <summary>Coordinates serial connection channels and the communication log shown in the add-in view.</summary>
-public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocumentData, IVariabeleUsageProvider
+public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocumentData, IDocumentDataChangeNotifier, IDocumentItemDetached, IVariabeleUsageProvider
 {
     private const string AllMessageTypes = "All message types";
 
@@ -74,6 +74,7 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     private readonly IVariableHandler _variableHandler;
     private readonly DirectMessageHistoryStore _historyStore;
     private bool _updatingMessageNameFilters;
+    private bool _isDetached = true;
 
     /// <summary>Creates the manager view model with factories and services shared by its channels.</summary>
     /// <param name="communicationManagerFactory">Creates an independent runtime manager for each channel.</param>
@@ -101,9 +102,15 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     public ObservableCollection<CommunicationChannelViewModel> Channels { get; } = [];
 
     /// <inheritdoc/>
-    public IEnumerable<VariabeleReference> GetPropertyReferences() =>
-        Channels.SelectMany((channel, index) => channel.Mappings.SelectMany(mapping =>
-            VariabeleReference.From((mapping.PropertyName, $"Connection {index + 1} ({channel.PortName}), mapping {mapping.ExternalName}"))));
+    public event EventHandler? DocumentDataChanged;
+
+    /// <inheritdoc/>
+    public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
+        Channels.SelectMany((channel, index) =>
+            VariabeleReference.From((channel.ConnectionControlPropertyName, $"Connection {index + 1} ({channel.PortName}), connection control"))
+                .Concat(channel.Mappings.SelectMany(mapping =>
+                    VariabeleReference.From((mapping.PropertyName, $"Connection {index + 1} ({channel.PortName}), mapping {mapping.ExternalName}"))))),
+        name => VariabeleBinding.GetRootName(_variableHandler, name));
 
     /// <summary>Gets the incoming and outgoing lines displayed in the communication log.</summary>
     public ObservableCollection<CommunicationLogEntry> Messages { get; } = [];
@@ -137,7 +144,28 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
 
     /// <summary>Adds a newly configured serial channel.</summary>
     [RelayCommand]
-    private void AddChannel() => Channels.Add(CreateChannel());
+    private void AddChannel()
+    {
+        var channel = CreateChannel();
+        Channels.Add(channel);
+        DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+        if (!_isDetached) channel.ActivateConnectionControl();
+    }
+
+    /// <inheritdoc/>
+    public void OnDocumentItemReattached()
+    {
+        if (!_isDetached) return;
+        _isDetached = false;
+        foreach (var channel in Channels) channel.ActivateConnectionControl();
+    }
+
+    /// <inheritdoc/>
+    public void OnDocumentItemDetached()
+    {
+        if (_isDetached) return;
+        StopRuntimeActivity();
+    }
 
     /// <summary>Stops, disposes, and removes the specified channel.</summary>
     /// <param name="channel">The channel to remove; null or an unowned channel is ignored.</param>
@@ -153,7 +181,10 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         {
             channel.StopRuntimeActivity();
             channel.Dispose();
+            channel.PropertyChanged -= OnChannelPropertyChanged;
+            channel.MappingsChanged -= OnChannelMappingsChanged;
             Channels.Remove(channel);
+            DocumentDataChanged?.Invoke(this, EventArgs.Empty);
         }
         catch (Exception exception) when (
             exception is IOException or InvalidOperationException or UnauthorizedAccessException)
@@ -162,8 +193,27 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         }
     }
 
-    private CommunicationChannelViewModel CreateChannel() =>
-        new(_communicationManagerFactory(), _variableHandler, _historyStore, AddMessage);
+    private CommunicationChannelViewModel CreateChannel()
+    {
+        var channel = new CommunicationChannelViewModel(_communicationManagerFactory(), _variableHandler, _historyStore, AddMessage);
+        channel.PropertyChanged += OnChannelPropertyChanged;
+        channel.MappingsChanged += OnChannelMappingsChanged;
+        return channel;
+    }
+
+    private void OnChannelPropertyChanged(object? sender, PropertyChangedEventArgs eventArgs)
+    {
+        if (eventArgs.PropertyName is nameof(CommunicationChannelViewModel.ConnectionName) or nameof(CommunicationChannelViewModel.ConnectionControlPropertyName)
+            or nameof(CommunicationChannelViewModel.PortName) or nameof(CommunicationChannelViewModel.BaudRate) &&
+            sender is CommunicationChannelViewModel channel && Channels.Contains(channel))
+            DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnChannelMappingsChanged(object? sender, EventArgs eventArgs)
+    {
+        if (sender is CommunicationChannelViewModel channel && Channels.Contains(channel))
+            DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
 
     private void AddMessage(CommunicationLogEntry entry)
     {
@@ -274,10 +324,11 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     /// <summary>Gets whether this item can accept child items; always false.</summary>
     public override bool CanAcceptChildren => false;
 
-    /// <summary>Stops and disposes every channel, reporting connection or disposal failures.</summary>
-    /// <exception cref="IOException">One or more channels could not be stopped or disposed.</exception>
+    /// <summary>Stops every channel and suspends property control.</summary>
+    /// <exception cref="IOException">One or more channels could not be stopped.</exception>
     public override void StopRuntimeActivity()
     {
+        _isDetached = true;
         var errors = new List<Exception>();
         foreach (var channel in Channels)
         {
@@ -295,25 +346,6 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         if (errors.Count > 0)
         {
             Status = $"Unable to stop all serial connections: {string.Join("; ", errors.Select(error => error.Message))}";
-            throw new IOException(Status, new AggregateException(errors));
-        }
-
-        foreach (var channel in Channels)
-        {
-            try
-            {
-                channel.Dispose();
-            }
-            catch (Exception exception) when (
-                exception is IOException or InvalidOperationException or UnauthorizedAccessException)
-            {
-                errors.Add(exception);
-            }
-        }
-
-        if (errors.Count > 0)
-        {
-            Status = $"Unable to close all serial connections: {string.Join("; ", errors.Select(error => error.Message))}";
             throw new IOException(Status, new AggregateException(errors));
         }
 
@@ -341,8 +373,11 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
                     mapping.PropertyName,
                     mapping.ExternalName,
                     mapping.SendUpdates,
-                    mapping.ArrayMapping?.ToMapping())).ToList(),
-                channel.HistoryId)).ToList(),
+                    mapping.ArrayMapping?.ToMapping(),
+                    mapping.IsNotMapped)).ToList(),
+                channel.HistoryId,
+                channel.ConnectionName,
+                channel.ConnectionControlPropertyName)).ToList(),
             IsManagerExpanded,
             IsLogExpanded));
 
@@ -397,6 +432,8 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         foreach (var existingChannel in Channels)
         {
             existingChannel.Dispose();
+            existingChannel.PropertyChanged -= OnChannelPropertyChanged;
+            existingChannel.MappingsChanged -= OnChannelMappingsChanged;
         }
 
         Channels.Clear();
@@ -405,6 +442,8 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
             var viewModel = CreateChannel();
             viewModel.PortName = channel.PortName ?? string.Empty;
             viewModel.BaudRate = channel.BaudRate;
+            viewModel.ConnectionName = channel.ConnectionName ?? string.Empty;
+            viewModel.ConnectionControlPropertyName = channel.ConnectionControlPropertyName ?? string.Empty;
             foreach (var mapping in channel.Mappings!)
             {
                 viewModel.Mappings.Add(new CommunicationMappingViewModel(
@@ -412,7 +451,8 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
                     mapping.ExternalName ?? string.Empty)
                 {
                     SendUpdates = mapping.SendUpdates,
-                    ArrayMapping = mapping.ArrayMapping is null ? null : new ArrayStructMappingViewModel(mapping.ArrayMapping.Fields, mapping.ArrayMapping.SendAsArray)
+                    ArrayMapping = mapping.ArrayMapping is null ? null : new ArrayStructMappingViewModel(mapping.ArrayMapping.Fields, mapping.ArrayMapping.SendAsArray),
+                    IsNotMapped = mapping.IsNotMapped
                 });
             }
 
@@ -420,6 +460,7 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
             viewModel.RefreshPortsCommand.Execute(null);
             viewModel.RefreshPropertiesCommand.Execute(null);
             Channels.Add(viewModel);
+            if (!_isDetached) viewModel.ActivateConnectionControl();
         }
     }
 
@@ -432,12 +473,14 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         string? PortName,
         int BaudRate,
         List<MappingSettings>? Mappings,
-        Guid? HistoryId = null);
+        Guid? HistoryId = null,
+        string? ConnectionName = null,
+        string? ConnectionControlPropertyName = null);
 
     private sealed record LegacyCommunicationSettings(
         string? PortName,
         int BaudRate,
         List<MappingSettings>? Mappings);
 
-    private sealed record MappingSettings(string? PropertyName, string? ExternalName, bool SendUpdates, CommunicationArrayStructMapping? ArrayMapping = null);
+    private sealed record MappingSettings(string? PropertyName, string? ExternalName, bool SendUpdates, CommunicationArrayStructMapping? ArrayMapping = null, bool IsNotMapped = false);
 }

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VariabeleManager.Interfaces;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 
 namespace FunctionGenerator.UI;
@@ -11,6 +12,8 @@ public partial class FunctionOutputViewModel : ObservableObject
     private readonly IVariableHandler _variableHandler;
     private readonly Func<string, bool>? _isControlProperty;
     private readonly Action<FunctionOutputViewModel>? _controlChanged;
+    private readonly Action<FunctionOutputViewModel>? _destinationsChanged;
+    private readonly HashSet<FunctionDestination> _observedDestinations = [];
     private CancellationTokenSource? _cancellationTokenSource;
     private Task? _generationTask;
 
@@ -19,18 +22,25 @@ public partial class FunctionOutputViewModel : ObservableObject
     /// <param name="propertyName">Initial destination property name.</param>
     /// <param name="isControlProperty">Optional predicate identifying properties reserved for start/stop control.</param>
     /// <param name="controlChanged">Optional callback invoked when the per-output running-property name changes.</param>
-    public FunctionOutputViewModel(IVariableHandler variableHandler, string propertyName, Func<string, bool>? isControlProperty = null, Action<FunctionOutputViewModel>? controlChanged = null)
+    /// <param name="destinationsChanged">Optional callback invoked when output destinations change.</param>
+    public FunctionOutputViewModel(IVariableHandler variableHandler, string propertyName, Func<string, bool>? isControlProperty = null, Action<FunctionOutputViewModel>? controlChanged = null, Action<FunctionOutputViewModel>? destinationsChanged = null)
     {
         _variableHandler = variableHandler;
         _isControlProperty = isControlProperty;
         _controlChanged = controlChanged;
+        _destinationsChanged = destinationsChanged;
         PropertyName = propertyName;
         Waveforms = Enum.GetValues<SignalWaveform>();
+        AdditionalDestinations.CollectionChanged += (_, _) => ObserveDestinations();
     }
 
     /// <summary>Gets the waveform values offered by the view.</summary>
     public IReadOnlyList<SignalWaveform> Waveforms { get; }
-    internal string? ActiveOutputPropertyName { get; private set; }
+
+    /// <summary>Gets additional outputs sharing this channel's frequency and sample interval.</summary>
+    public ObservableCollection<FunctionDestination> AdditionalDestinations { get; } = [];
+
+    internal IReadOnlyList<string> ActiveOutputPropertyNames { get; private set; } = [];
 
     /// <summary>Gets or sets the property receiving generated samples.</summary>
     [ObservableProperty]
@@ -89,27 +99,66 @@ public partial class FunctionOutputViewModel : ObservableObject
     private string _runningControlStatus = string.Empty;
 
     partial void OnRunningPropertyNameChanged(string value) => _controlChanged?.Invoke(this);
+    partial void OnPropertyNameChanged(string value) => _destinationsChanged?.Invoke(this);
+
+    [RelayCommand]
+    private void AddDestination() => AdditionalDestinations.Add(new FunctionDestination
+    {
+        Waveform = Waveform,
+        Amplitude = Amplitude,
+        AmplitudePropertyName = AmplitudePropertyName,
+        Offset = Offset,
+        OffsetPropertyName = OffsetPropertyName
+    });
+
+    [RelayCommand]
+    private void RemoveDestination(FunctionDestination? destination)
+    {
+        if (destination is not null) AdditionalDestinations.Remove(destination);
+    }
+
+    private void ObserveDestinations()
+    {
+        foreach (var destination in _observedDestinations.Except(AdditionalDestinations).ToArray())
+        {
+            destination.PropertyChanged -= DestinationChanged;
+            _observedDestinations.Remove(destination);
+        }
+        foreach (var destination in AdditionalDestinations.Where(item => _observedDestinations.Add(item)))
+            destination.PropertyChanged += DestinationChanged;
+        _destinationsChanged?.Invoke(this);
+    }
+
+    private void DestinationChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => _destinationsChanged?.Invoke(this);
 
     [RelayCommand(CanExecute = nameof(CanStart))]
     private async Task StartAsync()
     {
-        if (string.IsNullOrWhiteSpace(PropertyName) ||
+        if (string.IsNullOrWhiteSpace(PropertyName) || AdditionalDestinations.Any(destination => string.IsNullOrWhiteSpace(destination.PropertyName)) ||
             !TryGetInputValue(FrequencyPropertyName, Frequency, out var initialFrequency) || initialFrequency is <= 0 or > 1000 ||
             !TryGetInputValue(AmplitudePropertyName, Amplitude, out _) ||
             !TryGetInputValue(OffsetPropertyName, Offset, out _) ||
-            !TryGetIntervalValue(UpdateIntervalPropertyName, UpdateIntervalMilliseconds, out _))
+            !TryGetIntervalValue(UpdateIntervalPropertyName, UpdateIntervalMilliseconds, out _) ||
+            AdditionalDestinations.Any(destination =>
+                !Enum.IsDefined(destination.Waveform) || !TryGetInputValue(destination.AmplitudePropertyName, destination.Amplitude, out _) ||
+                !TryGetInputValue(destination.OffsetPropertyName, destination.Offset, out _)))
         {
-            Status = "Set a property name, frequency above 0 and up to 1000 Hz, finite amplitude/offset, and 1-10000 ms update interval.";
+            Status = "Set each output property name, frequency above 0 and up to 1000 Hz, finite amplitude/offset, and 1-10000 ms update interval.";
             return;
         }
 
-        var propertyName = PropertyName.Trim();
-        if (_isControlProperty?.Invoke(propertyName) == true || string.Equals(propertyName, RunningPropertyName.Trim(), StringComparison.Ordinal))
+        var propertyNames = new[] { PropertyName.Trim() }.Concat(AdditionalDestinations.Select(destination => destination.PropertyName.Trim())).ToArray();
+        if (propertyNames.Distinct(StringComparer.Ordinal).Count() != propertyNames.Length)
+        {
+            Status = "Output properties must be distinct.";
+            return;
+        }
+        if (propertyNames.Any(name => _isControlProperty?.Invoke(name) == true || string.Equals(name, RunningPropertyName.Trim(), StringComparison.Ordinal)))
         {
             Status = "The output property must differ from all start/stop properties.";
             return;
         }
-        ActiveOutputPropertyName = propertyName;
+        ActiveOutputPropertyNames = propertyNames;
         var frequencyPropertyName = FrequencyPropertyName.Trim();
         var amplitudePropertyName = AmplitudePropertyName.Trim();
         var offsetPropertyName = OffsetPropertyName.Trim();
@@ -119,8 +168,11 @@ public partial class FunctionOutputViewModel : ObservableObject
         var fallbackOffset = Offset;
         var fallbackUpdateIntervalMilliseconds = UpdateIntervalMilliseconds;
         var waveform = Waveform;
-        var isFieldOutput = !_variableHandler.GetVariableNames().Contains(propertyName, StringComparer.Ordinal) &&
-            (VariabeleBinding.TryGet<double>(_variableHandler, propertyName, out _) || VariabeleBinding.TryGet<int>(_variableHandler, propertyName, out _));
+        var destinations = propertyNames.Select(name => (Name: name, IsField: !_variableHandler.GetVariableNames().Contains(name, StringComparer.Ordinal) &&
+            (VariabeleBinding.TryGet<double>(_variableHandler, name, out _) || VariabeleBinding.TryGet<int>(_variableHandler, name, out _)))).ToArray();
+        var outputSettings = AdditionalDestinations.Select(destination => new ActiveDestinationSettings(
+            destination.Waveform, destination.Amplitude, destination.AmplitudePropertyName.Trim(),
+            destination.Offset, destination.OffsetPropertyName.Trim(), new SignalNoiseGenerator())).ToArray();
         var cancellationTokenSource = new CancellationTokenSource();
         _cancellationTokenSource = cancellationTokenSource;
         IsRunning = true;
@@ -153,26 +205,17 @@ public partial class FunctionOutputViewModel : ObservableObject
 
                     var phase = stopwatch.Elapsed.TotalSeconds * frequency;
                     var sample = SignalGenerator.Generate(waveform, phase, amplitude, offset, noiseGenerator);
-                    if (isFieldOutput)
+                    WriteSample(destinations[0].Name, destinations[0].IsField, sample);
+                    for (int i = 0; i < outputSettings.Length; i++)
                     {
-                        if (_variableHandler.GetVariableNames().Contains(propertyName, StringComparer.Ordinal))
-                            throw new InvalidOperationException("The output field is shadowed by a top-level property.");
-                        if (VariabeleBinding.TryGet<double>(_variableHandler, propertyName, out _))
-                        {
-                            if (!VariabeleBinding.TrySet(_variableHandler, propertyName, sample)) throw new InvalidOperationException("The output field is no longer available.");
-                        }
-                        else if (VariabeleBinding.TryGet<int>(_variableHandler, propertyName, out _))
-                        {
-                            if (!double.IsFinite(sample) || Math.Round(sample) < int.MinValue || Math.Round(sample) > int.MaxValue)
-                                throw new InvalidOperationException("The generated value is outside the Integer range.");
-                            if (!VariabeleBinding.TrySet(_variableHandler, propertyName, (int)Math.Round(sample))) throw new InvalidOperationException("The output field is no longer available.");
-                        }
-                        else throw new InvalidOperationException("The output field is missing or is not numeric.");
+                        var settings = outputSettings[i];
+                        if (!TryGetInputValue(settings.AmplitudePropertyName, settings.Amplitude, out var outputAmplitude))
+                            throw new InvalidOperationException($"The amplitude for output '{destinations[i + 1].Name}' must be a finite numeric value.");
+                        if (!TryGetInputValue(settings.OffsetPropertyName, settings.Offset, out var outputOffset))
+                            throw new InvalidOperationException($"The offset for output '{destinations[i + 1].Name}' must be a finite numeric value.");
+                        var outputSample = SignalGenerator.Generate(settings.Waveform, phase, outputAmplitude, outputOffset, settings.NoiseGenerator);
+                        WriteSample(destinations[i + 1].Name, destinations[i + 1].IsField, outputSample);
                     }
-                    else if (!_variableHandler.GetVariableNames().Contains(propertyName, StringComparer.Ordinal) && propertyName.Contains('.') &&
-                        _variableHandler.GetVariableNames().Any(name => propertyName.StartsWith(name + ".", StringComparison.Ordinal) && _variableHandler.TryGet<StructValue>(name, out _)))
-                        throw new InvalidOperationException("The output field is missing or is not numeric.");
-                    else _variableHandler.Set(propertyName, sample);
                 }
             });
             _generationTask = generationTask;
@@ -198,7 +241,7 @@ public partial class FunctionOutputViewModel : ObservableObject
             if (ReferenceEquals(_cancellationTokenSource, cancellationTokenSource))
             {
                 _cancellationTokenSource = null;
-                ActiveOutputPropertyName = null;
+                ActiveOutputPropertyNames = [];
                 IsRunning = false;
                 if (Status.StartsWith("Running", StringComparison.Ordinal))
                 {
@@ -253,7 +296,7 @@ public partial class FunctionOutputViewModel : ObservableObject
             {
                 _cancellationTokenSource = null;
                 _generationTask = null;
-                ActiveOutputPropertyName = null;
+                ActiveOutputPropertyNames = [];
                 IsRunning = false;
                 if (Status.StartsWith("Running", StringComparison.Ordinal)) Status = "Stopped";
                 NotifyCommands();
@@ -265,22 +308,63 @@ public partial class FunctionOutputViewModel : ObservableObject
     /// <param name="variableHandler">Handler for the copied output.</param>
     /// <param name="isControlProperty">Optional predicate identifying reserved control properties.</param>
     /// <param name="controlChanged">Optional callback for changes to the running-property binding.</param>
+    /// <param name="destinationsChanged">Optional callback for changes to the destinations.</param>
     /// <returns>A stopped output with the same waveform and bound-input settings.</returns>
-    public FunctionOutputViewModel Copy(IVariableHandler variableHandler, Func<string, bool>? isControlProperty = null, Action<FunctionOutputViewModel>? controlChanged = null) => new(variableHandler, PropertyName, isControlProperty, controlChanged)
+    public FunctionOutputViewModel Copy(IVariableHandler variableHandler, Func<string, bool>? isControlProperty = null, Action<FunctionOutputViewModel>? controlChanged = null, Action<FunctionOutputViewModel>? destinationsChanged = null)
     {
-        RunningPropertyName = RunningPropertyName,
-        Waveform = Waveform,
-        Frequency = Frequency,
-        FrequencyPropertyName = FrequencyPropertyName,
-        Amplitude = Amplitude,
-        AmplitudePropertyName = AmplitudePropertyName,
-        Offset = Offset,
-        OffsetPropertyName = OffsetPropertyName,
-        UpdateIntervalMilliseconds = UpdateIntervalMilliseconds,
-        UpdateIntervalPropertyName = UpdateIntervalPropertyName
-    };
+        var copy = new FunctionOutputViewModel(variableHandler, PropertyName, isControlProperty, controlChanged, destinationsChanged)
+        {
+            RunningPropertyName = RunningPropertyName,
+            Waveform = Waveform,
+            Frequency = Frequency,
+            FrequencyPropertyName = FrequencyPropertyName,
+            Amplitude = Amplitude,
+            AmplitudePropertyName = AmplitudePropertyName,
+            Offset = Offset,
+            OffsetPropertyName = OffsetPropertyName,
+            UpdateIntervalMilliseconds = UpdateIntervalMilliseconds,
+            UpdateIntervalPropertyName = UpdateIntervalPropertyName
+        };
+        foreach (var destination in AdditionalDestinations)
+            copy.AdditionalDestinations.Add(new FunctionDestination(destination.PropertyName)
+            {
+                Waveform = destination.Waveform,
+                Amplitude = destination.Amplitude,
+                AmplitudePropertyName = destination.AmplitudePropertyName,
+                Offset = destination.Offset,
+                OffsetPropertyName = destination.OffsetPropertyName
+            });
+        return copy;
+    }
+
+    private sealed record ActiveDestinationSettings(SignalWaveform Waveform, double Amplitude,
+        string AmplitudePropertyName, double Offset, string OffsetPropertyName, SignalNoiseGenerator NoiseGenerator);
 
     private bool CanStart() => !IsRunning;
+
+    private void WriteSample(string propertyName, bool isFieldOutput, double sample)
+    {
+        if (isFieldOutput)
+        {
+            if (_variableHandler.GetVariableNames().Contains(propertyName, StringComparer.Ordinal))
+                throw new InvalidOperationException($"The output field '{propertyName}' is shadowed by a top-level property.");
+            if (VariabeleBinding.TryGet<double>(_variableHandler, propertyName, out _))
+            {
+                if (!VariabeleBinding.TrySet(_variableHandler, propertyName, sample)) throw new InvalidOperationException($"The output field '{propertyName}' is no longer available.");
+            }
+            else if (VariabeleBinding.TryGet<int>(_variableHandler, propertyName, out _))
+            {
+                if (!double.IsFinite(sample) || Math.Round(sample) < int.MinValue || Math.Round(sample) > int.MaxValue)
+                    throw new InvalidOperationException($"The generated value for '{propertyName}' is outside the Integer range.");
+                if (!VariabeleBinding.TrySet(_variableHandler, propertyName, (int)Math.Round(sample))) throw new InvalidOperationException($"The output field '{propertyName}' is no longer available.");
+            }
+            else throw new InvalidOperationException($"The output field '{propertyName}' is missing or is not numeric.");
+        }
+        else if (!_variableHandler.GetVariableNames().Contains(propertyName, StringComparer.Ordinal) && propertyName.Contains('.') &&
+            _variableHandler.GetVariableNames().Any(name => propertyName.StartsWith(name + ".", StringComparison.Ordinal) && _variableHandler.TryGet<StructValue>(name, out _)))
+            throw new InvalidOperationException($"The output field '{propertyName}' is missing or is not numeric.");
+        else _variableHandler.Set(propertyName, sample);
+    }
 
     private bool TryGetIntervalValue(string propertyName, int fallbackValue, out int value)
     {

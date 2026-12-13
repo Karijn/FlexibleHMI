@@ -170,6 +170,11 @@ internal static class CommunicationChecks
         CheckMultipleDirectMessageChannels();
         CheckDirectionalFilters();
         CheckLiveMappingEdits();
+        CommunicationConnectionNameChecks.Run();
+        CommunicationConnectionControlChecks.Run();
+        CommunicationShutdownRecoveryChecks.Run();
+        CommunicationMappingPersistenceChecks.Run();
+        CommunicationNotMappedChecks.Run();
         window.Close();
         manager.StopRuntimeActivity();
     }
