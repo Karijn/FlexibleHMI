@@ -175,6 +175,12 @@ internal static class CommunicationChecks
         CommunicationShutdownRecoveryChecks.Run();
         CommunicationMappingPersistenceChecks.Run();
         CommunicationNotMappedChecks.Run();
+        MqttPersistenceChecks.Run();
+        MqttConnectionChecks.Run();
+        MqttConnectionControlChecks.Run();
+        MqttRuntimeChecks.Run();
+        MqttAuthenticationChecks.Run();
+        MqttPayloadMappingChecks.Run();
         window.Close();
         manager.StopRuntimeActivity();
     }
@@ -245,6 +251,7 @@ internal static class CommunicationChecks
         ((IInvokeProvider)new ButtonAutomationPeer(add).GetPattern(PatternInterface.Invoke)!).Invoke();
         Pump();
         var added = channel.Mappings.Last();
+        Check(added.PropertyName == string.Empty && added.ExternalName == "First" && !added.IsNotMapped, "new mapping starts without a selected property and retains the external name default");
         added.PropertyName = "First";
         added.ExternalName = "newAlias";
         added.SendUpdates = true;

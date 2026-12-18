@@ -396,6 +396,12 @@ internal sealed class ExpressionParser
 
         var lowerName = name.ToLowerInvariant();
 
+        if (lowerName is "vec2" or "vec3" or "vadd" or "vsub" or "vscale" or "vdot" or "vcross" or "vmagnitude" or "vnormalize" or "vdistance")
+            return VectorFunctions.Evaluate(lowerName, arguments);
+
+        if (lowerName is "matrix" or "midentity" or "madd" or "msub" or "mscale" or "mmul" or "mtranspose" or "mdeterminant" or "mdet" or "minverse" or "mtransform" or "mrows" or "mcols" or "matrixfromjson")
+            return MatrixFunctions.Evaluate(lowerName, arguments);
+
         if (lowerName is "solidbrush" or "lineargradient" or "lineargradientangle" or "radialgradient")
             return GradientFunctions.Evaluate(lowerName, arguments);
 
@@ -895,6 +901,11 @@ internal sealed class ExpressionParser
         if (_variables.TryGet<System.Windows.Media.Brush>(name, out var brush) && brush is not null)
         {
             return ExpressionValue.FromBrush(brush);
+        }
+
+        if (_variables.TryGet<MatrixValue>(name, out var matrix) && matrix is not null)
+        {
+            return MatrixFunctions.ToExpression(matrix);
         }
 
         if (_variables.TryGet<StructValue>(name, out var topLevelStructure) && topLevelStructure is not null)

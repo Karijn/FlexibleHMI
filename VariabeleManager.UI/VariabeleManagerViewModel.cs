@@ -120,7 +120,7 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
     }
 
     /// <summary>Gets the property types offered by the editor.</summary>
-    public ObservableCollection<string> PropertyTypes { get; } = ["Integer", "Double", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Brush", "Struct", "Array"];
+    public ObservableCollection<string> PropertyTypes { get; } = ["Integer", "Double", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Brush", "Struct", "Array", "Matrix"];
 
     /// <summary>Gets the brush value editor.</summary>
     public BrushEditorViewModel BrushEditor { get; } = new();
@@ -246,6 +246,8 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
 
     /// <summary>Gets whether an existing struct type is selected for editing.</summary>
     public bool IsEditingStructType => SelectedStructTypeDefinition is not null;
+    public bool CanEditStructType => SelectedStructTypeDefinition is null || !StructTypeRegistry.IsBuiltIn(SelectedStructTypeDefinition.Name);
+    public bool CanDeleteStructType => IsEditingStructType && CanEditStructType;
 
     [RelayCommand]
     private void NewProperty()
@@ -339,6 +341,11 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
             ValueInput = ColorValue.Format(System.Drawing.Color.FromArgb(ColorInput.A, ColorInput.R, ColorInput.G, ColorInput.B));
         }
 
+        if (value == "Matrix")
+        {
+            ValueInput = "{\"Rows\":2,\"Columns\":2,\"Values\":[0,0,0,0]}";
+        }
+
         if (value == "Array")
         {
             SelectedArrayElementType = ArrayElementTypes.FirstOrDefault() ?? "Integer";
@@ -349,6 +356,8 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
     partial void OnSelectedStructTypeDefinitionChanged(StructTypeDefinition? value)
     {
         OnPropertyChanged(nameof(IsEditingStructType));
+        OnPropertyChanged(nameof(CanEditStructType));
+        OnPropertyChanged(nameof(CanDeleteStructType));
         if (value is null)
         {
             return;
@@ -604,6 +613,17 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
                     ErrorMessage = $"Enter a valid JSON value for '{SelectedStructType}': {exception.Message}";
                     break;
                 }
+            case "Matrix":
+                try
+                {
+                    value = MatrixValue.Parse(ValueInput);
+                    return true;
+                }
+                catch (FormatException exception)
+                {
+                    ErrorMessage = $"Enter a valid matrix JSON value: {exception.Message}";
+                    break;
+                }
             case "Array" when !string.IsNullOrWhiteSpace(SelectedArrayElementType):
                 try
                 {
@@ -659,6 +679,10 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
             else if (_variableHandler.TryGet<System.Windows.Media.Brush>(name, out var brush) && brush is not null)
             {
                 Properties.Add(new NameValue { Name = name, Type = "Brush", Value = brush });
+            }
+            else if (_variableHandler.TryGet<MatrixValue>(name, out var matrix) && matrix is not null)
+            {
+                Properties.Add(new NameValue { Name = name, Type = "Matrix", Value = matrix });
             }
             else if (_variableHandler.TryGet<StructValue>(name, out var structure) && structure is not null)
             {
@@ -722,6 +746,7 @@ public partial class VariabeleManagerViewModel : TreeItemNode, ITreeItemDocument
             TimeSpan => "TimeSpan",
             System.Drawing.Color => "Color",
             System.Windows.Media.Brush => "Brush",
+            MatrixValue => "Matrix",
             StructValue => "Struct",
             ArrayValue => "Array",
             _ => string.Empty

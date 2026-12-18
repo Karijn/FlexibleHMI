@@ -42,8 +42,17 @@ Properties are named values shared by the calculator, function generator, commun
 | Brush | A solid, linear, or radial brush with editable gradient stops. |
 | Struct | A value of a named struct type, entered as a JSON object. |
 | Array | A typed array entered as a JSON array, for example `[1, 2, 3]`. |
+| Matrix | Positive dimensions and a flat row-major array of finite Double values. |
 
 The variabele editor parses scalar numeric and date/time input using the current culture. Color values inside JSON objects or arrays are JSON strings, for example `["Red", "#80FF0000"]`.
+
+### Color picker control
+
+Add a **Color picker** from the Controls list to select a color in the document. Its value can be direct or bound to a Color or solid Brush variable, including compatible struct fields. Changes flow in both directions. A solid brush retains its other settings when its color changes. Gradient and other non-solid brushes are not edited as colors; the control reports the unsupported value without replacing it. Configure gradients in Variable Manager instead.
+
+Variable Manager includes built-in `Vector2` (`X`, `Y`) and `Vector3` (`X`, `Y`, `Z`) struct types. Their fields are Double values; these definitions cannot be edited or removed. It also supports top-level Matrix properties using `{"Rows":2,"Columns":2,"Values":[1,2,3,4]}`; dimensions are positive, values are finite and row-major, and a matrix is limited to 1,000,000 elements. Matrices are not struct fields or array elements.
+
+The **Point viewers** controls display multiple live collections as 2D or 3D points. Bind each set to `Vector2[]`/`Vector3[]` or a two-/three-column Matrix, or enter direct JSON. Sets can render as points, polylines, or closed filled planes and have independent names, colors, point sizes, and line widths. Wheel zooms; left/middle drag pans and right drag rotates in 2D; left/right drag orbits and middle drag pans in 3D. Zoom, view point, rotation/yaw/pitch/roll, and axis visibility can be bound to variables. Double-click or use **Fit** to center all sets. **Reset** restores the direct camera values.
 
 ### Structs and arrays
 
@@ -90,6 +99,14 @@ Example: `clamp(Temperature * 1.8 + 32, -40, 212)`.
 | `indexof(text,search)` | Zero-based index, or `-1` if not found. |
 
 Example: `concat('Temperature: ', string(Temperature))` with String output.
+
+### Vector functions
+
+Use `vec2(x,y)` and `vec3(x,y,z)` to create vectors. `vadd(a,b)` and `vsub(a,b)` perform component-wise arithmetic; `vscale(v,s)` scales a vector; `vdot(a,b)`, `vmagnitude(v)`, and `vdistance(a,b)` return numbers; `vcross(a,b)` works with 3D vectors; and `vnormalize(v)` returns a unit vector. Inputs can be `Vector2`/`Vector3` properties, JSON arrays, or JSON objects with `X`/`Y` and optionally `Z`. Store vector JSON in a pre-created `Vector2` or `Vector3` Struct output.
+
+### Matrix functions
+
+Use `matrix(rows,columns,values...)` or `matrix(rows,columns,jsonarray(...))` to construct a row-major matrix, and `matrixfromjson(text)` to parse its canonical object. `midentity(n)` creates an identity matrix; `madd(a,b)`, `msub(a,b)`, and `mscale(matrix,scalar)` perform arithmetic; `mmul(a,b)` multiplies matrices; `mtranspose(matrix)` transposes one; `mdeterminant(matrix)` (or `mdet`) returns its determinant; and `minverse(matrix)` returns its inverse. `mtransform(matrix,vector)` accepts a numeric array or an `X`/`Y`[/`Z`] object. `mrows(matrix)` and `mcols(matrix)` return dimensions. Matrix arguments can be Matrix properties or canonical matrix JSON. Select **Matrix** output to store the result as a Matrix variable.
 
 ### DateTime and TimeSpan functions
 

@@ -5,140 +5,162 @@
              MinWidth="500">
     <ScrollViewer Margin="12" VerticalScrollBarVisibility="Auto">
         <StackPanel Margin="8">
-                    <DockPanel Margin="0,0,0,8">
-                        <Button DockPanel.Dock="Right" Padding="10,5" Content="Add serial connection"
+            <DockPanel Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right" Padding="10,5" Content="Add serial connection"
                                 Command="{Binding AddChannelCommand}" />
-                        <TextBlock VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold"
+                <TextBlock VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold"
                                    Text="Serial connections" />
-                    </DockPanel>
-                    <TextBlock Margin="0,0,0,8" TextWrapping="Wrap"
+            </DockPanel>
+            <TextBlock Margin="0,0,0,8" TextWrapping="Wrap"
                                Text="Each connection has its own port and property mappings. Incoming !external-name:value messages update the mapped property; Send updates transmits changes using the same format. Struct properties and typed arrays are exchanged as schema-validated JSON. Map a struct to send it when a matching member property changes; use qualified names such as Device.Temperature when a member name is ambiguous." />
 
-                    <ItemsControl ItemsSource="{Binding Channels}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Margin="0,0,0,12" Padding="10" BorderBrush="#808080"
+            <ItemsControl ItemsSource="{Binding Channels}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Margin="0,0,0,12" Padding="10" BorderBrush="#808080"
                                         BorderThickness="1" CornerRadius="3">
-                                    <StackPanel>
-                                        <DockPanel Margin="0,0,0,8">
-                                            <Button DockPanel.Dock="Right" Padding="8,4" Content="Remove connection"
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,8">
+                                    <Button DockPanel.Dock="Right" Padding="8,4" Content="Remove connection"
                                                     Command="{Binding DataContext.RemoveChannelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                     CommandParameter="{Binding}" />
-                                            <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
+                                    <TextBlock VerticalAlignment="Center" FontWeight="SemiBold"
                                                        Text="Serial connection" />
-                                        </DockPanel>
-                                        <WrapPanel Margin="0,0,0,8" VerticalAlignment="Center">
-                                            <StackPanel Width="180" Margin="0,0,12,8">
-                                                <TextBlock Margin="0,0,0,4" Text="Connection name (optional)" />
-                                                <TextBox Text="{Binding ConnectionName, UpdateSourceTrigger=PropertyChanged}"
+                                </DockPanel>
+                                <WrapPanel Margin="0,0,0,8" VerticalAlignment="Center">
+                                    <StackPanel Width="180" Margin="0,0,12,8">
+                                        <TextBlock Margin="0,0,0,4" Text="Connection name (optional)" />
+                                        <TextBox Text="{Binding ConnectionName, UpdateSourceTrigger=PropertyChanged}"
                                                          IsEnabled="{Binding CanConfigure}" />
-                                            </StackPanel>
-                                            <StackPanel Width="180" Margin="0,0,12,8">
-                                                <TextBlock Margin="0,0,0,4" Text="Serial port" />
-                                                <ComboBox IsEditable="True" ItemsSource="{Binding PortNames}"
+                                    </StackPanel>
+                                    <StackPanel Width="180" Margin="0,0,12,8">
+                                        <TextBlock Margin="0,0,0,4" Text="Serial port" />
+                                        <ComboBox IsEditable="True" ItemsSource="{Binding PortNames}"
                                                           Text="{Binding PortName, UpdateSourceTrigger=PropertyChanged}"
                                                           IsEnabled="{Binding CanConfigure}" />
-                                            </StackPanel>
-                                            <StackPanel Width="120" Margin="0,0,12,8">
-                                                <TextBlock Margin="0,0,0,4" Text="Baud rate" />
-                                                <ComboBox ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}"
+                                    </StackPanel>
+                                    <StackPanel Width="120" Margin="0,0,12,8">
+                                        <TextBlock Margin="0,0,0,4" Text="Baud rate" />
+                                        <ComboBox ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}"
                                                           IsEnabled="{Binding CanConfigure}" />
-                                            </StackPanel>
-                                            <Button Margin="0,18,8,8" Padding="10,5" Content="Refresh ports"
+                                    </StackPanel>
+                                    <Button Margin="0,18,8,8" Padding="10,5" Content="Refresh ports"
                                                     Command="{Binding RefreshPortsCommand}" IsEnabled="{Binding CanConfigure}" />
-                                            <Button Margin="0,18,8,8" Padding="10,5" Content="Connect"
-                                                    Command="{Binding StartCommand}" />
-                                            <Button Margin="0,18,0,8" Padding="10,5" Content="Disconnect"
-                                                    Command="{Binding StopCommand}" />
-                                        </WrapPanel>
+                                    <StackPanel Margin="0,0,12,8">
                                         <TextBlock Text="Connection control (true = connected)" Margin="0,0,0,4" />
                                         <grouping:PropertyValueSelector Kind="Boolean" Variables="{Binding Variables}"
                                                                         HideDirectEditor="True" LiteralValue="False"
                                                                         PropertyName="{Binding ConnectionControlPropertyName, Mode=TwoWay}" />
-                                        <TextBlock Text="{Binding ConnectionControlStatus}" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8" />
+                                    </StackPanel>
+                                    <CheckBox Margin="0,22,8,0" Content="Connected" IsChecked="{Binding DirectConnected, Mode=TwoWay}">
+                                        <CheckBox.Style>
+                                            <Style TargetType="CheckBox">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsManualConnectionControl}" Value="True">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </CheckBox.Style>
+                                    </CheckBox>
+                                </WrapPanel>
+                                <TextBlock Text="{Binding ConnectionControlStatus}" Foreground="Firebrick" TextWrapping="Wrap" Margin="0,0,0,8" />
 
-                                        <ui:ComplexMessageReviewView />
+                                <ui:ComplexMessageReviewView />
 
-                                        <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="Properties for this connection" />
-                                        <WrapPanel Margin="0,0,0,8">
-                                            <Button Padding="10,5" Content="Add mapping" Command="{Binding AddMappingCommand}" />
-                                            <Button Margin="8,0,0,0" Padding="10,5" Content="Refresh properties"
+                                <TextBlock Margin="0,0,0,6" FontWeight="SemiBold" Text="Properties for this connection" />
+                                <WrapPanel Margin="0,0,0,8">
+                                    <Button Padding="10,5" Content="Add mapping" Command="{Binding AddMappingCommand}" />
+                                    <Button Margin="8,0,0,0" Padding="10,5" Content="Refresh properties"
                                                     Command="{Binding RefreshPropertiesCommand}" />
-                                            <Button Margin="8,0,0,0" Padding="10,5" Content="Apply mappings"
+                                    <Button Margin="8,0,0,0" Padding="10,5" Content="Apply mappings"
                                                     Command="{Binding ApplyMappingsCommand}" />
-                                        </WrapPanel>
-                                        <TextBlock Margin="0,0,0,6" TextWrapping="Wrap" Text="While connected, mapping edits are drafts until you select Apply mappings. The displayed list is also used on the next connection." />
-                                        <DataGrid ItemsSource="{Binding Mappings}"
+                                </WrapPanel>
+                                <TextBlock Margin="0,0,0,6" TextWrapping="Wrap" Text="While connected, mapping edits are drafts until you select Apply mappings. The displayed list is also used on the next connection." />
+                                <DataGrid ItemsSource="{Binding Mappings}"
                                                   AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                                                   CanUserResizeRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal"
                                                   MinHeight="80" MaxHeight="240" HorizontalScrollBarVisibility="Auto"
                                                   VerticalScrollBarVisibility="Auto">
-                                            <DataGrid.Columns>
-                                                <DataGridTemplateColumn Header="Property" Width="2*" MinWidth="130">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <ComboBox IsEditable="True" grouping:VariableGrouping.Source="{Binding DataContext.PropertyNames, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    <DataGrid.Columns>
+                                        <DataGridTemplateColumn Header="Property" Width="2*" MinWidth="130">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <ComboBox IsEditable="True" IsSynchronizedWithCurrentItem="False" grouping:VariableGrouping.Source="{Binding DataContext.PropertyNames, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                                       Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsMapped}" />
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTextColumn Header="External name" Width="2*" MinWidth="120"
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTextColumn Header="External name" Width="2*" MinWidth="120"
                                                                     Binding="{Binding ExternalName, UpdateSourceTrigger=PropertyChanged}" />
-                                                <DataGridTemplateColumn Header="Not mapped" Width="Auto">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
+                                        <DataGridTemplateColumn Header="Not mapped" Width="Auto">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center"
                                                                       IsChecked="{Binding IsNotMapped, UpdateSourceTrigger=PropertyChanged}" />
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTemplateColumn Header="Send updates" Width="Auto">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding IsMapped}"
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="Send updates" Width="Auto">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <CheckBox HorizontalAlignment="Center" VerticalAlignment="Center" IsEnabled="{Binding IsMapped}"
                                                                       IsChecked="{Binding SendUpdates, UpdateSourceTrigger=PropertyChanged}" />
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                                <DataGridTemplateColumn Header="" Width="Auto">
-                                                    <DataGridTemplateColumn.CellTemplate>
-                                                        <DataTemplate>
-                                                            <Button Padding="8,3" Content="Remove"
+                                                </DataTemplate>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                        <DataGridTemplateColumn Header="" Width="Auto">
+                                            <DataGridTemplateColumn.CellTemplate>
+                                                <DataTemplate>
+                                                    <Button Padding="8,3" Content="Remove"
                                                                     Command="{Binding DataContext.RemoveMappingCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                                     CommandParameter="{Binding}" />
-                                                        </DataTemplate>
-                                                    </DataGridTemplateColumn.CellTemplate>
-                                                </DataGridTemplateColumn>
-                                            </DataGrid.Columns>
-                                        </DataGrid>
-                                        <ItemsControl ItemsSource="{Binding Mappings}">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <Expander Header="{Binding ExternalName, StringFormat=Array-to-struct mapping for {0}}" Margin="0,4" IsEnabled="{Binding IsMapped}">
-                                                        <StackPanel>
-                                                            <WrapPanel>
-                                                                <Button Content="Set up from struct property" Margin="0,0,6,4" Command="{Binding DataContext.ConfigureArrayMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
-                                                                <Button Content="Remove array mapping" Margin="0,0,6,4" Command="{Binding DataContext.RemoveArrayMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
-                                                            </WrapPanel>
-                                                            <ui:ArrayStructMappingView DataContext="{Binding ArrayMapping}" />
-                                                        </StackPanel>
-                                                    </Expander>
                                                 </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
+                                            </DataGridTemplateColumn.CellTemplate>
+                                        </DataGridTemplateColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <ItemsControl ItemsSource="{Binding Mappings}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Expander Header="{Binding ExternalName, StringFormat=Array-to-struct mapping for {0}}" Margin="0,4" IsEnabled="{Binding IsMapped}">
+                                                <StackPanel>
+                                                    <WrapPanel>
+                                                        <Button Content="Set up from struct property" Margin="0,0,6,4" Command="{Binding DataContext.ConfigureArrayMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                        <Button Content="Remove array mapping" Margin="0,0,6,4" Command="{Binding DataContext.RemoveArrayMappingCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}" />
+                                                    </WrapPanel>
+                                                    <ui:ArrayStructMappingView DataContext="{Binding ArrayMapping}" />
+                                                </StackPanel>
+                                            </Expander>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
 
-                                        <TextBlock Margin="0,4,0,4" FontWeight="SemiBold" Text="Send direct message" />
-                                        <ui:DirectMessageView />
-                                        <TextBlock Margin="0,6,0,0" Foreground="Firebrick" TextWrapping="Wrap"
+                                <TextBlock Margin="0,4,0,4" FontWeight="SemiBold" Text="Send direct message" />
+                                <ui:DirectMessageView />
+                                <TextBlock Margin="0,6,0,0" Foreground="Firebrick" TextWrapping="Wrap"
                                                    Text="{Binding Status}" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
 
-                    <TextBlock Margin="0,8,0,0" Foreground="Firebrick" TextWrapping="Wrap"
+            <DockPanel Margin="0,8,0,8">
+                <Button DockPanel.Dock="Right" Padding="10,5" Content="Add MQTT connection" Command="{Binding AddMqttConnectionCommand}" />
+                <TextBlock VerticalAlignment="Center" FontSize="16" FontWeight="SemiBold" Text="MQTT connections" />
+            </DockPanel>
+            <ItemsControl ItemsSource="{Binding MqttConnections}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <ui:MqttConnectionView />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Margin="0,8,0,0" Foreground="Firebrick" TextWrapping="Wrap"
                                Text="{Binding Status}" />
-                    </StackPanel>
-                </ScrollViewer>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>

@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" role="img" aria-labelledby="title desc">
+  <title id="title">Penguin</title>
+  <desc id="desc">A friendly penguin standing on an icy blue background.</desc>
+  <rect width="640" height="640" rx="48" fill="#d9f3fb"/>
+  <circle cx="320" cy="282" r="220" fill="#eefaff"/>
+  <ellipse cx="320" cy="557" rx="190" ry="34" fill="#b9dfe9"/>
+  <path d="M205 423 C151 400 124 444 153 485 C174 513 229 500 259 468 Z" fill="#f2a52a"/>
+  <path d="M435 423 C489 400 516 444 487 485 C466 513 411 500 381 468 Z" fill="#f2a52a"/>
+  <path d="M199 278 C123 285 112 402 160 443 C181 461 205 423 232 374 Z" fill="#233647"/>
+  <path d="M441 278 C517 285 528 402 480 443 C459 461 435 423 408 374 Z" fill="#233647"/>
+  <ellipse cx="320" cy="325" rx="142" ry="204" fill="#233647"/>
+  <ellipse cx="320" cy="366" rx="102" ry="139" fill="#fffdf7"/>
+  <path d="M232 254 C235 193 270 177 320 217 C370 177 405 193 408 254 C410 301 372 315 320 306 C268 315 230 301 232 254 Z" fill="#fffdf7"/>
+  <ellipse cx="278" cy="252" rx="11" ry="15" fill="#172a38"/>
+  <ellipse cx="362" cy="252" rx="11" ry="15" fill="#172a38"/>
+  <circle cx="281" cy="247" r="3" fill="#fff"/>
+  <circle cx="365" cy="247" r="3" fill="#fff"/>
+  <path d="M291 278 Q320 269 349 278 L325 302 Q320 306 315 302 Z" fill="#f2a52a"/>
+  <path d="M296 282 Q320 289 344 282" fill="none" stroke="#d7831a" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="252" cy="286" r="9" fill="#f2b5ae" opacity=".55"/>
+  <circle cx="388" cy="286" r="9" fill="#f2b5ae" opacity=".55"/>
+</svg>

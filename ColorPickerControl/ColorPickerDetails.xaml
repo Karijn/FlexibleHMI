@@ -1,0 +1,27 @@
+﻿<UserControl x:Class="ColorPickerControl.ColorPickerDetails"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
+             xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker">
+    <UserControl.Resources>
+        <controls:PropertySourceVisibilityConverter x:Key="SourceVisibility" />
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="8">
+            <TextBlock Text="Name" />
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" />
+            <controls:BaseControlDetails />
+            <Expander Header="Color picker" IsExpanded="True">
+                <StackPanel Margin="8,2,0,4">
+                    <TextBlock Text="Value" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                        <controls:PropertyValueSelector Variables="{Binding Variables}" Kind="ColorOrBrush" HideDirectEditor="True" LiteralValue="#FF000000" PropertyName="{Binding ValueProperty, Mode=TwoWay}" AutomationProperties.Name="Color value source" />
+                        <controls:SingleColorPicker Grid.Column="1" Width="80" Height="24" Margin="8,2,0,0" Visibility="{Binding ValueProperty, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding Value, Mode=TwoWay}" />
+                    </Grid>
+                    <TextBlock Text="{Binding Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                </StackPanel>
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

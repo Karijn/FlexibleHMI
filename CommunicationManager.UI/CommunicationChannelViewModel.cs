@@ -167,6 +167,18 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
     /// <summary>Gets whether the connection is controlled manually.</summary>
     public bool IsManualConnectionControl => string.IsNullOrWhiteSpace(ConnectionControlPropertyName);
 
+    /// <summary>Gets or sets the directly controlled connection state.</summary>
+    public bool DirectConnected
+    {
+        get => IsRunning;
+        set
+        {
+            if (value && CanStart()) Start();
+            else if (!value && CanStop()) Stop();
+            OnPropertyChanged();
+        }
+    }
+
     partial void OnConnectionControlPropertyNameChanged(string value)
     {
         OnPropertyChanged(nameof(IsManualConnectionControl));
@@ -205,6 +217,7 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
     partial void OnIsRunningChanged(bool value)
     {
         OnPropertyChanged(nameof(CanConfigure));
+        OnPropertyChanged(nameof(DirectConnected));
         SendDirectMessageCommand.NotifyCanExecuteChanged();
         StartCommand.NotifyCanExecuteChanged();
         StopCommand.NotifyCanExecuteChanged();
@@ -277,13 +290,13 @@ public sealed partial class CommunicationChannelViewModel : ObservableObject
         }
     }
 
-    /// <summary>Adds a mapping initialized with the first available property name.</summary>
+    /// <summary>Adds a mapping without selecting a property.</summary>
     [RelayCommand]
     private void AddMapping()
     {
         RefreshProperties();
-        var propertyName = PropertyNames.FirstOrDefault() ?? string.Empty;
-        Mappings.Add(new CommunicationMappingViewModel(propertyName, propertyName));
+        var externalName = PropertyNames.FirstOrDefault() ?? string.Empty;
+        Mappings.Add(new CommunicationMappingViewModel(string.Empty, externalName));
     }
 
     /// <summary>Removes the specified mapping if it is not null.</summary>

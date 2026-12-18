@@ -23,11 +23,15 @@ namespace CommunicationManager.UI;
 /// <param name="Message">The line contents.</param>
 public sealed record CommunicationLogEntry(DateTime Timestamp, string PortName, string Direction, string Message)
 {
+    /// <summary>Gets the MQTT topic when this entry is an MQTT message.</summary>
+    public string? Topic { get; init; }
+
     /// <summary>Gets the protocol external name, or null for a line without one.</summary>
     public string? ExternalName
     {
         get
         {
+            if (Topic is not null) return Topic;
             var separator = Message.IndexOf(':');
             if (!Message.StartsWith('!') || separator < 2)
             {
@@ -73,6 +77,7 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     private readonly Func<CommunicationManagerRuntime> _communicationManagerFactory;
     private readonly IVariableHandler _variableHandler;
     private readonly DirectMessageHistoryStore _historyStore;
+    private readonly IStructTypeRegistry? _structTypeRegistry;
     private bool _updatingMessageNameFilters;
     private bool _isDetached = true;
 
@@ -84,22 +89,27 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     public CommunicationManagerViewModel(
         Func<CommunicationManagerRuntime> communicationManagerFactory,
         IVariableHandler variableHandler,
-        DirectMessageHistoryStore historyStore)
+        DirectMessageHistoryStore historyStore,
+        IStructTypeRegistry? structTypeRegistry = null)
     {
         _communicationManagerFactory = communicationManagerFactory ?? throw new ArgumentNullException(nameof(communicationManagerFactory));
         _variableHandler = variableHandler ?? throw new ArgumentNullException(nameof(variableHandler));
         _historyStore = historyStore ?? throw new ArgumentNullException(nameof(historyStore));
+        _structTypeRegistry = structTypeRegistry;
         FilteredMessages = CollectionViewSource.GetDefaultView(Messages);
         FilteredMessages.Filter = IsMessageVisible;
         Messages.CollectionChanged += OnMessagesChanged;
         Name = "Communication Manager";
-        Description = "Communicate with external devices over multiple serial ports.";
+        Description = "Communicate with external devices over serial ports and MQTT.";
         Image = CommunicationManagerCreator.GetIcon();
         Channels.Add(CreateChannel());
     }
 
     /// <summary>Gets the independently configurable serial channels displayed by the view.</summary>
     public ObservableCollection<CommunicationChannelViewModel> Channels { get; } = [];
+
+    /// <summary>Gets the independently configured MQTT connections.</summary>
+    public ObservableCollection<MqttConnectionViewModel> MqttConnections { get; } = [];
 
     /// <inheritdoc/>
     public event EventHandler? DocumentDataChanged;
@@ -109,7 +119,11 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         Channels.SelectMany((channel, index) =>
             VariabeleReference.From((channel.ConnectionControlPropertyName, $"Connection {index + 1} ({channel.PortName}), connection control"))
                 .Concat(channel.Mappings.SelectMany(mapping =>
-                    VariabeleReference.From((mapping.PropertyName, $"Connection {index + 1} ({channel.PortName}), mapping {mapping.ExternalName}"))))),
+                    VariabeleReference.From((mapping.PropertyName, $"Connection {index + 1} ({channel.PortName}), mapping {mapping.ExternalName}")))))
+            .Concat(MqttConnections.SelectMany((connection, index) =>
+                VariabeleReference.From((connection.ConnectionControlPropertyName, $"MQTT connection {index + 1} ({connection.Name}), connection control"))
+                    .Concat(connection.Mappings.SelectMany(mapping =>
+                        VariabeleReference.From((mapping.PropertyName, $"MQTT connection {index + 1} ({connection.Name}), topic {mapping.Topic}")))))),
         name => VariabeleBinding.GetRootName(_variableHandler, name));
 
     /// <summary>Gets the incoming and outgoing lines displayed in the communication log.</summary>
@@ -158,6 +172,7 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         if (!_isDetached) return;
         _isDetached = false;
         foreach (var channel in Channels) channel.ActivateConnectionControl();
+        foreach (var connection in MqttConnections) connection.ActivateConnectionControl();
     }
 
     /// <inheritdoc/>
@@ -191,6 +206,43 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
         {
             Status = $"Unable to disconnect {channel.PortName}: {exception.Message}";
         }
+    }
+
+    [RelayCommand]
+    private void AddMqttConnection()
+    {
+        if (_structTypeRegistry is null)
+        {
+            Status = "MQTT requires a struct type registry.";
+            return;
+        }
+        var connection = CreateMqttConnection();
+        MqttConnections.Add(connection);
+        DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+        if (!_isDetached) connection.ActivateConnectionControl();
+    }
+
+    [RelayCommand]
+    private void RemoveMqttConnection(MqttConnectionViewModel? connection)
+    {
+        if (connection is null || !MqttConnections.Remove(connection)) return;
+        connection.SettingsChanged -= OnMqttSettingsChanged;
+        connection.Dispose();
+        DocumentDataChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    private MqttConnectionViewModel CreateMqttConnection()
+    {
+        var connection = new MqttConnectionViewModel(_variableHandler,
+            _structTypeRegistry ?? throw new InvalidDataException("MQTT requires a struct type registry."), AddMessage);
+        connection.SettingsChanged += OnMqttSettingsChanged;
+        return connection;
+    }
+
+    private void OnMqttSettingsChanged(object? sender, EventArgs eventArgs)
+    {
+        if (sender is MqttConnectionViewModel connection && MqttConnections.Contains(connection))
+            DocumentDataChanged?.Invoke(this, EventArgs.Empty);
     }
 
     private CommunicationChannelViewModel CreateChannel()
@@ -343,6 +395,8 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
             }
         }
 
+        foreach (var connection in MqttConnections) connection.StopRuntimeActivity();
+
         if (errors.Count > 0)
         {
             Status = $"Unable to stop all serial connections: {string.Join("; ", errors.Select(error => error.Message))}";
@@ -356,7 +410,7 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     /// <returns>A new manager view model with copied tree-item metadata and saved settings.</returns>
     public override TreeItemNode Copy()
     {
-        var copy = new CommunicationManagerViewModel(_communicationManagerFactory, _variableHandler, _historyStore);
+        var copy = new CommunicationManagerViewModel(_communicationManagerFactory, _variableHandler, _historyStore, _structTypeRegistry);
         Copy(copy);
         copy.LoadDocumentData(SaveDocumentData());
         return copy;
@@ -379,7 +433,11 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
                 channel.ConnectionName,
                 channel.ConnectionControlPropertyName)).ToList(),
             IsManagerExpanded,
-            IsLogExpanded));
+            IsLogExpanded,
+            MqttConnections.Select(connection => new MqttConnectionSettings(
+                connection.Name, connection.Host, connection.Port,
+                connection.Mappings.Select(mapping => new MqttMappingSettings(mapping.PropertyName, mapping.Topic, mapping.Receive, mapping.Send, mapping.Format, mapping.Selector)).ToList(),
+                connection.Username, connection.ConnectionControlPropertyName)).ToList()));
 
     /// <summary>Validates and restores channel settings, including legacy single-channel settings.</summary>
     /// <param name="data">The JSON value previously saved for this document item.</param>
@@ -389,6 +447,7 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
     public void LoadDocumentData(JsonElement data)
     {
         List<CommunicationChannelSettings> channels;
+        List<MqttConnectionSettings> mqttConnections = [];
         if (data.TryGetProperty("Channels", out _))
         {
             var settings = data.Deserialize<CommunicationDocumentSettings>();
@@ -398,6 +457,12 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
             }
 
             channels = settings.Channels;
+            mqttConnections = settings.MqttConnections ?? [];
+            if (mqttConnections.Any(connection => connection is null ||
+                connection.Mappings is null || connection.Mappings.Any(mapping => mapping is null)))
+                throw new InvalidDataException("The document contains invalid MQTT connection settings.");
+            if (mqttConnections.Count > 0 && _structTypeRegistry is null)
+                throw new InvalidDataException("MQTT requires a struct type registry.");
             IsManagerExpanded = settings.IsManagerExpanded;
             IsLogExpanded = settings.IsLogExpanded;
         }
@@ -428,6 +493,13 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
                 throw new InvalidDataException("The document contains invalid serial connection settings.");
             }
         }
+
+        foreach (var connection in MqttConnections)
+        {
+            connection.SettingsChanged -= OnMqttSettingsChanged;
+            connection.Dispose();
+        }
+        MqttConnections.Clear();
 
         foreach (var existingChannel in Channels)
         {
@@ -462,12 +534,31 @@ public partial class CommunicationManagerViewModel : TreeItemNode, ITreeItemDocu
             Channels.Add(viewModel);
             if (!_isDetached) viewModel.ActivateConnectionControl();
         }
+
+        foreach (var settings in mqttConnections)
+        {
+            var connection = CreateMqttConnection();
+            connection.Name = settings.Name ?? string.Empty;
+            connection.Host = settings.Host ?? string.Empty;
+            connection.Port = settings.Port;
+            connection.Username = settings.Username ?? string.Empty;
+            connection.ConnectionControlPropertyName = settings.ConnectionControlPropertyName ?? string.Empty;
+            foreach (var mapping in settings.Mappings!)
+                connection.Mappings.Add(new MqttMappingViewModel { PropertyName = mapping.PropertyName ?? string.Empty, Topic = mapping.Topic ?? string.Empty, Receive = mapping.Receive, Send = mapping.Send, Format = mapping.Format ?? "Text", Selector = mapping.Selector ?? string.Empty });
+            connection.RefreshPropertiesCommand.Execute(null);
+            MqttConnections.Add(connection);
+            if (!_isDetached) connection.ActivateConnectionControl();
+        }
     }
 
     private sealed record CommunicationDocumentSettings(
         List<CommunicationChannelSettings>? Channels,
         bool IsManagerExpanded = true,
-        bool IsLogExpanded = true);
+        bool IsLogExpanded = true,
+        List<MqttConnectionSettings>? MqttConnections = null);
+
+    private sealed record MqttConnectionSettings(string? Name, string? Host, int Port, List<MqttMappingSettings>? Mappings, string? Username = null, string? ConnectionControlPropertyName = null);
+    private sealed record MqttMappingSettings(string? PropertyName, string? Topic, bool Receive, bool Send, string? Format = null, string? Selector = null);
 
     private sealed record CommunicationChannelSettings(
         string? PortName,

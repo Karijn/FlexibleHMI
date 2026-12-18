@@ -10,24 +10,34 @@
             <WrapPanel VerticalAlignment="Center">
                 <Button Margin="0,0,8,0" Padding="10,5" Content="Add waveform output"
                         Command="{Binding AddOutputCommand}" />
-                <Button Margin="0,0,8,0" Padding="10,5" Content="Start all outputs"
-                        Command="{Binding StartAllCommand}" />
-                <Button Padding="10,5" Content="Stop all outputs" Command="{Binding StopAllCommand}" />
-            </WrapPanel>
-            <StackPanel Width="380" Margin="0,8,0,0">
-                <TextBlock Margin="0,0,0,3" Text="Start/stop Boolean property (true = start, false = stop)" />
+                <TextBlock Margin="0,0,8,0" Text="Start/stop all property" VerticalAlignment="Center" />
                 <grouping:PropertyValueSelector Kind="Boolean" Variables="{Binding Variables}" HideDirectEditor="True" LiteralValue="False"
-                          PropertyName="{Binding StartStopPropertyName, Mode=TwoWay}"
+                          Width="200" PropertyName="{Binding StartStopPropertyName, Mode=TwoWay}"
                           ToolTip="Choose Direct value for manual control. A missing or non-Boolean property stops the outputs." />
-                <TextBlock Margin="0,3,0,0" Foreground="Firebrick" TextWrapping="Wrap"
+                <CheckBox Margin="8,0,8,0" VerticalAlignment="Center" Content="Running" IsChecked="{Binding AllOutputsRunning, Mode=TwoWay}">
+                    <CheckBox.Style>
+                        <Style TargetType="CheckBox">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding StartStopPropertyName}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </CheckBox.Style>
+                </CheckBox>
+                <TextBlock Margin="0,0,8,0" Foreground="Firebrick" TextWrapping="Wrap"
                            Text="{Binding ControlStatus}" />
-            </StackPanel>
+            </WrapPanel>
         </StackPanel>
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
             <ItemsControl ItemsSource="{Binding Outputs}">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Margin="0,0,0,10" Padding="10" BorderBrush="#808080" BorderThickness="1" CornerRadius="4">
+                        <Border Margin="0,0,0,10" 
+                                Padding="10" 
+                                BorderBrush="#808080" 
+                                BorderThickness="1" CornerRadius="4">
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,8">
                                     <Button DockPanel.Dock="Right"
@@ -36,17 +46,30 @@
                                             Command="{Binding DataContext.RemoveOutputCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             CommandParameter="{Binding}" />
                                     <TextBlock FontSize="16" FontWeight="SemiBold" Text="Waveform output" />
+                                    <TextBlock Margin="8,0,8,0" VerticalAlignment="Center" Text="{Binding Status}" TextWrapping="Wrap" />
                                 </DockPanel>
                                 <StackPanel HorizontalAlignment="Left" Margin="0,0,0,8">
                                     <Grid>
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="260" /><ColumnDefinition Width="260" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="230" />
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="260" />
+                                            <ColumnDefinition Width="260" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
                                         <TextBlock Grid.Column="0" Text="Output property" />
                                         <TextBlock Grid.Column="1" Text="Signal / noise" />
                                         <TextBlock Grid.Column="2" Text="Amplitude" />
                                         <TextBlock Grid.Column="3" Text="Offset" />
                                     </Grid>
                                     <Grid Margin="0,3,0,0">
-                                        <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="260" /><ColumnDefinition Width="260" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="230" />
+                                            <ColumnDefinition Width="160" />
+                                            <ColumnDefinition Width="260" />
+                                            <ColumnDefinition Width="260" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
                                         <ComboBox Grid.Column="0" Margin="0,0,10,0" IsEditable="True" IsSynchronizedWithCurrentItem="False" grouping:VariableGrouping.Source="{Binding DataContext.AvailableProperties, RelativeSource={RelativeSource AncestorType=UserControl}}" Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
                                         <ComboBox Grid.Column="1" Margin="0,0,10,0" ItemsSource="{Binding Waveforms}" SelectedItem="{Binding Waveform}" />
                                         <grouping:PropertyValueSelector Grid.Column="2" Margin="0,0,10,0" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}" PropertyName="{Binding AmplitudePropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude, Mode=TwoWay}" />
@@ -56,7 +79,13 @@
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <Grid Margin="0,6,0,0">
-                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="230" /><ColumnDefinition Width="160" /><ColumnDefinition Width="260" /><ColumnDefinition Width="260" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="230" />
+                                                        <ColumnDefinition Width="160" />
+                                                        <ColumnDefinition Width="260" />
+                                                        <ColumnDefinition Width="260" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
                                                     <ComboBox Grid.Column="0" Margin="0,0,10,0" IsEditable="True" IsSynchronizedWithCurrentItem="False" grouping:VariableGrouping.Source="{Binding DataContext.AvailableProperties, RelativeSource={RelativeSource AncestorType=UserControl}}" Text="{Binding PropertyName, UpdateSourceTrigger=PropertyChanged}" />
                                                     <ComboBox Grid.Column="1" Margin="0,0,10,0" ItemsSource="{Binding Waveforms}" SelectedItem="{Binding Waveform}" />
                                                     <grouping:PropertyValueSelector Grid.Column="2" Margin="0,0,10,0" Kind="Number" CommitTextOnLostFocus="True" Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}" PropertyName="{Binding AmplitudePropertyName, Mode=TwoWay}" LiteralValue="{Binding Amplitude, Mode=TwoWay}" />
@@ -69,42 +98,62 @@
                                     <Button Content="Add output property" HorizontalAlignment="Left" Margin="0,4,0,0" Command="{Binding AddDestinationCommand}" />
                                 </StackPanel>
                                 <WrapPanel>
-                                    <StackPanel Width="250" Margin="0,0,12,8">
+                                    <StackPanel Width="250" Margin="0,0,12,0">
                                         <TextBlock Margin="0,0,0,3" Text="Frequency (Hz)" />
                                         <grouping:PropertyValueSelector Kind="Number" CommitTextOnLostFocus="True"
                                             Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                             PropertyName="{Binding FrequencyPropertyName, Mode=TwoWay}" LiteralValue="{Binding Frequency, Mode=TwoWay}" />
                                     </StackPanel>
-                                    <StackPanel Width="250" Margin="0,0,12,8">
+                                    <StackPanel Width="250" Margin="0,0,12,0">
                                         <TextBlock Margin="0,0,0,3" Text="Update interval (ms)" />
                                         <Grid>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="3*" /><ColumnDefinition Width="2*" /></Grid.ColumnDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="3*" />
+                                                <ColumnDefinition Width="2*" />
+                                            </Grid.ColumnDefinitions>
                                             <grouping:PropertyValueSelector Kind="Number" HideDirectEditor="True"
                                                 Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                                 PropertyName="{Binding UpdateIntervalPropertyName, Mode=TwoWay}" LiteralValue="{Binding UpdateIntervalMilliseconds}" />
                                             <TextBox Grid.Column="1" Margin="8,0,0,0" Text="{Binding UpdateIntervalMilliseconds, UpdateSourceTrigger=LostFocus}">
-                                                <TextBox.Style><Style TargetType="TextBox"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers>
-                                                    <DataTrigger Binding="{Binding UpdateIntervalPropertyName}" Value=""><Setter Property="Visibility" Value="Visible" /></DataTrigger>
-                                                </Style.Triggers></Style></TextBox.Style>
+                                                <TextBox.Style>
+                                                    <Style TargetType="TextBox">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding UpdateIntervalPropertyName}" Value="">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBox.Style>
                                             </TextBox>
                                         </Grid>
                                     </StackPanel>
-                                </WrapPanel>
-                                <StackPanel Width="250" HorizontalAlignment="Left" Margin="0,0,0,8">
-                                    <TextBlock Text="Running Boolean property (true = start)" Margin="0,0,0,3" />
-                                    <grouping:PropertyValueSelector Kind="Boolean" HideDirectEditor="True" LiteralValue="False"
-                                              Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                              PropertyName="{Binding RunningPropertyName, Mode=TwoWay}"
-                                              ToolTip="Choose Direct value for manual or global control. A missing or non-Boolean property stops this output." />
-                                    <TextBlock Text="{Binding RunningControlStatus}" Foreground="Firebrick" TextWrapping="Wrap" />
-                                </StackPanel>
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                        <Button MinWidth="70" Margin="0,0,6,0" Padding="8,4" Content="Start" Command="{Binding StartCommand}" />
-                                        <Button MinWidth="70" Padding="8,4" Content="Stop" Command="{Binding StopCommand}" />
+                                    <StackPanel Width="250" HorizontalAlignment="Left" Margin="0,0,8,0">
+                                        <TextBlock Text="Running Boolean property (true = start)" Margin="0,0,0,3" />
+                                        <StackPanel Orientation="Horizontal">
+
+                                            <grouping:PropertyValueSelector Kind="Boolean" HideDirectEditor="True" 
+                                                                        LiteralValue="False"
+                                                                        Margin="0,0,8,0"
+                                                                        Variables="{Binding DataContext.Variables, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                        PropertyName="{Binding RunningPropertyName, Mode=TwoWay}"
+                                                                        ToolTip="Choose Direct value for manual or global control. A missing or non-Boolean property stops this output." />
+                                            <CheckBox Margin="0,4,0,0" Content="Running" IsChecked="{Binding DirectRunning, Mode=TwoWay}">
+                                                <CheckBox.Style>
+                                                    <Style TargetType="CheckBox">
+                                                        <Setter Property="Visibility" Value="Collapsed" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding RunningPropertyName}" Value="">
+                                                                <Setter Property="Visibility" Value="Visible" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </CheckBox.Style>
+                                            </CheckBox>
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding RunningControlStatus}" Foreground="Firebrick" TextWrapping="Wrap" />
                                     </StackPanel>
-                                    <TextBlock Margin="0,5,8,0" VerticalAlignment="Center" Text="{Binding Status}" TextWrapping="Wrap" />
-                                </DockPanel>
+                                </WrapPanel>
                             </StackPanel>
                         </Border>
                     </DataTemplate>

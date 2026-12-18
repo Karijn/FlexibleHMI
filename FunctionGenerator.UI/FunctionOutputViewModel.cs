@@ -84,7 +84,20 @@ public partial class FunctionOutputViewModel : ObservableObject
 
     /// <summary>Gets whether sample generation is currently active.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(DirectRunning))]
     private bool _isRunning;
+
+    /// <summary>Starts or stops generation and reflects the actual running state.</summary>
+    public bool DirectRunning
+    {
+        get => IsRunning;
+        set
+        {
+            if (value) StartGeneration();
+            else StopGeneration();
+            OnPropertyChanged();
+        }
+    }
 
     /// <summary>Gets the current generation state or validation/runtime error.</summary>
     [ObservableProperty]

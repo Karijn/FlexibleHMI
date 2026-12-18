@@ -17,6 +17,7 @@ namespace FunctionGenerator.UI;
 public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumentData, IRuntimeStartStopController, IDocumentItemDetached, IVariabeleUsageProvider, IDocumentDataChangeNotifier
 {
     private readonly IVariableHandler _variableHandler;
+    private readonly HashSet<FunctionOutputViewModel> _observedOutputs = [];
     private bool _isDetached = true;
     private int _subscriptionVersion;
     private int _nextOutputNumber = 1;
@@ -29,12 +30,40 @@ public partial class FunctionGeneratorViewModel : TreeItemNode, ITreeItemDocumen
         _variableHandler = variableHandler ?? throw new ArgumentNullException(nameof(variableHandler));
         Name = "Function Generator";
         Image = FunctionGeneratorCreator.GetIcon();
+        Outputs.CollectionChanged += OnOutputsChanged;
         RefreshAvailableProperties();
         Outputs.Add(CreateOutput());
     }
 
     /// <summary>Gets the waveform outputs configured for this item.</summary>
     public ObservableCollection<FunctionOutputViewModel> Outputs { get; } = [];
+
+    /// <summary>Gets or sets the combined running state; null means that only some outputs are running.</summary>
+    public bool? AllOutputsRunning
+    {
+        get => Outputs.Count == 0 || Outputs.All(output => !output.IsRunning) ? false :
+            Outputs.All(output => output.IsRunning) ? true : null;
+        set
+        {
+            if (value == true) Start();
+            else if (value == false) Stop();
+            OnPropertyChanged();
+        }
+    }
+
+    private void OnOutputsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        foreach (var output in _observedOutputs) output.PropertyChanged -= OnOutputPropertyChanged;
+        _observedOutputs.Clear();
+        foreach (var output in Outputs)
+            if (_observedOutputs.Add(output)) output.PropertyChanged += OnOutputPropertyChanged;
+        OnPropertyChanged(nameof(AllOutputsRunning));
+    }
+
+    private void OnOutputPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(FunctionOutputViewModel.IsRunning)) OnPropertyChanged(nameof(AllOutputsRunning));
+    }
 
     /// <summary>Gets the variable store used by the input selectors.</summary>
     public IVariableHandler Variables => _variableHandler;

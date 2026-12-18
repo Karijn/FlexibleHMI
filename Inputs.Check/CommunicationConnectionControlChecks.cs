@@ -5,6 +5,8 @@ using System.IO;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -43,7 +45,9 @@ internal static class CommunicationConnectionControlChecks
         {
             Pump();
             var selector = Descendants(window).OfType<PropertyValueSelector>().Single(item => ReferenceEquals(item.DataContext, channel) && item.GetBindingExpression(PropertyValueSelector.PropertyNameProperty)?.ParentBinding.Path.Path == "ConnectionControlPropertyName");
-            Check(selector.Kind == VariabeleValueKind.Boolean && selector.PropertyName == "Connect", "Boolean control selector shows the selected property");
+            var direct = Descendants(window).OfType<CheckBox>().Single(item => ReferenceEquals(item.DataContext, channel) && item.GetBindingExpression(CheckBox.IsCheckedProperty)?.ParentBinding.Path.Path == "DirectConnected");
+            Check(selector.Kind == VariabeleValueKind.Boolean && selector.PropertyName == "Connect" && direct.Visibility == Visibility.Collapsed, "Boolean control selector hides direct control when bound");
+            Check(!Descendants(window).OfType<Button>().Any(item => ReferenceEquals(item.DataContext, channel) && item.Content is string text && text is "Connect" or "Disconnect"), "serial connect and disconnect buttons are absent");
             manager.OnDocumentItemReattached();
             Check(channel.IsRunning && devices[0].Opens == 1 && !channel.StopCommand.CanExecute(null), "attach applies true and disables manual controls");
             Task.Run(() => variables.Set("Connect", false)).GetAwaiter().GetResult();
@@ -69,11 +73,21 @@ internal static class CommunicationConnectionControlChecks
             Pump();
             Check(channel.IsRunning, "struct field changes connect");
             channel.ConnectionControlPropertyName = "";
-            Check(channel.IsRunning && channel.StopCommand.CanExecute(null), "direct mode retains the connection and enables manual controls");
-            channel.StopCommand.Execute(null);
-            channel.StartCommand.Execute(null);
-            Check(channel.IsRunning, "manual connect and disconnect still work");
-            channel.StopCommand.Execute(null);
+            Pump();
+            Check(channel.IsRunning && direct.Visibility == Visibility.Visible && direct.IsChecked == true, "direct checkbox retains the existing connection");
+            Toggle(direct);
+            Pump();
+            Check(!channel.IsRunning && direct.IsChecked == false, "direct checkbox disconnects");
+            devices[0].FailOpen = true;
+            Toggle(direct);
+            Pump();
+            Check(!channel.IsRunning && direct.IsChecked == false && channel.Status.Contains("Unable to connect"), "failed direct connection resets the checkbox and reports the error");
+            devices[0].FailOpen = false;
+            Toggle(direct);
+            Pump();
+            Check(channel.IsRunning && direct.IsChecked == true, "direct checkbox reconnects");
+            Toggle(direct);
+            Pump();
             devices[0].FailOpen = true;
             channel.ConnectionControlPropertyName = "Connect";
             Check(!channel.IsRunning && channel.Status.Contains("Unable to connect"), "connection failures remain visible");
@@ -137,6 +151,9 @@ internal static class CommunicationConnectionControlChecks
             foreach (var nested in Descendants(child)) yield return nested;
         }
     }
+
+    private static void Toggle(CheckBox checkbox) =>
+        ((IToggleProvider)new CheckBoxAutomationPeer(checkbox).GetPattern(PatternInterface.Toggle)!).Toggle();
 
     private static void Pump()
     {

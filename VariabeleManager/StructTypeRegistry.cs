@@ -8,16 +8,41 @@ namespace VariabeleManager;
 public sealed class StructTypeRegistry : IStructTypeRegistry
 {
     private static readonly HashSet<string> PrimitiveTypes = ["Integer", "Double", "Boolean", "String", "DateTime", "TimeSpan", "Color"];
+    private static readonly IReadOnlyList<StructTypeDefinition> BuiltInDefinitions =
+    [
+        new("Vector2", [new("X", "Double"), new("Y", "Double")]),
+        new("Vector3", [new("X", "Double"), new("Y", "Double"), new("Z", "Double")])
+    ];
     private readonly IVariableHandler _variableHandler;
     private readonly object _syncRoot = new();
-    private Dictionary<string, StructTypeDefinition> _definitions = new(StringComparer.Ordinal);
+    private Dictionary<string, StructTypeDefinition> _definitions;
+
+    public static bool IsBuiltIn(string typeName) => BuiltInDefinitions.Any(definition => definition.Name == typeName);
 
     /// <summary>Creates a registry that migrates values in the supplied variable store.</summary>
     /// <param name="variableHandler">The variable store containing property values.</param>
     public StructTypeRegistry(IVariableHandler variableHandler)
     {
         _variableHandler = variableHandler ?? throw new ArgumentNullException(nameof(variableHandler));
+        _definitions = MergeBuiltIns([]);
     }
+
+    public static IReadOnlyList<StructTypeDefinition> MergeBuiltInDefinitions(IEnumerable<StructTypeDefinition> definitions)
+    {
+        ArgumentNullException.ThrowIfNull(definitions);
+        var merged = definitions.ToArray();
+        foreach (var builtIn in BuiltInDefinitions)
+        {
+            var matches = merged.Where(definition => definition?.Name == builtIn.Name).ToArray();
+            if (matches.Any(definition => !definition.Fields.SequenceEqual(builtIn.Fields)))
+                throw new InvalidDataException($"Built-in struct type '{builtIn.Name}' cannot be redefined.");
+            if (matches.Length == 0) merged = [.. merged, builtIn];
+        }
+        return CreateDefinitionMap(merged).Values.ToArray();
+    }
+
+    private static Dictionary<string, StructTypeDefinition> MergeBuiltIns(IEnumerable<StructTypeDefinition> definitions) =>
+        MergeBuiltInDefinitions(definitions).ToDictionary(definition => definition.Name, StringComparer.Ordinal);
 
     /// <inheritdoc />
     public event EventHandler? Changed;
@@ -35,14 +60,14 @@ public sealed class StructTypeRegistry : IStructTypeRegistry
     public void ValidateDefinitions(IEnumerable<StructTypeDefinition> definitions)
     {
         ArgumentNullException.ThrowIfNull(definitions);
-        _ = CreateDefinitionMap(definitions);
+        _ = MergeBuiltIns(definitions);
     }
 
     /// <inheritdoc />
     public void ReplaceDefinitions(IEnumerable<StructTypeDefinition> definitions)
     {
         ArgumentNullException.ThrowIfNull(definitions);
-        var replacement = CreateDefinitionMap(definitions);
+        var replacement = MergeBuiltIns(definitions);
         lock (_syncRoot)
         {
             _definitions = replacement;
@@ -62,7 +87,7 @@ public sealed class StructTypeRegistry : IStructTypeRegistry
             if (_definitions.Count != expectedDefinitions.Count || expectedDefinitions.Any(expected =>
                 !_definitions.TryGetValue(expected.Name, out var current) || !current.Fields.SequenceEqual(expected.Fields)))
                 throw new InvalidOperationException("Struct definitions changed during review; review the types again.");
-            _definitions = CreateDefinitionMap(_definitions.Values.Concat(additions));
+            _definitions = MergeBuiltIns(_definitions.Values.Concat(additions));
         }
         if (additions.Length > 0) Changed?.Invoke(this, EventArgs.Empty);
     }
@@ -83,10 +108,12 @@ public sealed class StructTypeRegistry : IStructTypeRegistry
         }
 
         var normalizedName = definition.Name.Trim();
+        var oldName = originalName?.Trim();
+        if (IsBuiltIn(normalizedName) || (oldName is not null && IsBuiltIn(oldName)))
+            throw new InvalidOperationException("Built-in struct types cannot be edited or renamed.");
         var normalizedDefinition = new StructTypeDefinition(
             normalizedName,
             definition.Fields.Select(field => new StructFieldDefinition(field.Name.Trim(), field.TypeName.Trim())).ToArray());
-        var oldName = originalName?.Trim();
         var wasRenamed = oldName is not null && !string.Equals(oldName, normalizedName, StringComparison.Ordinal);
         Dictionary<string, StructTypeDefinition> updatedDefinitions;
         lock (_syncRoot)
@@ -149,6 +176,7 @@ public sealed class StructTypeRegistry : IStructTypeRegistry
     public void RemoveDefinition(string name)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
+        if (IsBuiltIn(name.Trim())) throw new InvalidOperationException($"Built-in struct type '{name}' cannot be removed.");
         Dictionary<string, StructTypeDefinition> updatedDefinitions;
         lock (_syncRoot)
         {
@@ -310,7 +338,7 @@ public sealed class StructTypeRegistry : IStructTypeRegistry
             }
 
             var typeName = definition.Name.Trim();
-            if (PrimitiveTypes.Contains(typeName) || typeName.IndexOfAny(['[', ']']) >= 0)
+            if (PrimitiveTypes.Contains(typeName) || typeName == "Matrix" || typeName.IndexOfAny(['[', ']']) >= 0)
             {
                 throw new InvalidDataException($"'{typeName}' is a reserved or invalid struct type name.");
             }

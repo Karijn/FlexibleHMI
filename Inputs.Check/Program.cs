@@ -376,6 +376,7 @@ internal static class Program
             VariableComboGroupingChecks.Run();
             FunctionGeneratorDestinationsChecks.Run();
             FunctionGeneratorIndependentOutputsChecks.Run();
+            FunctionGeneratorDirectRunningChecks.Run();
             Console.WriteLine("Variable grouping and function generator destination verification passed.");
             return;
         }
@@ -385,10 +386,46 @@ internal static class Program
             Console.WriteLine("Brush variable verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "color-picker-control")
+        {
+            ColorPickerControlChecks.Run();
+            Console.WriteLine("Color picker control verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "calculator-gradients")
         {
             CalculatorGradientChecks.Run();
             Console.WriteLine("Calculator gradient verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "matrix-variables")
+        {
+            MatrixVariableChecks.Run();
+            Console.WriteLine("Matrix variable verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "vectors")
+        {
+            VectorChecks.Run();
+            Console.WriteLine("Vector struct and calculator verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "matrix-calculator")
+        {
+            MatrixCalculatorChecks.Run();
+            Console.WriteLine("Matrix calculator verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "plane-controls")
+        {
+            PlaneControlsChecks.Run();
+            Console.WriteLine("Plane controls verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "point-viewers")
+        {
+            PointViewersChecks.Run();
+            Console.WriteLine("Point viewer verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "base-control-brushes")

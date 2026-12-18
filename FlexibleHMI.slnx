@@ -54,10 +54,13 @@
   <Project Path="LedBarControl/LedBarControl.csproj" />
   <Project Path="LedsControl/LedsControl.csproj" />
   <Project Path="OscilloscopeControl/OscilloscopeControl.csproj" />
+  <Project Path="PlaneControls/PlaneControls.csproj" />
+  <Project Path="PointViewers/PointViewers.csproj" />
   <Project Path="PotmeterControl/PotmeterControl.csproj" Id="33c60ff3-5caa-4645-9a91-cf9592f1998a" />
   <Project Path="VuMeterControl/VuMeterControl.csproj" />
   <Project Path="RadioButtonControl/RadioButtonControl.csproj" />
   <Project Path="SevenSegmentControl/SevenSegmentControl.csproj" />
+  <Project Path="ColorPickerControl/ColorPickerControl.csproj" />
   <Project Path="FormattedTextControl/FormattedTextControl.csproj" />
   <Project Path="XYScopeControl/XYScopeControl.csproj" />
 </Solution>

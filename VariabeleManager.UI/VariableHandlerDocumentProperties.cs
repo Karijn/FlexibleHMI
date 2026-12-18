@@ -72,6 +72,10 @@ public sealed class VariableHandlerDocumentProperties : ITreeDocumentVariabeles
             {
                 properties.Add(new TreeDocumentVariabele(name, "Brush", BrushValueSerializer.Serialize(brush)));
             }
+            else if (_variableHandler.TryGet<MatrixValue>(name, out var matrix) && matrix is not null)
+            {
+                properties.Add(new TreeDocumentVariabele(name, "Matrix", matrix.ToJson()));
+            }
             else if (_variableHandler.TryGet<StructValue>(name, out var structure) && structure is not null)
             {
                 properties.Add(new TreeDocumentVariabele(
@@ -116,7 +120,8 @@ public sealed class VariableHandlerDocumentProperties : ITreeDocumentVariabeles
             structDefinitions.Add(definition);
         }
 
-        _structTypeRegistry.ValidateDefinitions(structDefinitions);
+        var effectiveDefinitions = StructTypeRegistry.MergeBuiltInDefinitions(structDefinitions);
+        _structTypeRegistry.ValidateDefinitions(effectiveDefinitions);
         var parsedProperties = new Dictionary<string, object>(StringComparer.Ordinal);
         foreach (var property in properties.Where(property => property?.Type != "StructDefinition"))
         {
@@ -125,7 +130,7 @@ public sealed class VariableHandlerDocumentProperties : ITreeDocumentVariabeles
                 throw new InvalidDataException("The document contains a missing or empty property name.");
             }
 
-            var value = ParseValue(property, structDefinitions);
+            var value = ParseValue(property, effectiveDefinitions);
             if (!parsedProperties.TryAdd(property.Name, value))
             {
                 throw new InvalidDataException($"The document contains duplicate property '{property.Name}'.");
@@ -156,6 +161,12 @@ public sealed class VariableHandlerDocumentProperties : ITreeDocumentVariabeles
         {
             var elementTypeName = property.Type["Array:".Length..];
             return _structTypeRegistry.ParseTypedValue($"{elementTypeName}[]", property.Value, definitions);
+        }
+
+        if (property.Type == "Matrix")
+        {
+            try { return MatrixValue.Parse(property.Value); }
+            catch (FormatException exception) { throw new InvalidDataException($"Property '{property.Name}' has an invalid matrix: {exception.Message}", exception); }
         }
 
         return property.Type switch

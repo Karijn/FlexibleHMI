@@ -165,7 +165,7 @@
 
                 <TextBlock Margin="0,0,0,4" Text="Value" />
                 <TextBlock Margin="0,0,0,6" TextWrapping="Wrap"
-                           Text="Colors use names or hex (#RRGGBB or #AARRGGBB). Enter structs as JSON objects and arrays as JSON arrays; color fields and elements use JSON strings." />
+                           Text="Colors use names or hex (#RRGGBB or #AARRGGBB). Enter structs and matrices as JSON objects and arrays as JSON arrays; matrix Values are flat and row-major. Color fields and elements use JSON strings." />
                 <CheckBox x:Name="FontEditorToggle" Margin="0,0,0,6" Content="Edit as font family" IsChecked="{Binding UseFontEditor, Mode=TwoWay}">
                     <CheckBox.Style>
                         <Style TargetType="CheckBox">
@@ -358,17 +358,17 @@
                                 <TextBlock Margin="0,0,0,8" FontSize="16" FontWeight="SemiBold"
                                            Text="Create or edit struct type" />
                                 <TextBlock Margin="0,0,0,4" Text="Type name" />
-                                <TextBox Margin="0,0,0,10" Padding="6"
+                                <TextBox Margin="0,0,0,10" Padding="6" IsEnabled="{Binding CanEditStructType}"
                                          Text="{Binding StructTypeName, UpdateSourceTrigger=PropertyChanged}" />
                                 <DockPanel Margin="0,0,0,8">
                                     <Button DockPanel.Dock="Right" Padding="10,5" Content="Add field"
-                                            Command="{Binding AddStructFieldCommand}" />
+                                            Command="{Binding AddStructFieldCommand}" IsEnabled="{Binding CanEditStructType}" />
                                     <TextBlock VerticalAlignment="Center" Text="Fields can reference other struct types." />
                                 </DockPanel>
                                 <ItemsControl ItemsSource="{Binding StructFields}">
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
-                                            <Grid Margin="0,0,0,6">
+                                            <Grid Margin="0,0,0,6" IsEnabled="{Binding DataContext.CanEditStructType, RelativeSource={RelativeSource AncestorType=UserControl}}">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="2*" />
                                                     <ColumnDefinition Width="2*" />
@@ -390,10 +390,10 @@
                                            Text="{Binding ErrorMessage}" />
                                 <StackPanel Orientation="Horizontal">
                                     <Button Padding="10,6" Content="Save struct type"
-                                            Command="{Binding SaveStructTypeCommand}" />
+                                            Command="{Binding SaveStructTypeCommand}" IsEnabled="{Binding CanEditStructType}" />
                                     <Button Margin="8,0,0,0" Padding="10,6" Content="Delete struct type"
                                             Command="{Binding DeleteStructTypeCommand}"
-                                            IsEnabled="{Binding IsEditingStructType}" />
+                                            IsEnabled="{Binding CanDeleteStructType}" />
                                 </StackPanel>
                             </StackPanel>
                         </Grid>

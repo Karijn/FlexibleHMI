@@ -9,7 +9,7 @@
                    TextWrapping="Wrap" Text="{Binding Status}" />
         <WrapPanel Grid.Row="1" Margin="0,0,0,8">
             <TextBlock Margin="0,0,12,4" VerticalAlignment="Center" FontWeight="SemiBold"
-                       Text="Incoming and outgoing serial messages" />
+                       Text="Incoming and outgoing messages" />
             <StackPanel Margin="0,0,12,4" Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Margin="0,0,6,0" VerticalAlignment="Center" Text="Message type" />
                 <ComboBox MinWidth="150" ItemsSource="{Binding MessageTypeFilters}"
@@ -83,7 +83,7 @@
                 <GridView>
                     <GridViewColumn Width="105" Header="Time"
                                     DisplayMemberBinding="{Binding Timestamp, StringFormat={}{0:HH:mm:ss.fff}}" />
-                    <GridViewColumn Width="90" Header="Port" DisplayMemberBinding="{Binding PortName}" />
+                    <GridViewColumn Width="90" Header="Connection" DisplayMemberBinding="{Binding PortName}" />
                     <GridViewColumn Width="80" Header="Direction" DisplayMemberBinding="{Binding Direction}" />
                     <GridViewColumn Width="500" Header="Message" DisplayMemberBinding="{Binding Message}" />
                 </GridView>

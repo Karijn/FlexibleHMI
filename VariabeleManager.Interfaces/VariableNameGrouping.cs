@@ -15,6 +15,6 @@ public static class VariableNameGrouping
     public static string GetDisplayName(string name)
     {
         var group = GetGroup(name);
-        return group.Length == 0 ? name : name[(group.Length + 1)..];
+        return name; // group.Length == 0 ? name : name[(group.Length + 1)..];
     }
 }

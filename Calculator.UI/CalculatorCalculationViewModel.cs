@@ -28,7 +28,7 @@ public partial class CalculatorCalculationViewModel : ObservableObject
     }
 
     /// <summary>Gets the output type names supported by the calculator.</summary>
-    public IReadOnlyList<string> OutputTypes { get; } = ["Double", "Integer", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Brush", "Struct", "Array"];
+    public IReadOnlyList<string> OutputTypes { get; } = ["Double", "Integer", "Boolean", "String", "DateTime", "TimeSpan", "Color", "Brush", "Struct", "Array", "Matrix"];
 
     /// <summary>Gets or sets the property receiving the calculated value.</summary>
     [ObservableProperty]
@@ -38,7 +38,7 @@ public partial class CalculatorCalculationViewModel : ObservableObject
     [ObservableProperty]
     private string _expression = string.Empty;
 
-    /// <summary>Gets or sets the destination type: a scalar type, <c>Struct</c>, or <c>Array</c>.</summary>
+    /// <summary>Gets or sets the destination type: a scalar type, <c>Struct</c>, <c>Array</c>, or <c>Matrix</c>.</summary>
     [ObservableProperty]
     private string _outputType = "Double";
 
@@ -177,6 +177,19 @@ public partial class CalculatorCalculationViewModel : ObservableObject
                     !previousBrush.IsFrozen || !GradientFunctions.Equivalent(previousBrush, brush))
                     _variableHandler.Set<System.Windows.Media.Brush>(outputName, brush);
                 Result = brush.GetType().Name;
+                Status = $"Live result in '{outputName}'.";
+                return;
+            }
+
+            if (OutputType == "Matrix")
+            {
+                if (!value.IsJson) throw new InvalidOperationException("The expression result must be a matrix JSON object.");
+                var matrix = MatrixValue.Parse(value.Json.GetRawText());
+                var result = MatrixValue.Serialize(matrix);
+                if (!_variableHandler.TryGet<MatrixValue>(outputName, out var previousMatrix) || previousMatrix is null ||
+                    result != MatrixValue.Serialize(previousMatrix))
+                    _variableHandler.Set(outputName, matrix);
+                Result = result;
                 Status = $"Live result in '{outputName}'.";
                 return;
             }
