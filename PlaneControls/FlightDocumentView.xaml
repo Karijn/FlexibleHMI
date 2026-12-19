@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:local="clr-namespace:PlaneControls">
-    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
+    <controls:ResponsiveFitStatusPanel HorizontalAlignment="Left" VerticalAlignment="Top">
         <controls:BaseControl HorizontalAlignment="Left" VerticalAlignment="Top" AppearanceBindings="{Binding Bindings}"
                     Width="{Binding Bindings[Width].Effective}" Height="{Binding Bindings[Height].Effective}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}"
                     Title="{Binding Bindings[Title].Effective}" TitleFont="{Binding Bindings[TitleFont].Effective}" TitleFontSize="{Binding Bindings[TitleFontSize].Effective}" TitlePlacement="{Binding Bindings[TitlePlacement].Effective}" TitleColor="{Binding Bindings[TitleColor].Effective}"
@@ -19,6 +19,8 @@
             </Style></controls:BaseControl.Style>
             <local:FlightDisplay />
         </controls:BaseControl>
-        <TextBlock Text="{Binding FlightStatus}" Foreground="Firebrick" TextWrapping="Wrap" />
-    </StackPanel>
+        <TextBlock Text="{Binding FlightStatus}" Foreground="Firebrick" TextWrapping="Wrap">
+            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style>
+        </TextBlock>
+    </controls:ResponsiveFitStatusPanel>
 </UserControl>

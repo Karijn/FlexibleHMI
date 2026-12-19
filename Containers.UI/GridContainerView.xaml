@@ -1,6 +1,7 @@
 <UserControl x:Class="Containers.UI.GridContainerView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:local="clr-namespace:Containers.UI">
     <UserControl.Resources>
         <local:GridDimensionConverter x:Key="GridDimension" />
@@ -62,9 +63,7 @@
                                             <Setter Property="Template">
                                                 <Setter.Value>
                                                     <ControlTemplate TargetType="ContentControl">
-                                                        <Viewbox Stretch="Uniform" StretchDirection="Both">
-                                                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
-                                                        </Viewbox>
+                                                        <controls:ResponsiveFitHost Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                                     </ControlTemplate>
                                                 </Setter.Value>
                                             </Setter>

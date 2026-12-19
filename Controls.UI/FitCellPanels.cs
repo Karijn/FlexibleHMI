@@ -1,8 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
-using Controls.UI;
 
-namespace GridControl;
+namespace Controls.UI;
 
 internal static class CellFitLayout
 {

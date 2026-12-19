@@ -29,9 +29,10 @@ internal static class GridCellFitChecks
         grid.Bindings[nameof(grid.BorderWidth)].PropertyName = "";
         var cell = grid.Cells[0];
         cell.Padding = 0; cell.BorderWidth = 0;
-        var child = new BaseControlViewModel(variables) { Width = 200, Height = 100 };
+        var child = new BaseControlViewModel(variables) { Width = 200, Height = 100, KeepAspectRatio = true };
         child.Bindings[nameof(child.Width)].PropertyName = "";
         child.Bindings[nameof(child.Height)].PropertyName = "";
+        child.Bindings[nameof(child.KeepAspectRatio)].PropertyName = "";
         child.OnDocumentItemReattached();
         grid.Children.Add(child);
         var key = new DataTemplateKey(typeof(BaseControlViewModel));
@@ -44,17 +45,31 @@ internal static class GridCellFitChecks
         try
         {
             Pump();
-            Check(!Descendants(view).OfType<Viewbox>().Any(), "fit disabled by default");
+            Check(!Descendants(view).OfType<ResponsiveFitHost>().Any(), "fit disabled by default");
             child.FitToGridCell = true; Pump();
             void FitSize(double width, double height)
             {
-                var box = Descendants(view).OfType<Viewbox>().First();
-                var control = Descendants(box).OfType<BaseControl>().Single();
-                var rect = control.TransformToAncestor(box).TransformBounds(new Rect(new Point(), control.RenderSize));
-                Check(Math.Abs(rect.Width - width) < 1 && Math.Abs(rect.Height - height) < 1, $"fit size: expected {width}x{height}, got {rect.Width}x{rect.Height}");
+                var host = Descendants(view).OfType<ResponsiveFitHost>().First();
+                var control = Descendants(host).OfType<BaseControl>().Single();
+                Check(Math.Abs(control.ActualWidth - width) < 1 && Math.Abs(control.ActualHeight - height) < 1, $"fit size: expected {width}x{height}, got {control.ActualWidth}x{control.ActualHeight}");
                 Check(child.Width == 200 && child.Height == 100, "stored dimensions unchanged");
             }
             FitSize(400, 200);
+            var fittedControl = Descendants(Descendants(view).OfType<ResponsiveFitHost>().First()).OfType<BaseControl>().Single();
+            Check(fittedControl.RenderTransform.Value.IsIdentity && fittedControl.FontSize == SystemFonts.MessageFontSize, "fit resizes layout without scaling text or visuals");
+            child.KeepAspectRatio = false; Pump(); FitSize(400, 300);
+            child.MarginLeft = 10; child.MarginRight = 20; child.MarginTop = 5; child.MarginBottom = 15; Pump(); FitSize(370, 280);
+            child.MarginLeft = 0; child.MarginRight = 0; child.MarginTop = 0; child.MarginBottom = 0;
+            child.KeepAspectRatio = true; Pump(); FitSize(400, 200);
+            variables.Set("fitWidth", 100d); child.Bindings[nameof(child.Width)].PropertyName = "fitWidth"; Pump(); FitSize(300, 300);
+            variables.Set("fitWidth", 50d); Pump(); FitSize(150, 300);
+            child.Bindings[nameof(child.Width)].PropertyName = ""; Pump(); FitSize(400, 200);
+            variables.Set("fitAspect", false); child.Bindings[nameof(child.KeepAspectRatio)].PropertyName = "fitAspect"; Pump(); FitSize(400, 300);
+            variables.Set("fitAspect", true); Pump(); FitSize(400, 200);
+            child.Bindings[nameof(child.KeepAspectRatio)].PropertyName = "";
+            child.Width = double.NaN; Pump();
+            Check(Math.Abs(fittedControl.ActualWidth - 400) < 1 && Math.Abs(fittedControl.ActualHeight - 300) < 1, "automatic dimension fills when no explicit aspect ratio is available");
+            child.Width = 200; Pump(); FitSize(400, 200);
             grid.ColumnCount = 2; Pump(); FitSize(200, 100);
             cell.ColumnSpan = 2; Pump(); FitSize(400, 200);
             cell.Padding = 10; Pump(); FitSize(380, 190);
@@ -65,25 +80,25 @@ internal static class GridCellFitChecks
             cell.Panel = CellPanelKind.Wrap; Pump(); FitSize(200, 100);
             cell.Orientation = CellOrientation.Vertical; Pump(); FitSize(200, 100);
             child.Bindings[nameof(child.FitToGridCell)].PropertyName = "fit"; Pump();
-            Check(!Descendants(view).OfType<Viewbox>().Any(), "variable disables fit");
+            Check(!Descendants(view).OfType<ResponsiveFitHost>().Any(), "variable disables fit");
             variables.Set("fit", true); Pump(); FitSize(200, 100);
             cell.Panel = CellPanelKind.Stack; cell.Orientation = CellOrientation.Vertical; grid.Height = 300; Pump();
             var second = new BaseControlViewModel(variables) { Width = 100, Height = 50, FitToGridCell = true };
             second.Bindings[nameof(second.Width)].PropertyName = ""; second.Bindings[nameof(second.Height)].PropertyName = "";
             grid.Children.Add(second); Pump();
-            var boxes = Descendants(view).OfType<Viewbox>().ToArray();
+            var boxes = Descendants(view).OfType<ResponsiveFitHost>().ToArray();
             Check(boxes.Length == 2 && Math.Abs(boxes[0].ActualHeight - 150) < 1 && Math.Abs(boxes[1].ActualHeight - 150) < 1, "fitting stack children share the cell");
             second.FitToGridCell = false; Pump();
-            boxes = Descendants(view).OfType<Viewbox>().ToArray();
+            boxes = Descendants(view).OfType<ResponsiveFitHost>().ToArray();
             var panel = Descendants(view).OfType<FitCellStackPanel>().Single(panel => panel.Children.Count == 2);
             var siblingSize = panel.Children[1].DesiredSize.Height;
             var fitSlot = LayoutInformation.GetLayoutSlot((FrameworkElement)panel.Children[0]);
             Check(boxes.Length == 1 && Math.Abs(fitSlot.Height - (300 - siblingSize)) < 1 && siblingSize > 0, $"natural-size sibling reserves space: fit slot={fitSlot.Height}, sibling={siblingSize}");
             second.FitToGridCell = true; cell.Orientation = CellOrientation.Horizontal; Pump();
-            boxes = Descendants(view).OfType<Viewbox>().ToArray();
+            boxes = Descendants(view).OfType<ResponsiveFitHost>().ToArray();
             Check(boxes.Length == 2 && Math.Abs(boxes[0].ActualWidth - 200) < 1 && Math.Abs(boxes[1].ActualWidth - 200) < 1, "horizontal stack shares remaining width");
             grid.Children.Remove(second); Pump();
-            Check(Descendants(view).OfType<Viewbox>().Count() == 1, "removing a fitting child restores the available space");
+            Check(Descendants(view).OfType<ResponsiveFitHost>().Count() == 1, "removing a fitting child restores the available space");
         }
         finally
         {

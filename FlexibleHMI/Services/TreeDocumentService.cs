@@ -50,7 +50,8 @@ public sealed class TreeDocumentService : ITreeDocumentService
             Items = items.Select(ToDocumentItem).ToList(),
             Properties = _treeDocumentProperties.GetVariabeles().ToList(),
             Width = size.Width, Height = size.Height,
-            WidthSource = size.WidthSource, HeightSource = size.HeightSource
+            WidthSource = size.WidthSource, HeightSource = size.HeightSource,
+            ShowSizeBoundaries = size.ShowSizeBoundaries, ShowSizeBoundariesSource = size.ShowSizeBoundariesSource, Appearance = size.Appearance
         };
 
         var json = JsonSerializer.Serialize(document, SerializerOptions);
@@ -84,9 +85,12 @@ public sealed class TreeDocumentService : ITreeDocumentService
 
         if (document.Width.HasValue != document.Height.HasValue ||
             (document.Width.HasValue && (!double.IsFinite(document.Width.Value) || document.Width.Value <= 0 || !double.IsFinite(document.Height!.Value) || document.Height.Value <= 0)) ||
-            (!document.Width.HasValue && (!string.IsNullOrEmpty(document.WidthSource) || !string.IsNullOrEmpty(document.HeightSource))))
+            (!document.Width.HasValue && (!string.IsNullOrEmpty(document.WidthSource) || !string.IsNullOrEmpty(document.HeightSource) || !string.IsNullOrEmpty(document.ShowSizeBoundariesSource))))
             throw new InvalidDataException("Invalid document dimensions.");
-        var size = document.Width.HasValue ? new DocumentSizeSettings(document.Width.Value, document.Height!.Value, document.WidthSource, document.HeightSource) : null;
+        document.Appearance?.Validate();
+        var size = document.Width.HasValue ? new DocumentSizeSettings(document.Width.Value, document.Height!.Value, document.WidthSource, document.HeightSource, document.ShowSizeBoundaries, document.Appearance, document.ShowSizeBoundariesSource) : null;
+        if (size is null && document.Appearance is not null)
+            throw new InvalidDataException("Document appearance requires document dimensions.");
         var itemCount = 0;
         var items = new List<TreeItemNode>(document.Items.Count);
         foreach (var item in document.Items)
@@ -198,6 +202,9 @@ public sealed class TreeDocumentService : ITreeDocumentService
         public double? Height { get; set; }
         public string? WidthSource { get; set; }
         public string? HeightSource { get; set; }
+        public bool ShowSizeBoundaries { get; set; }
+        public string? ShowSizeBoundariesSource { get; set; }
+        public DocumentAppearanceSettings? Appearance { get; set; }
     }
 
     private sealed class HmiTreeItem

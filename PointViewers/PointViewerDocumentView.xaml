@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI"
              xmlns:local="clr-namespace:PointViewers">
-    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Top">
+    <UserControl.Resources><BooleanToVisibilityConverter x:Key="BooleanVisibility" /></UserControl.Resources>
+    <controls:ResponsiveFitStatusPanel HorizontalAlignment="Left" VerticalAlignment="Top">
         <controls:BaseControl AppearanceBindings="{Binding Bindings}"
             Width="{Binding Bindings[Width].Effective}" Height="{Binding Bindings[Height].Effective}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}"
             Title="{Binding Bindings[Title].Effective}" TitleFont="{Binding Bindings[TitleFont].Effective}" TitleFontSize="{Binding Bindings[TitleFontSize].Effective}" TitlePlacement="{Binding Bindings[TitlePlacement].Effective}" TitleColor="{Binding Bindings[TitleColor].Effective}"
@@ -17,11 +18,13 @@
             <Grid>
                 <local:PointPlot x:Name="Plot" Model="{Binding}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4">
-                    <Button Content="Fit" Padding="6,2" Margin="0,0,4,0" Click="Fit_Click" />
-                    <Button Content="Reset" Padding="6,2" Click="Reset_Click" />
+                    <Button Content="Fit" Padding="6,2" Margin="0,0,4,0" Visibility="{Binding Bindings[ShowFitButton].Effective, Converter={StaticResource BooleanVisibility}}" Click="Fit_Click" />
+                    <Button Content="Reset" Padding="6,2" Visibility="{Binding Bindings[ShowResetButton].Effective, Converter={StaticResource BooleanVisibility}}" Click="Reset_Click" />
                 </StackPanel>
             </Grid>
         </controls:BaseControl>
-        <TextBlock Text="{Binding Status}" Foreground="Firebrick" TextWrapping="Wrap" />
-    </StackPanel>
+        <TextBlock Text="{Binding Status}" Foreground="Firebrick" TextWrapping="Wrap">
+            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed" /></Trigger></Style.Triggers></Style></TextBlock.Style>
+        </TextBlock>
+    </controls:ResponsiveFitStatusPanel>
 </UserControl>

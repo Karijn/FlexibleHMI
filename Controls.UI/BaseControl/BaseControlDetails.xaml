@@ -94,7 +94,7 @@
                     <CheckBox x:Name="KeepAspectRatioEditor" Style="{StaticResource FlagEditor}" Visibility="{Binding Bindings[KeepAspectRatio].PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding KeepAspectRatio, Mode=TwoWay}" />
                 </Grid>
                 <TextBlock Style="{StaticResource ValidationMessage}" Text="{Binding Bindings[KeepAspectRatio].Status}" />
-                <TextBlock Text="Fit to grid cell (preserve aspect ratio)" />
+                <TextBlock Text="Fit to grid cell" />
                 <Grid>
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <local:PropertyValueSelector x:Name="FitToGridCellSource" Style="{StaticResource BooleanSource}" PropertyName="{Binding Bindings[FitToGridCell].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Fit to grid cell source" />

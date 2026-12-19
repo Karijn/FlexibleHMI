@@ -61,6 +61,24 @@ internal static class PointViewersChecks
             var plot2 = Descendants(view2).OfType<PointPlot>().Single();
             var plot3 = Descendants(view3).OfType<PointPlot>().Single();
             Check(plot2.Model == model2 && plot3.Model == model3, "plots bind to matching models");
+            foreach (var (model, view) in new (PointViewerViewModel, PointViewerDocumentView)[] { (model2, view2), (model3, view3) })
+            {
+                var fitButton = Descendants(view).OfType<Button>().Single(button => Equals(button.Content, "Fit"));
+                var resetButton = Descendants(view).OfType<Button>().Single(button => Equals(button.Content, "Reset"));
+                Check(fitButton.Visibility == Visibility.Collapsed && resetButton.Visibility == Visibility.Collapsed, "command buttons are hidden by default");
+                model.ShowFitButton = true; Pump();
+                Check(fitButton.Visibility == Visibility.Visible, "Fit command can be enabled directly");
+                model.ShowFitButton = false; variables.Set("ShowResetCommand", true);
+                model.Bindings[nameof(PointViewerViewModel.ShowResetButton)].PropertyName = "ShowResetCommand"; Pump();
+                Check(resetButton.Visibility == Visibility.Visible, "Reset command can be enabled by Boolean binding");
+                variables.Set("ShowResetCommand", false); Pump();
+                Check(resetButton.Visibility == Visibility.Collapsed, "Reset command follows live Boolean changes");
+                var saved = model.SaveDocumentData();
+                PointViewerViewModel restored = model.Dimensions == 2 ? new Points2DViewModel(variables) : new Points3DViewModel(variables);
+                restored.LoadDocumentData(saved);
+                Check(!restored.ShowFitButton && !restored.ShowResetButton && restored.Bindings[nameof(PointViewerViewModel.ShowResetButton)].PropertyName == "ShowResetCommand", "command options and source binding persist");
+                model.Bindings[nameof(PointViewerViewModel.ShowResetButton)].PropertyName = "";
+            }
             model2.AddSetCommand.Execute(null);
             var extra = model2.Sets[1]; extra.Name = "Line"; extra.SourceProperty = "Grid2"; extra.Connection = PointConnectionMode.Lines; extra.Color = Colors.Orange;
             model2.AddSetCommand.Execute(null);

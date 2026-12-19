@@ -64,6 +64,8 @@ public partial class MainWindow : Window
         AddHandler(GridDropRequest.Event, new EventHandler<GridDropRequest>(GridDrop_Requested));
 
         _userSettingsService = userSettingsService;
+        DetailsExpanderState.SetSettings(FirstContent, userSettingsService);
+        DetailsExpanderState.SetSettings(SecondContent, userSettingsService);
         Width = Math.Clamp(userSettingsService.WindowWidth, MinWidth, Math.Max(MinWidth, SystemParameters.WorkArea.Width));
         Height = Math.Clamp(userSettingsService.WindowHeight, MinHeight, Math.Max(MinHeight, SystemParameters.WorkArea.Height));
         _lastWindowWasMaximized = userSettingsService.IsWindowMaximized;

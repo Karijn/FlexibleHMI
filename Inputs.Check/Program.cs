@@ -458,13 +458,16 @@ internal static class Program
             DocumentSizeChecks.Run();
             DocumentSizeViewChecks.Run();
             WindowPlacementChecks.Run();
-            Console.WriteLine("Document size and window placement verification passed.");
+            DetailsExpanderStateChecks.Run();
+            Console.WriteLine("Document size, window placement, and details expander verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "grid-control")
         {
             GridControlChecks.Run();
             GridCellFitChecks.Run();
+            DocumentGridFitChecks.Run();
+            ResponsiveFitStatusChecks.Run();
             GridCellDropChecks.Run();
             GridCellBorderChecks.Run();
             GridCellDetailsChecks.Run();

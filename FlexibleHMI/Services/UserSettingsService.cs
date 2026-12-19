@@ -91,6 +91,20 @@ public sealed class UserSettingsService : IUserSettingsService
     public double RightPanelWidth { get => _settings.RightPanelWidth; set => _settings.RightPanelWidth = value; }
 
     /// <inheritdoc/>
+    public bool? GetDetailsExpanderState(string header)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(header);
+        return _settings.DetailsExpanderStates is { } states && states.TryGetValue(header, out var expanded) ? expanded : null;
+    }
+
+    /// <inheritdoc/>
+    public void SetDetailsExpanderState(string header, bool isExpanded)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(header);
+        (_settings.DetailsExpanderStates ??= new Dictionary<string, bool>())[header] = isExpanded;
+    }
+
+    /// <inheritdoc/>
     public void AddRecentFile(string filePath)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
@@ -232,6 +246,7 @@ public sealed class UserSettingsService : IUserSettingsService
         public bool IsRightPanelExpanded { get; set; } = true;
         public double RightPanelWidth { get; set; } = 300;
 
+        public Dictionary<string, bool>? DetailsExpanderStates { get; set; } = new();
 
         public List<string>? RecentFiles { get; set; } = new();
     }

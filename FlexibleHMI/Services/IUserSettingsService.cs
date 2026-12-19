@@ -57,6 +57,12 @@ public interface IUserSettingsService
     /// <summary>Gets the recently used document paths, newest first.</summary>
     IReadOnlyList<string> RecentFiles { get; }
 
+    /// <summary>Gets the saved expansion state for a details header, or null if it has no preference.</summary>
+    bool? GetDetailsExpanderState(string header);
+
+    /// <summary>Updates the details header preference, persisted with the window settings.</summary>
+    void SetDetailsExpanderState(string header, bool isExpanded);
+
     /// <summary>Adds a document path to the recent-file list.</summary>
     /// <param name="filePath">The path of the document to add.</param>
     void AddRecentFile(string filePath);

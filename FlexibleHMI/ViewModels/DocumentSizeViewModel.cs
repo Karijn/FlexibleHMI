@@ -13,11 +13,17 @@ public sealed class DocumentSizeViewModel : TreeItemNode, IVariabeleUsageProvide
     private readonly Dispatcher _dispatcher = Dispatcher.CurrentDispatcher;
     private double _width, _height;
     private string _widthSource = "", _heightSource = "";
+    private bool _showSizeBoundaries;
 
     public DocumentSizeViewModel(IVariableHandler? variables)
     {
         Variables = variables;
+        Appearance = new DocumentAppearanceViewModel(variables);
+        BoundaryBinding = new DocumentPropertyBinding(variables, DocumentPropertyKind.Boolean, () => ShowSizeBoundaries);
+        BoundaryBinding.SourceChanged += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
+        BoundaryBinding.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(DocumentPropertyBinding.Effective)) OnPropertyChanged(nameof(EffectiveShowSizeBoundaries)); };
         Name = "Document properties";
+        Appearance.Changed += (_, _) => Changed?.Invoke(this, EventArgs.Empty);
         Reset();
         if (variables is not null) variables.VariableChanged += OnVariableChanged;
     }
@@ -32,10 +38,14 @@ public sealed class DocumentSizeViewModel : TreeItemNode, IVariabeleUsageProvide
         return copy;
     }
     public IEnumerable<VariabeleReference> GetPropertyReferences() => VariabeleReference.WithRoots(
-        VariabeleReference.From((WidthSource, "Width"), (HeightSource, "Height")),
+        VariabeleReference.From((WidthSource, "Width"), (HeightSource, "Height"), (BoundaryBinding.PropertyName, "Show size boundaries"))
+            .Concat(Appearance.Bindings.SelectMany(item => VariabeleReference.From((item.Value.PropertyName, item.Key)))),
         name => Variables is null ? null : VariabeleBinding.GetRootName(Variables, name));
 
     public IVariableHandler? Variables { get; }
+    public DocumentAppearanceViewModel Appearance { get; }
+    public DocumentPropertyBinding BoundaryBinding { get; }
+    public bool EffectiveShowSizeBoundaries => (bool)BoundaryBinding.Effective;
     public event EventHandler? Changed;
     public double Width { get => _width; set => SetDimension(ref _width, value, nameof(Width)); }
     public double Height { get => _height; set => SetDimension(ref _height, value, nameof(Height)); }
@@ -45,18 +55,27 @@ public sealed class DocumentSizeViewModel : TreeItemNode, IVariabeleUsageProvide
     public double EffectiveHeight => Resolve(HeightSource, Height, out _);
     public string WidthStatus => Status(WidthSource, Width);
     public string HeightStatus => Status(HeightSource, Height);
+    public bool ShowSizeBoundaries
+    {
+        get => _showSizeBoundaries;
+        set { if (SetProperty(ref _showSizeBoundaries, value)) { BoundaryBinding.Refresh(); Changed?.Invoke(this, EventArgs.Empty); } }
+    }
 
-    public DocumentSizeSettings Save() => new(Width, Height, WidthSource, HeightSource);
+    public DocumentSizeSettings Save() => new(Width, Height, WidthSource, HeightSource, ShowSizeBoundaries, Appearance.Save(), BoundaryBinding.PropertyName);
 
     public void Load(DocumentSizeSettings? settings)
     {
         if (settings is null) { Reset(); return; }
         Validate(settings.Width, nameof(settings.Width));
         Validate(settings.Height, nameof(settings.Height));
+        settings.Appearance?.Validate();
         Width = settings.Width;
         Height = settings.Height;
         WidthSource = settings.WidthSource ?? "";
         HeightSource = settings.HeightSource ?? "";
+        ShowSizeBoundaries = settings.ShowSizeBoundaries;
+        BoundaryBinding.PropertyName = settings.ShowSizeBoundariesSource ?? "";
+        Appearance.Load(settings.Appearance);
     }
 
     public void Reset() => Load(new DocumentSizeSettings(SystemParameters.PrimaryScreenWidth, SystemParameters.PrimaryScreenHeight, "", ""));
@@ -104,7 +123,12 @@ public sealed class DocumentSizeViewModel : TreeItemNode, IVariabeleUsageProvide
     }
     private void OnVariableChanged(object? sender, VariableChanged change)
     {
-        if (!VariabeleBinding.IsAffected(WidthSource, change.Name) && !VariabeleBinding.IsAffected(HeightSource, change.Name)) return;
-        if (_dispatcher.CheckAccess()) NotifyEffective(); else _dispatcher.BeginInvoke(new Action(NotifyEffective));
+        void Refresh()
+        {
+            if (VariabeleBinding.IsAffected(WidthSource, change.Name) || VariabeleBinding.IsAffected(HeightSource, change.Name)) NotifyEffective();
+            if (BoundaryBinding.IsAffected(change.Name)) BoundaryBinding.Refresh();
+            Appearance.Refresh(change.Name);
+        }
+        if (_dispatcher.CheckAccess()) Refresh(); else _dispatcher.BeginInvoke(new Action(Refresh));
     }
 }

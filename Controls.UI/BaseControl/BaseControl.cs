@@ -1,4 +1,5 @@
 using Controls.Interfaces;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -8,9 +9,14 @@ namespace Controls.UI;
 
 public class BaseControl : UserControl, IBaseControl
 {
-    static BaseControl() => DefaultStyleKeyProperty.OverrideMetadata(typeof(BaseControl), new FrameworkPropertyMetadata(typeof(BaseControl)));
+    static BaseControl()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(typeof(BaseControl), new FrameworkPropertyMetadata(typeof(BaseControl)));
+        WidthProperty.OverrideMetadata(typeof(BaseControl), new FrameworkPropertyMetadata(double.NaN, null, CoerceWidth));
+        HeightProperty.OverrideMetadata(typeof(BaseControl), new FrameworkPropertyMetadata(double.NaN, null, CoerceHeight));
+    }
 
-    public static readonly DependencyProperty KeepAspectRatioProperty = DependencyProperty.Register(nameof(KeepAspectRatio), typeof(bool), typeof(BaseControl), new PropertyMetadata(false));
+    public static readonly DependencyProperty KeepAspectRatioProperty = DependencyProperty.Register(nameof(KeepAspectRatio), typeof(bool), typeof(BaseControl), new PropertyMetadata(false, OnFitPropertyChanged));
 
     public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(nameof(Title), typeof(string), typeof(BaseControl), new PropertyMetadata(string.Empty), IsNotNull);
     public static readonly DependencyProperty TitleFontProperty = DependencyProperty.Register(nameof(TitleFont), typeof(FontFamily), typeof(BaseControl), new PropertyMetadata(SystemFonts.MessageFontFamily), IsNotNull);
@@ -77,10 +83,67 @@ public class BaseControl : UserControl, IBaseControl
 
     private static DependencyProperty RegisterBrush(string name) => DependencyProperty.Register(name, typeof(Brush), typeof(BaseControl), new PropertyMetadata(null));
 
+    internal void RefreshFit()
+    {
+        CoerceValue(WidthProperty);
+        CoerceValue(HeightProperty);
+    }
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == DataContextProperty || e.Property == MarginProperty) RefreshFit();
+    }
+
+    private static void OnFitPropertyChanged(DependencyObject target, DependencyPropertyChangedEventArgs args) => ((BaseControl)target).RefreshFit();
+    private static object CoerceWidth(DependencyObject target, object value) => ((BaseControl)target).FitDimension((double)value, true);
+    private static object CoerceHeight(DependencyObject target, object value) => ((BaseControl)target).FitDimension((double)value, false);
+
+    private double FitDimension(double original, bool width)
+    {
+        var slot = ResponsiveGridFit.GetSlot(this);
+        if (slot is null || !ReferenceEquals(DataContext, slot.Model)) return original;
+        var margin = Margin;
+        double availableWidth = Math.Max(0, slot.Size.Width - margin.Left - margin.Right);
+        double availableHeight = Math.Max(0, slot.Size.Height - margin.Top - margin.Bottom);
+        if (KeepAspectRatio && AppearanceBindings is { } bindings &&
+            bindings.TryGetValue(nameof(BaseControlViewModel.Width), out var widthBinding) &&
+            bindings.TryGetValue(nameof(BaseControlViewModel.Height), out var heightBinding) &&
+            widthBinding.Effective is double naturalWidth && heightBinding.Effective is double naturalHeight &&
+            double.IsFinite(naturalWidth) && double.IsFinite(naturalHeight) && naturalWidth > 0 && naturalHeight > 0)
+        {
+            if (naturalWidth >= naturalHeight)
+            {
+                double ratio = naturalHeight / naturalWidth;
+                if (availableWidth * ratio <= availableHeight) availableHeight = availableWidth * ratio;
+                else availableWidth = availableHeight / ratio;
+            }
+            else
+            {
+                double ratio = naturalWidth / naturalHeight;
+                if (availableHeight * ratio <= availableWidth) availableWidth = availableHeight * ratio;
+                else availableHeight = availableWidth / ratio;
+            }
+        }
+        return width ? availableWidth : availableHeight;
+    }
+
+    private void FitBindingChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(BaseControlVariabeleBinding.Effective)) RefreshFit();
+    }
+
     private static void OnAppearanceBindingsChanged(DependencyObject target, DependencyPropertyChangedEventArgs args)
     {
         var control = (BaseControl)target;
+        if (args.OldValue is IReadOnlyDictionary<string, BaseControlVariabeleBinding> previous)
+            foreach (var name in new[] { nameof(BaseControlViewModel.Width), nameof(BaseControlViewModel.Height), nameof(BaseControlViewModel.KeepAspectRatio) })
+                if (previous.TryGetValue(name, out var binding)) PropertyChangedEventManager.RemoveHandler(binding, control.FitBindingChanged, nameof(BaseControlVariabeleBinding.Effective));
         var bindings = (IReadOnlyDictionary<string, BaseControlVariabeleBinding>?)args.NewValue;
+        if (bindings is not null)
+            foreach (var name in new[] { nameof(BaseControlViewModel.Width), nameof(BaseControlViewModel.Height), nameof(BaseControlViewModel.KeepAspectRatio) })
+                if (bindings.TryGetValue(name, out var binding)) PropertyChangedEventManager.AddHandler(binding, control.FitBindingChanged, nameof(BaseControlVariabeleBinding.Effective));
+        control.RefreshFit();
         foreach (var (name, property) in new[]
         {
             (nameof(TitleColor), TitleBrushProperty), (nameof(SubTitleColor), SubTitleBrushProperty),

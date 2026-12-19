@@ -20,7 +20,7 @@ public abstract partial class PointViewerViewModel : BaseControlViewModel
     private bool _loading;
     private string _status = string.Empty;
     private double _zoom = 1, _viewX, _viewY, _viewZ, _rotation, _yaw = -35, _pitch = -25, _roll;
-    private bool _showAxes = true;
+    private bool _showAxes = true, _showFitButton, _showResetButton;
     private readonly HashSet<PointSetViewModel> _observedSets = [];
 
     protected PointViewerViewModel(IVariableHandler variables, int dimensions, string title) : base(variables ?? throw new ArgumentNullException(nameof(variables)), true)
@@ -43,6 +43,8 @@ public abstract partial class PointViewerViewModel : BaseControlViewModel
         AddBinding(nameof(Pitch), BaseControlVariabeleKind.Signed, () => Pitch);
         AddBinding(nameof(Roll), BaseControlVariabeleKind.Signed, () => Roll);
         AddBinding(nameof(ShowAxes), BaseControlVariabeleKind.Boolean, () => ShowAxes);
+        AddBinding(nameof(ShowFitButton), BaseControlVariabeleKind.Boolean, () => ShowFitButton);
+        AddBinding(nameof(ShowResetButton), BaseControlVariabeleKind.Boolean, () => ShowResetButton);
         Sets.CollectionChanged += (_, _) => ObserveSets();
         AddSet();
         Sets[0].DirectJson = PointData.SampleJson(dimensions);
@@ -62,6 +64,8 @@ public abstract partial class PointViewerViewModel : BaseControlViewModel
     public double Pitch { get => _pitch; set => SetCameraValue(ref _pitch, value, -89, 89); }
     public double Roll { get => _roll; set => SetCameraValue(ref _roll, value); }
     public bool ShowAxes { get => _showAxes; set => SetProperty(ref _showAxes, value); }
+    public bool ShowFitButton { get => _showFitButton; set => SetProperty(ref _showFitButton, value); }
+    public bool ShowResetButton { get => _showResetButton; set => SetProperty(ref _showResetButton, value); }
     public double EffectiveZoom => BoundNumber(nameof(Zoom), .000001, 1_000_000, Zoom);
     public double EffectiveViewX => BoundNumber(nameof(ViewX), double.MinValue, double.MaxValue, ViewX);
     public double EffectiveViewY => BoundNumber(nameof(ViewY), double.MinValue, double.MaxValue, ViewY);
@@ -170,9 +174,11 @@ public abstract partial class PointViewerViewModel : BaseControlViewModel
     private sealed record Settings(JsonElement Base, List<PointSetSettings>? Sets = null,
         string? SourceProperty = null, string? DirectJson = null, double? PointSize = null, string? PointColor = null,
         bool? ShowAxes = null, double? Zoom = null, double? ViewX = null, double? ViewY = null, double? ViewZ = null,
-        double? Rotation = null, double? Yaw = null, double? Pitch = null, double? Roll = null);
+        double? Rotation = null, double? Yaw = null, double? Pitch = null, double? Roll = null,
+        bool? ShowFitButton = null, bool? ShowResetButton = null);
     public override JsonElement SaveDocumentData() => JsonSerializer.SerializeToElement(new Settings(base.SaveDocumentData(), Sets.Select(set => set.Save()).ToList(),
-        ShowAxes: ShowAxes, Zoom: Zoom, ViewX: ViewX, ViewY: ViewY, ViewZ: ViewZ, Rotation: Rotation, Yaw: Yaw, Pitch: Pitch, Roll: Roll));
+        ShowAxes: ShowAxes, Zoom: Zoom, ViewX: ViewX, ViewY: ViewY, ViewZ: ViewZ, Rotation: Rotation, Yaw: Yaw, Pitch: Pitch, Roll: Roll,
+        ShowFitButton: ShowFitButton, ShowResetButton: ShowResetButton));
     public override void LoadDocumentData(JsonElement data)
     {
         var saved = data.Deserialize<Settings>() ?? throw new InvalidDataException("Invalid point viewer settings.");
@@ -197,11 +203,13 @@ public abstract partial class PointViewerViewModel : BaseControlViewModel
         {
             Sets.Clear(); foreach (var set in sets) Sets.Add(set);
             _showAxes = saved.ShowAxes ?? true;
+            _showFitButton = saved.ShowFitButton ?? false; _showResetButton = saved.ShowResetButton ?? false;
             _zoom = saved.Zoom ?? 1; _viewX = saved.ViewX ?? 0; _viewY = saved.ViewY ?? 0; _viewZ = saved.ViewZ ?? 0;
             _rotation = saved.Rotation ?? 0; _yaw = saved.Yaw ?? -35; _pitch = saved.Pitch ?? -25; _roll = saved.Roll ?? 0;
         }
         finally { _loading = false; }
-        OnPropertyChanged(nameof(ShowAxes)); OnPropertyChanged(nameof(Zoom)); OnPropertyChanged(nameof(ViewX)); OnPropertyChanged(nameof(ViewY)); OnPropertyChanged(nameof(ViewZ));
+        OnPropertyChanged(nameof(ShowAxes)); OnPropertyChanged(nameof(ShowFitButton)); OnPropertyChanged(nameof(ShowResetButton));
+        OnPropertyChanged(nameof(Zoom)); OnPropertyChanged(nameof(ViewX)); OnPropertyChanged(nameof(ViewY)); OnPropertyChanged(nameof(ViewZ));
         OnPropertyChanged(nameof(Rotation)); OnPropertyChanged(nameof(Yaw)); OnPropertyChanged(nameof(Pitch)); OnPropertyChanged(nameof(Roll));
         RefreshStatus(); PlotChanged?.Invoke(this, EventArgs.Empty);
     }

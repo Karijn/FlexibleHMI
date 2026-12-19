@@ -6,7 +6,9 @@
         xmlns:pg="clr-namespace:WpfVariabeleGrid;assembly=WpfVariabeleGrid"
         xmlns:scm="clr-namespace:System.ComponentModel;assembly=WindowsBase"
         xmlns:controlui="clr-namespace:Controls.UI;assembly=Controls.UI"
+        xmlns:colorpicker="clr-namespace:ColorPicker;assembly=ColorPicker"
         xmlns:converters="clr-namespace:FlexibleHMI.Converters"
+        xmlns:views="clr-namespace:FlexibleHMI.Views"
         xmlns:local="clr-namespace:FlexibleHMI" xmlns:viewmodels="clr-namespace:FlexibleHMI.ViewModels" d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel}"
         mc:Ignorable="d"
         Title="{Binding WindowTitle}" Height="450" Width="800" MinHeight="360" MinWidth="600"
@@ -37,9 +39,19 @@
 
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
         <converters:BoolToColorBrushConverter x:Key="BoolToColorBrushConverter" />
+        <controlui:PropertySourceVisibilityConverter x:Key="SourceVisibility" />
 
         <Style x:Key="MainDocumentItemStyle" TargetType="ContentPresenter">
             <Style.Triggers>
+                <DataTrigger Binding="{Binding Bindings[FitToGridCell].Effective}" Value="True">
+                    <Setter Property="ContentTemplate">
+                        <Setter.Value>
+                            <DataTemplate>
+                                <controlui:ResponsiveFitHost Content="{Binding}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                            </DataTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
                 <DataTrigger Binding="{Binding Kind}" Value="propertymanager">
                     <Setter Property="Visibility" Value="Collapsed" />
                 </DataTrigger>
@@ -736,29 +748,103 @@
                                 <Border.LayoutTransform>
                                     <ScaleTransform x:Name="DocumentScale" />
                                 </Border.LayoutTransform>
-                                <ItemsControl x:Name="MainDocument" ItemsSource="{Binding RootItems}" ItemContainerStyle="{StaticResource MainDocumentItemStyle}"
-                                              PreviewMouseLeftButtonDown="MainDocument_PreviewMouseLeftButtonDown" />
+                                <Grid>
+                                    <Border x:Name="DocumentOuterArea" Background="{Binding DocumentSize.Appearance.OuterBrush}">
+                                        <views:DocumentContentBorder x:Name="DocumentContentBorder" Margin="{Binding DocumentSize.Appearance.MarginThickness}"
+                                                Padding="{Binding DocumentSize.Appearance.PaddingThickness}" BorderThickness="{Binding DocumentSize.Appearance.BorderThickness}"
+                                                CornerRadius="{Binding DocumentSize.Appearance.BorderCornerRadius}"
+                                                BorderBrush="{Binding DocumentSize.Appearance.BorderBrush}" Background="{Binding DocumentSize.Appearance.InnerBrush}">
+                                            <ItemsControl x:Name="MainDocument" ItemsSource="{Binding RootItems}" ItemContainerStyle="{StaticResource MainDocumentItemStyle}"
+                                                          PreviewMouseLeftButtonDown="MainDocument_PreviewMouseLeftButtonDown">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate><controlui:FitCellStackPanel /></ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                            </ItemsControl>
+                                        </views:DocumentContentBorder>
+                                    </Border>
+                                    <Border x:Name="DocumentSizeBoundary" BorderBrush="DodgerBlue" BorderThickness="1" IsHitTestVisible="False"
+                                            Visibility="{Binding DocumentSize.EffectiveShowSizeBoundaries, Converter={StaticResource BooleanToVisibilityConverter}}" />
+                                </Grid>
                             </Border>
                         </ScrollViewer>
                     </DockPanel>
                 </TabItem>
 
                 <TabItem Header="Document properties">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto">
-                        <StackPanel DataContext="{Binding DocumentSize}" Margin="12" MaxWidth="500" HorizontalAlignment="Left">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalContentAlignment="Stretch">
+                        <StackPanel DataContext="{Binding DocumentSize}" Margin="12" MaxWidth="500" HorizontalAlignment="Stretch">
                             <TextBlock Text="Document size (device-independent pixels)" FontWeight="Bold" Margin="0,0,0,8" />
-                            <TextBlock Text="Width source" />
-                            <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="1" Variables="{Binding Variables}" PropertyName="{Binding WidthSource, Mode=TwoWay}" AutomationProperties.Name="Document width source" />
-                            <TextBlock Text="Width (direct value or fallback)" Margin="0,4,0,0" />
-                            <TextBox x:Name="DocumentWidthEditor" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="Document width" />
-                            <TextBlock Text="{Binding ElementName=DocumentWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+
+                            <TextBlock Text="Width" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="1" Variables="{Binding Variables}" PropertyName="{Binding WidthSource, Mode=TwoWay}" AutomationProperties.Name="Document width source" />
+                                <TextBox x:Name="DocumentWidthEditor" Grid.Column="1" Width="110" Margin="8,0,0,0" Visibility="{Binding WidthSource, Converter={StaticResource SourceVisibility}}" Text="{Binding Width, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="Document width" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding WidthSource, Converter={StaticResource SourceVisibility}}" Text="{Binding ElementName=DocumentWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            </Grid>
                             <TextBlock Text="{Binding WidthStatus}" Foreground="Firebrick" TextWrapping="Wrap" />
-                            <TextBlock Text="Height source" Margin="0,8,0,0" />
-                            <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="1" Variables="{Binding Variables}" PropertyName="{Binding HeightSource, Mode=TwoWay}" AutomationProperties.Name="Document height source" />
-                            <TextBlock Text="Height (direct value or fallback)" Margin="0,4,0,0" />
-                            <TextBox x:Name="DocumentHeightEditor" Text="{Binding Height, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="Document height" />
-                            <TextBlock Text="{Binding ElementName=DocumentHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+
+                            <TextBlock Text="Height" Margin="0,8,0,0" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="1" Variables="{Binding Variables}" PropertyName="{Binding HeightSource, Mode=TwoWay}" AutomationProperties.Name="Document height source" />
+                                <TextBox x:Name="DocumentHeightEditor" Grid.Column="1" Width="110" Margin="8,0,0,0" Visibility="{Binding HeightSource, Converter={StaticResource SourceVisibility}}" Text="{Binding Height, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" AutomationProperties.Name="Document height" />
+                                <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding HeightSource, Converter={StaticResource SourceVisibility}}" Text="{Binding ElementName=DocumentHeightEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            </Grid>
                             <TextBlock Text="{Binding HeightStatus}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            <TextBlock Text="Show size boundaries" Margin="0,8,0,0" />
+                            <Grid>
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                <controlui:PropertyValueSelector Kind="Boolean" HideDirectEditor="True" LiteralValue="False" Variables="{Binding Variables}" PropertyName="{Binding BoundaryBinding.PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document boundary source" />
+                                <CheckBox x:Name="ShowSizeBoundariesEditor" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center" Content="Visible" Visibility="{Binding BoundaryBinding.PropertyName, Converter={StaticResource SourceVisibility}}" IsChecked="{Binding ShowSizeBoundaries, Mode=TwoWay}" />
+                            </Grid>
+                            <TextBlock Text="{Binding BoundaryBinding.Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                            <Expander Header="Document border and spacing" Margin="0,8,0,0" IsExpanded="True">
+                                <StackPanel DataContext="{Binding Appearance}" Margin="8,4,0,0">
+                                    <TextBlock Text="Direct values are retained as fallbacks when the selected source is unavailable or invalid." TextWrapping="Wrap" Margin="0,0,0,6" />
+                                    <TextBlock Text="Margin (all sides)" />
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="0" Variables="{Binding Variables}" PropertyName="{Binding Bindings[Margin].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document margin source" />
+                                        <TextBox x:Name="DocumentMarginEditor" Grid.Column="1" Width="110" Margin="8,0,0,0" Visibility="{Binding Bindings[Margin].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Margin, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding Bindings[Margin].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding ElementName=DocumentMarginEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    </Grid><TextBlock Text="{Binding Bindings[Margin].Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <TextBlock Text="Padding (all sides)" />
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="0" Variables="{Binding Variables}" PropertyName="{Binding Bindings[Padding].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document padding source" />
+                                        <TextBox x:Name="DocumentPaddingEditor" Grid.Column="1" Width="110" Margin="8,0,0,0" Visibility="{Binding Bindings[Padding].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding Padding, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding Bindings[Padding].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding ElementName=DocumentPaddingEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    </Grid><TextBlock Text="{Binding Bindings[Padding].Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <TextBlock Text="Border width" />
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="0" Variables="{Binding Variables}" PropertyName="{Binding Bindings[BorderWidth].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document border width source" />
+                                        <TextBox x:Name="DocumentBorderWidthEditor" Grid.Column="1" Width="110" Margin="8,0,0,0" Visibility="{Binding Bindings[BorderWidth].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding BorderWidth, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding Bindings[BorderWidth].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding ElementName=DocumentBorderWidthEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    </Grid><TextBlock Text="{Binding Bindings[BorderWidth].Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <TextBlock Text="Corner radius" />
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                                        <controlui:PropertyValueSelector Kind="Number" HideDirectEditor="True" LiteralValue="0" Variables="{Binding Variables}" PropertyName="{Binding Bindings[CornerRadius].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document corner radius source" />
+                                        <TextBox x:Name="DocumentCornerRadiusEditor" Grid.Column="1" Width="110" Margin="8,0,0,0" Visibility="{Binding Bindings[CornerRadius].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding CornerRadius, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Visibility="{Binding Bindings[CornerRadius].PropertyName, Converter={StaticResource SourceVisibility}}" Text="{Binding ElementName=DocumentCornerRadiusEditor, Path=(Validation.Errors)[0].ErrorContent}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    </Grid><TextBlock Text="{Binding Bindings[CornerRadius].Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <TextBlock Text="Border color" />
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <controlui:PropertyValueSelector Kind="ColorOrBrush" HideDirectEditor="True" LiteralValue="#FF000000" Variables="{Binding Variables}" PropertyName="{Binding Bindings[BorderColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document border color source" />
+                                        <controlui:SingleColorPicker Grid.Column="1" Width="110" Height="28" Margin="8,0,0,0" Visibility="{Binding Bindings[BorderColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding BorderColor, Mode=TwoWay}" />
+                                    </Grid><TextBlock Text="{Binding Bindings[BorderColor].Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <TextBlock Text="Inner color" />
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <controlui:PropertyValueSelector Kind="ColorOrBrush" HideDirectEditor="True" LiteralValue="#00FFFFFF" Variables="{Binding Variables}" PropertyName="{Binding Bindings[InnerColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document inner color source" />
+                                        <controlui:SingleColorPicker Grid.Column="1" Width="110" Height="28" Margin="8,0,0,0" Visibility="{Binding Bindings[InnerColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding InnerColor, Mode=TwoWay}" />
+                                    </Grid><TextBlock Text="{Binding Bindings[InnerColor].Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                    <TextBlock Text="Outer color" />
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                                        <controlui:PropertyValueSelector Kind="ColorOrBrush" HideDirectEditor="True" LiteralValue="#00FFFFFF" Variables="{Binding Variables}" PropertyName="{Binding Bindings[OuterColor].PropertyName, Mode=TwoWay}" AutomationProperties.Name="Document outer color source" />
+                                        <controlui:SingleColorPicker Grid.Column="1" Width="110" Height="28" Margin="8,0,0,0" Visibility="{Binding Bindings[OuterColor].PropertyName, Converter={StaticResource SourceVisibility}}" colorpicker:PickerControlBase.SelectedColor="{Binding OuterColor, Mode=TwoWay}" />
+                                    </Grid><TextBlock Text="{Binding Bindings[OuterColor].Status}" Foreground="Firebrick" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Expander>
                         </StackPanel>
                     </ScrollViewer>
                 </TabItem>

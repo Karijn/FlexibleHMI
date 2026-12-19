@@ -13,8 +13,8 @@ public sealed record LoadedTreeDocument(
     IReadOnlyList<TreeDocumentVariabele> Properties,
     DocumentSizeSettings? Size = null);
 
-/// <summary>Saved document dimensions and their variable sources.</summary>
-public sealed record DocumentSizeSettings(double Width, double Height, string? WidthSource, string? HeightSource);
+/// <summary>Saved document dimensions, variable sources, boundary visibility, and appearance.</summary>
+public sealed record DocumentSizeSettings(double Width, double Height, string? WidthSource, string? HeightSource, bool ShowSizeBoundaries = false, DocumentAppearanceSettings? Appearance = null, string? ShowSizeBoundariesSource = null);
 
 /// <summary>Loads and saves HMI tree documents.</summary>
 public interface ITreeDocumentService

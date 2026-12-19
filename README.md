@@ -6,13 +6,17 @@ Flexible HMI is a plugin-based application for building documents with live prop
 
 The **Document properties** tab sets the document width and height in WPF device-independent pixels. New documents and older documents without saved dimensions default to the primary screen size. Each dimension can use a positive finite Integer or Double from Variable Manager; its direct value is retained as a fallback if the variable is missing or invalid. Dimensions and variable sources are saved with the document.
 
-The **Main document** tab clips content to these dimensions. Use its zoom slider and scrollbars to inspect the document at different scales, or select **Zoom to fit** to fit the whole document in the available viewport. Fit updates when the window or document size changes; clear it to return to the manual zoom. The manual zoom and zoom-to-fit setting are remembered when the application closes. Zoom does not change the saved document size.
+**Document border and spacing** configures uniform margin, padding, border width, corner radius, and border, inner, and outer colors. Every document property can be bound to a Variable Manager source: spacing and border dimensions accept nonnegative finite Integer or Double values, boundary visibility accepts Boolean, and colors accept Color or Brush (including gradients). Direct inputs are shown when **Direct value** is selected. Their values remain saved as fallbacks when a variable is selected; unavailable or invalid sources report a status and use that fallback. Source names and direct values are saved with the document. The margin is inside the document size, outside the border; padding is inside the border around all document controls. When spacing or a border is configured, controls are clipped to the inner area, including rounded corners. Defaults are zero spacing and border width with transparent inner and outer colors, preserving older document appearance.
+
+The **Main document** tab clips content to these dimensions. Enable **Show size boundaries** in Document properties to display a non-interactive outline around the document, including in full-screen mode; the setting is saved with the document and is off by default. Use its zoom slider and scrollbars to inspect the document at different scales, or select **Zoom to fit** to fit the whole document in the available viewport. Fit updates when the window or document size changes; clear it to return to the manual zoom. The manual zoom and zoom-to-fit setting are remembered when the application closes. Zoom does not change the saved document size.
 
 Choose **View > Full screen** or press **Ctrl+E** to show the document without window borders or application headers. Press **Ctrl+E** again to return to editing mode. The application remembers its window size, maximized state, and full-screen mode when closed; exiting full screen restores the prior window state.
 
 ## Selecting document objects
 
 Click an object in **Main document** to select it in the document tree and show its settings in the right panel. For grids and objects inside them, double-click instead; the object under the pointer is selected, or double-click an exposed part of a grid to select the grid itself. Clicking does not suppress the object's normal interaction, so a button or slider can still operate. Selection also works outside edit mode; the tree reflects it when the editing panel is shown again.
+
+The right panel remembers which settings headers are expanded or collapsed when switching selections and after closing the application. This is a user preference shared by headers with the same text, not a document setting.
 
 ## Message popups
 

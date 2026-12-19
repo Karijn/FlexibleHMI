@@ -57,9 +57,9 @@
                                 <ItemsControl.Style>
                                     <Style TargetType="ItemsControl">
                                         <Setter Property="ItemsPanel">
-                                            <Setter.Value>
+                                                <Setter.Value>
                                                 <ItemsPanelTemplate>
-                                                    <local:FitCellStackPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                                    <controls:FitCellStackPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                                                 </ItemsPanelTemplate>
                                             </Setter.Value>
                                         </Setter>
@@ -68,7 +68,7 @@
                                                 <Setter Property="ItemsPanel">
                                                     <Setter.Value>
                                                         <ItemsPanelTemplate>
-                                                            <local:FitCellWrapPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
+                                                            <controls:FitCellWrapPanel Orientation="{Binding DataContext.EffectiveOrientation, RelativeSource={RelativeSource AncestorType=ItemsControl}}" />
                                                         </ItemsPanelTemplate>
                                                     </Setter.Value>
                                                 </Setter>
@@ -86,9 +86,7 @@
                                                             <Setter Property="Template">
                                                                 <Setter.Value>
                                                                     <ControlTemplate TargetType="ContentControl">
-                                                                        <Viewbox Stretch="Uniform" StretchDirection="Both">
-                                                                            <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" />
-                                                                        </Viewbox>
+                                                                        <controls:ResponsiveFitHost Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
                                                                     </ControlTemplate>
                                                                 </Setter.Value>
                                                             </Setter>
