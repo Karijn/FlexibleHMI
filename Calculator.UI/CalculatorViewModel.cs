@@ -232,15 +232,17 @@ public partial class CalculatorViewModel : TreeItemNode, ITreeItemDocumentData, 
             }
         }
 
-        names = names.OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase).ToList();
-        foreach (var name in names.Where(name => !AvailableProperties.Contains(name, StringComparer.Ordinal)))
+        names = names.Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.CurrentCultureIgnoreCase)
+            .ThenBy(name => name, StringComparer.Ordinal).ToList();
+        var wanted = names.ToHashSet(StringComparer.Ordinal);
+        for (int i = AvailableProperties.Count - 1; i >= 0; i--)
+            if (!wanted.Contains(AvailableProperties[i])) AvailableProperties.RemoveAt(i);
+        for (int i = 0; i < names.Count; i++)
         {
-            AvailableProperties.Add(name);
-        }
-
-        foreach (var name in AvailableProperties.Where(name => !names.Contains(name, StringComparer.Ordinal)).ToList())
-        {
-            AvailableProperties.Remove(name);
+            if (i < AvailableProperties.Count && AvailableProperties[i] == names[i]) continue;
+            int existing = AvailableProperties.IndexOf(names[i]);
+            if (existing >= 0) AvailableProperties.Move(existing, i);
+            else AvailableProperties.Insert(i, names[i]);
         }
     }
 

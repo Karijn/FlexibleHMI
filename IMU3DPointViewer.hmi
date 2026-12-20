@@ -320,7 +320,7 @@
               "PaddingBottom": 0
             },
             "DirectValues": {
-              "Heading": 0
+              "Heading": 55
             }
           }
         },
@@ -331,7 +331,7 @@
           "Children": [],
           "Data": {
             "Base": {
-              "Title": "Primary flight display",
+              "Title": "",
               "TitleFont": "Segoe UI",
               "TitleFontSize": 16,
               "TitlePlacement": 0,
@@ -375,9 +375,172 @@
               "Pitch": 0,
               "Roll": 0,
               "Heading": 0,
-              "Airspeed": 0,
-              "Altitude": 0,
-              "VerticalSpeed": 0
+              "Airspeed": 100,
+              "Altitude": 123,
+              "VerticalSpeed": 55
+            }
+          }
+        },
+        {
+          "Kind": "analog-vu-meter-control",
+          "Name": "Analog VU Meter",
+          "Description": "Multi-channel analog VU meter with peak indicators",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": true,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth"
+              },
+              "FitToGridCell": true,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "ChannelCount": {
+              "Text": "1",
+              "PropertyName": ""
+            },
+            "Channels": [
+              {
+                "Name": {
+                  "Text": "Channel 1",
+                  "PropertyName": ""
+                },
+                "Color": {
+                  "Text": "#FFCD4232",
+                  "PropertyName": ""
+                },
+                "Signal": {
+                  "Text": "0",
+                  "PropertyName": ""
+                },
+                "Offset": {
+                  "Text": "0",
+                  "PropertyName": ""
+                },
+                "Amplitude": {
+                  "Text": "1",
+                  "PropertyName": ""
+                },
+                "ShowPeak": {
+                  "Text": "True",
+                  "PropertyName": ""
+                },
+                "PeakHold": {
+                  "Text": "1",
+                  "PropertyName": ""
+                },
+                "PeakFallSpeed": {
+                  "Text": "0.5",
+                  "PropertyName": ""
+                },
+                "UseGradient": {
+                  "Text": "False",
+                  "PropertyName": ""
+                },
+                "GradientStops": [
+                  {
+                    "Level": {
+                      "Text": "0",
+                      "PropertyName": ""
+                    },
+                    "Color": {
+                      "Text": "LimeGreen",
+                      "PropertyName": ""
+                    }
+                  },
+                  {
+                    "Level": {
+                      "Text": "0.5",
+                      "PropertyName": ""
+                    },
+                    "Color": {
+                      "Text": "Yellow",
+                      "PropertyName": ""
+                    }
+                  },
+                  {
+                    "Level": {
+                      "Text": "1",
+                      "PropertyName": ""
+                    },
+                    "Color": {
+                      "Text": "Red",
+                      "PropertyName": ""
+                    }
+                  }
+                ],
+                "PeakCount": {
+                  "Text": "1",
+                  "PropertyName": ""
+                },
+                "PeakThickness": {
+                  "Text": "1",
+                  "PropertyName": ""
+                },
+                "PeakFallRows": {
+                  "Text": "1",
+                  "PropertyName": ""
+                },
+                "PeakFallSpeedIncrement": {
+                  "Text": "0.1",
+                  "PropertyName": ""
+                },
+                "PeakLedSpeedIncrement": {
+                  "Text": "0.1",
+                  "PropertyName": ""
+                }
+              }
+            ],
+            "Segments": {
+              "Text": "20",
+              "PropertyName": ""
             }
           }
         }
@@ -438,7 +601,7 @@
           "PaddingRight": 0,
           "PaddingBottom": 0
         },
-        "RowCount": 2,
+        "RowCount": 3,
         "ColumnCount": 2,
         "EqualRowHeights": true,
         "EqualColumnWidths": true,
@@ -450,6 +613,10 @@
           },
           {
             "Size": "*",
+            "Source": null
+          },
+          {
+            "Size": "",
             "Source": null
           }
         ],
@@ -495,7 +662,7 @@
             "OuterColor": "#00FFFFFF",
             "BackgroundColor": "#00FFFFFF",
             "Sources": {},
-            "HorizontalAlignment": "Stretch",
+            "HorizontalAlignment": "Center",
             "VerticalAlignment": "Stretch"
           },
           {
@@ -548,13 +715,31 @@
             "Sources": {},
             "HorizontalAlignment": "Stretch",
             "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 2,
+            "Column": 0,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#04808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Center",
+            "VerticalAlignment": "Stretch"
           }
         ],
         "ChildCells": [
           1,
           0,
           3,
-          2
+          2,
+          5
         ],
         "ShowCellBorders": true
       }
@@ -722,6 +907,7 @@
   "WidthSource": "",
   "HeightSource": "",
   "ShowSizeBoundaries": true,
+  "ShowSizeBoundariesSource": "",
   "Appearance": {
     "Margin": 10,
     "Padding": 50,
@@ -729,6 +915,13 @@
     "CornerRadius": 10,
     "BorderColor": "#FFF20E0E",
     "InnerColor": "#FF6FEF1D",
-    "OuterColor": "#00FFFFFF"
+    "OuterColor": "#00FFFFFF",
+    "MarginSource": "",
+    "PaddingSource": "",
+    "BorderWidthSource": "",
+    "CornerRadiusSource": "",
+    "BorderColorSource": "",
+    "InnerColorSource": "",
+    "OuterColorSource": ""
   }
 }

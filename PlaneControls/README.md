@@ -1,8 +1,10 @@
 # PlaneControls
 
-Three add-in document controls: `attitude-indicator` (Pitch, Roll), `compass` (Heading), and `pfd` (Pitch, Roll, Heading, Airspeed, Altitude, VerticalSpeed). Angles use signed degrees; heading is displayed modulo 360. Pitch movement is visually limited to plus/minus 90 degrees; the numeric readout remains unmodified. Airspeed, altitude, and vertical speed use the caller's units. These illustrations are not certified flight instruments.
+Three add-in document controls: `attitude-indicator` (Pitch, Roll), `compass` (Heading), and `pfd` (Pitch, Roll, Heading, Airspeed, Altitude, VerticalSpeed). Angles use signed degrees; the compass and PFD rotate their compass cards from the Heading input and display it modulo 360, with north at 0 and east at 90 degrees. Pitch movement is visually limited to plus/minus 90 degrees; the numeric readout remains unmodified. Airspeed, altitude, and vertical speed use the caller's units. These illustrations are not certified flight instruments.
 
-Each input defaults to direct zero. In Details, select a numeric Variable Manager property (integer or double, including struct/vector fields) or edit the direct fallback. Missing, invalid, nonnumeric or non-finite variables display the fallback and a status. Variable changes are observed while the document item is attached.
+Each input defaults to direct zero. In Details, select a numeric Variable Manager property (integer or double, including struct/vector fields) or edit the direct fallback. Missing, invalid, nonnumeric or non-finite variables display the fallback and a status. Invalid direct entries are reported in Details and leave the last valid value unchanged. Variable changes are observed while the document item is attached.
+
+The attitude display includes pitch graduations, a fixed aircraft reference and bank marks. Compass cards include ten-degree graduations and keep their labels upright as the heading changes. The PFD combines these indicators with separate airspeed, altitude and vertical-speed readouts.
 
 ## Test API
 

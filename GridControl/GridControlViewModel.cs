@@ -105,8 +105,16 @@ public sealed class GridControlViewModel : BaseControlViewModel, ICellPositionDr
         }
     }
 
-    public bool EqualRowHeights { get => _equalRowHeights; set => SetProperty(ref _equalRowHeights, value); }
-    public bool EqualColumnWidths { get => _equalColumnWidths; set => SetProperty(ref _equalColumnWidths, value); }
+    public bool EqualRowHeights
+    {
+        get => _equalRowHeights;
+        set { if (SetProperty(ref _equalRowHeights, value)) GridFields.First(item => item.Binding == Bindings[nameof(EqualRowHeights)]).Refresh(); }
+    }
+    public bool EqualColumnWidths
+    {
+        get => _equalColumnWidths;
+        set { if (SetProperty(ref _equalColumnWidths, value)) GridFields.First(item => item.Binding == Bindings[nameof(EqualColumnWidths)]).Refresh(); }
+    }
     public bool ShowGrid { get => _showGrid; set => SetProperty(ref _showGrid, value); }
     public bool ShowCellBorders { get => _showCellBorders; set => SetProperty(ref _showCellBorders, value); }
 

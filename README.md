@@ -66,6 +66,8 @@ Use the **Struct types** tab to create a named type and add fields. Fields can u
 
 Select **Add calculation**, enter an expression and an output variabele name, and choose its output type. Enabled calculations recalculate when properties change; **Calculate** also recalculates explicitly. Disable a calculation to stop its updates. The result and any error appear on the calculation card. Calculations may create or replace scalar output properties. Avoid using the output as an input to its own calculation, or creating cycles between calculations.
 
+Double-click an available property to insert its expression reference at the cursor or replace the selection in the last expression you edited. If no expression has been selected, it is inserted in the first calculation. Available properties are sorted and can be filtered by name, ignoring case. Collapse the property pane or drag its divider to resize it; the calculation list and properties scroll independently. Expand **Expression help** at the bottom for syntax and function summaries and drag its divider to resize it.
+
 For **Struct** and **Array** outputs, first create a destination variabele with the desired struct or element type. The expression must produce a matching JSON object or array; the calculator validates it against that destination type. Integer results are rounded to the nearest integer, with midpoint values rounded to even. Numeric outputs must be finite.
 
 ### Expression syntax

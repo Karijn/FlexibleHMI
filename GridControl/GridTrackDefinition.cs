@@ -32,7 +32,11 @@ public sealed class GridTrackDefinition : ObservableObject
         {
             var text = value?.Trim() ?? "";
             ParseSize(text);
-            if (SetProperty(ref _size, text)) _changed();
+            if (SetProperty(ref _size, text))
+            {
+                Field.Refresh();
+                _changed();
+            }
         }
     }
 

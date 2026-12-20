@@ -6,20 +6,29 @@
              mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="800"
              MinWidth="650">
+    <UserControl.Resources>
+        <CollectionViewSource x:Key="FilteredProperties" Source="{Binding AvailableProperties}" Filter="Properties_Filter" />
+    </UserControl.Resources>
     <Expander Margin="12" Header="Calculator" IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
-      <DockPanel Margin="4,8,4,4">
-        <Button DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="0,0,0,8" Padding="10,5"
+      <Grid x:Name="CalculatorLayout" Margin="4,8,4,4" SizeChanged="CalculatorLayout_SizeChanged">
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="ToolbarRow" Height="Auto" />
+            <RowDefinition x:Name="CalculationsRow" Height="*" MinHeight="80" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition x:Name="HelpRow" Height="Auto" />
+        </Grid.RowDefinitions>
+        <Button Grid.Row="0" HorizontalAlignment="Left" Margin="0,0,0,8" Padding="10,5"
                 Content="Add calculation" Command="{Binding AddCalculationCommand}" />
 
-        <Grid>
+        <Grid x:Name="ContentLayout" Grid.Row="1" SizeChanged="ContentLayout_SizeChanged">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*" />
-                <ColumnDefinition Width="12" />
-                <ColumnDefinition Width="220" />
+                <ColumnDefinition x:Name="CalculationsColumn" Width="*" MinWidth="160" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="PropertiesColumn" Width="220" MinWidth="130" />
             </Grid.ColumnDefinitions>
 
-            <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto">
-                <ItemsControl ItemsSource="{Binding Calculations}">
+            <ScrollViewer x:Name="CalculationsScroll" Grid.Column="0" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="CalculationsList" ItemsSource="{Binding Calculations}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
                             <Border Margin="0,0,0,10" Padding="10" BorderBrush="#808080" BorderThickness="1" CornerRadius="4">
@@ -35,7 +44,8 @@
                                     </DockPanel>
 
                                     <TextBlock Margin="0,0,0,3" Text="Expression" />
-                                    <TextBox Margin="0,0,0,8" Padding="6"
+                                    <TextBox Margin="0,0,0,8" Padding="6" GotKeyboardFocus="Expression_GotKeyboardFocus"
+                                             AutomationProperties.Name="Expression"
                                              Text="{Binding Expression, UpdateSourceTrigger=PropertyChanged}" />
 
                                     <WrapPanel>
@@ -65,20 +75,61 @@
                 </ItemsControl>
             </ScrollViewer>
 
-            <Border Grid.Column="2" Padding="10" BorderBrush="#808080" BorderThickness="1" CornerRadius="4">
+            <GridSplitter x:Name="PropertiesSplitter" Grid.Column="1" Width="8" VerticalAlignment="Stretch"
+                          ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="Gray"
+                          AutomationProperties.Name="Resize available properties" ToolTip="Drag to resize available properties">
+                <GridSplitter.Style><Style TargetType="GridSplitter"><Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers><DataTrigger Binding="{Binding IsExpanded, ElementName=PropertiesExpander}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                </Style></GridSplitter.Style>
+            </GridSplitter>
+            <Expander x:Name="PropertiesExpander" Grid.Column="2" ExpandDirection="Left" IsExpanded="True"
+                      Expanded="Properties_Expanded" Collapsed="Properties_Collapsed">
+              <Expander.Header>
+                <TextBlock Text="Available properties">
+                  <TextBlock.LayoutTransform><RotateTransform Angle="90" /></TextBlock.LayoutTransform>
+                </TextBlock>
+              </Expander.Header>
+              <Border Padding="10" BorderBrush="#808080" BorderThickness="1" CornerRadius="4">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" FontSize="16" FontWeight="SemiBold"
-                               Text="Available properties" />
-                    <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"
-                               Text="Matrix: matrix(rows,columns,values...) or matrix(rows,columns,jsonarray(...)), midentity(n), madd, msub, mscale, mmul, mtranspose, mdeterminant (mdet), minverse, mtransform, mrows, mcols, matrixfromjson. Values are row-major. Transform accepts arrays or X/Y[/Z] objects. Select Matrix output to store a matrix." />
-                    <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"
-                               Text="Brush output: solidbrush(color), lineargradient(mode,startX,startY,endX,endY,color,offset,...), lineargradientangle(mode,angle,centerX,centerY,length,color,offset,...), radialgradient(mode,centerX,centerY,originX,originY,radiusX,radiusY,color,offset,...). Use 'relative' for percentage coordinates or 'absolute' for pixels. Supply at least two color/offset pairs; offsets use 0-1. Angles are 0-360 degrees clockwise from right." />
-                    <TextBlock DockPanel.Dock="Bottom" Margin="0,8,0,0" TextWrapping="Wrap"
-                               Text="Use names directly (MyProperty), brace names with spaces ({Outside Temperature}), struct fields (MyStruct.Settings.Limit), or array elements (Samples[0], Devices[1].Temperature). Operators: + - * / % ^, == != &lt; &lt;= &gt; &gt;=, &amp;&amp; || !. String functions: len, lower, upper, trim, substring, replace, concat, contains, startswith, endswith. DateTime: now, today, datetime, year, month, day, adddays, formatdatetime. TimeSpan: timespan, totaldays, totalhours, totalseconds, addtimespan. JSON: json, jsonobject, jsonarray, jsonparse, jsonget, jsonstring, jsonhas, jsonlength, jsonvalid. Color: color('Red'), colorfromstring, rgb(r,g,b), argb(a,r,g,b), colortostring, colortoarray, colortostruct, colortojson, colorfromarray, colorfromstruct, colorfromjson. Arrays use [A,R,G,B]; objects use A,R,G,B (A optional). Components are integers 0-255. JSON colors are strings such as &quot;#80FF0000&quot;. To store an array or struct result, first create a matching destination property; for colortostruct use Integer fields named A, R, G and B." />
-                    <ListBox ItemsSource="{Binding AvailableProperties}" />
+                    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"
+                               Text="Double-click a property to insert it in the expression." />
+                    <TextBlock DockPanel.Dock="Top" Text="Filter" />
+                    <TextBox x:Name="PropertyFilter" DockPanel.Dock="Top" Margin="0,2,0,8" TextChanged="PropertyFilter_TextChanged" AutomationProperties.Name="Filter available properties" />
+                    <TextBlock x:Name="InsertionStatus" DockPanel.Dock="Top" Foreground="Firebrick" TextWrapping="Wrap" />
+                    <ListBox x:Name="AvailablePropertiesList" ItemsSource="{Binding Source={StaticResource FilteredProperties}}"
+                             ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <EventSetter Event="MouseDoubleClick" Handler="Property_MouseDoubleClick" />
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
                 </DockPanel>
-            </Border>
+              </Border>
+            </Expander>
         </Grid>
-      </DockPanel>
-    </Expander>
+        <GridSplitter x:Name="HelpSplitter" Grid.Row="2" Height="8" HorizontalAlignment="Stretch"
+                      ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" Background="Gray"
+                      AutomationProperties.Name="Resize expression help" ToolTip="Drag to resize expression help">
+            <GridSplitter.Style>
+                <Style TargetType="GridSplitter">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers><DataTrigger Binding="{Binding IsExpanded, ElementName=HelpExpander}" Value="True"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                </Style>
+            </GridSplitter.Style>
+        </GridSplitter>
+        <Expander x:Name="HelpExpander" Grid.Row="3" Header="Expression help" Expanded="Help_Expanded" Collapsed="Help_Collapsed">
+            <ScrollViewer x:Name="HelpScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel>
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
+                               Text="Matrix: matrix(rows,columns,values...) or matrix(rows,columns,jsonarray(...)), midentity(n), madd, msub, mscale, mmul, mtranspose, mdeterminant (mdet), minverse, mtransform, mrows, mcols, matrixfromjson. Values are row-major. Transform accepts arrays or X/Y[/Z] objects. Select Matrix output to store a matrix." />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
+                               Text="Brush output: solidbrush(color), lineargradient(mode,startX,startY,endX,endY,color,offset,...), lineargradientangle(mode,angle,centerX,centerY,length,color,offset,...), radialgradient(mode,centerX,centerY,originX,originY,radiusX,radiusY,color,offset,...). Use 'relative' for percentage coordinates or 'absolute' for pixels. Supply at least two color/offset pairs; offsets use 0-1. Angles are 0-360 degrees clockwise from right." />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
+                               Text="Use names directly (MyProperty), brace names with spaces ({Outside Temperature}), struct fields (MyStruct.Settings.Limit), or array elements (Samples[0], Devices[1].Temperature). Operators: + - * / % ^, == != &lt; &lt;= &gt; &gt;=, &amp;&amp; || !. String functions: len, lower, upper, trim, substring, replace, concat, contains, startswith, endswith. DateTime: now, today, datetime, year, month, day, adddays, formatdatetime. TimeSpan: timespan, totaldays, totalhours, totalseconds, addtimespan. JSON: json, jsonobject, jsonarray, jsonparse, jsonget, jsonstring, jsonhas, jsonlength, jsonvalid. Color: color('Red'), colorfromstring, rgb(r,g,b), argb(a,r,g,b), colortostring, colortoarray, colortostruct, colortojson, colorfromarray, colorfromstruct, colorfromjson. Arrays use [A,R,G,B]; objects use A,R,G,B (A optional). Components are integers 0-255. JSON colors are strings such as &quot;#80FF0000&quot;. To store an array or struct result, first create a matching destination property; for colortostruct use Integer fields named A, R, G and B." />
+                                          </StackPanel>
+                                      </ScrollViewer>
+                                  </Expander>
+                                </Grid>
+                              </Expander>
 </UserControl>

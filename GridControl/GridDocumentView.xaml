@@ -3,6 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="clr-namespace:GridControl"
              xmlns:controls="clr-namespace:Controls.UI;assembly=Controls.UI">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BooleanVisibility" />
+    </UserControl.Resources>
     <controls:BaseControl x:Name="Board" HorizontalAlignment="Left" VerticalAlignment="Top" AppearanceBindings="{Binding Bindings}"
                           Width="{Binding Bindings[Width].Effective}" Height="{Binding Bindings[Height].Effective}" KeepAspectRatio="{Binding Bindings[KeepAspectRatio].Effective}"
                           Title="{Binding Bindings[Title].Effective}" TitleFont="{Binding Bindings[TitleFont].Effective}" TitleFontSize="{Binding Bindings[TitleFontSize].Effective}" TitlePlacement="{Binding Bindings[TitlePlacement].Effective}" TitleColor="{Binding Bindings[TitleColor].Effective}"
@@ -104,6 +107,8 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
         <local:CellBordersOverlay ItemsHost="{Binding ElementName=CellItems}" IsHitTestVisible="False" />
+        <Canvas x:Name="TrackGrippers" ClipToBounds="True"
+                Visibility="{Binding DataContext.IsEditMode, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BooleanVisibility}, FallbackValue=Collapsed}" />
         </Grid>
     </controls:BaseControl>
 </UserControl>

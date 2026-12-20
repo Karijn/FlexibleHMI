@@ -98,6 +98,7 @@
 
         <Style x:Key="CalculationStyle" TargetType="ContentPresenter">
             <Setter Property="Visibility" Value="Collapsed" />
+            <Setter Property="Height" Value="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType=ScrollViewer}}" />
             <Style.Triggers>
                 <DataTrigger Binding="{Binding Kind}" Value="calculation">
                     <Setter Property="Visibility" Value="Visible" />

@@ -44,8 +44,23 @@ public sealed class FlightDisplay : UserControl
     }
     private void Readout(string label, double value, double x, double y)
     {
-        var block = Text(label + "\n" + Number(value), 12, Brushes.Lime); block.Width = 64;
-        block.Background = Brushes.Black; Put(_surface, block, x, y);
+        Put(_surface, new Rectangle { Width = 64, Height = 42, RadiusX = 4, RadiusY = 4,
+            Fill = Brushes.Black, Stroke = Brushes.SlateGray, StrokeThickness = 1 }, x, y);
+        var block = Text(label + "\n" + Number(value), 12, Brushes.LightGreen); block.Width = 60;
+        block.TextTrimming = TextTrimming.CharacterEllipsis;
+        Put(_surface, block, x + 2, y + 3);
+    }
+    private static void RadialTick(Canvas canvas, double radius, double degrees, double outer, double inner, double thickness)
+    {
+        double radians = degrees * Math.PI / 180;
+        canvas.Children.Add(new Line
+        {
+            X1 = radius + Math.Sin(radians) * radius * inner,
+            Y1 = radius - Math.Cos(radians) * radius * inner,
+            X2 = radius + Math.Sin(radians) * radius * outer,
+            Y2 = radius - Math.Cos(radians) * radius * outer,
+            Stroke = Brushes.White, StrokeThickness = thickness, IsHitTestVisible = false
+        });
     }
     private static void DrawAttitude(Canvas parent, double cx, double cy, double radius, double pitch, double roll)
     {
@@ -64,11 +79,24 @@ public sealed class FlightDisplay : UserControl
         {
             if (angle == 0) continue;
             double y = d * 2 - angle * radius / 45;
-            Put(horizon, new Rectangle { Width = radius * .55, Height = 2, Fill = Brushes.White }, d * 2 - radius * .275, y);
+            bool major = angle % 20 == 0;
+            double width = radius * (major ? .55 : .32);
+            Put(horizon, new Rectangle { Width = width, Height = 2, Fill = Brushes.White }, d * 2 - width / 2, y);
+            if (major)
+            {
+                var left = Text(Math.Abs(angle).ToString(CultureInfo.InvariantCulture), radius < 100 ? 8 : 11);
+                left.Width = radius * .22;
+                var right = Text(left.Text, left.FontSize); right.Width = left.Width;
+                Put(horizon, left, d * 2 - width / 2 - left.Width - 2, y - left.FontSize * .65);
+                Put(horizon, right, d * 2 + width / 2 + 2, y - right.FontSize * .65);
+            }
         }
-        Put(face, new Rectangle { Width = radius * .8, Height = 4, Fill = Brushes.Yellow }, radius * .6, radius - 2);
-        Put(face, new Rectangle { Width = 4, Height = radius * .16, Fill = Brushes.Yellow }, radius - 2, radius - 2);
-        Put(parent, new Ellipse { Width = d, Height = d, Stroke = Brushes.LightGray, StrokeThickness = 4 }, cx - radius, cy - radius);
+        for (int angle = -60; angle <= 60; angle += 10)
+            RadialTick(face, radius, angle, .96, angle % 30 == 0 ? .87 : .91, angle % 30 == 0 ? 2 : 1);
+        Put(face, new Polygon { Points = new PointCollection { new(radius, radius - 4), new(radius - radius * .1, radius + radius * .08), new(radius + radius * .1, radius + radius * .08) }, Fill = Brushes.Gold }, 0, 0);
+        Put(face, new Rectangle { Width = radius * .28, Height = 4, Fill = Brushes.Gold }, radius * .47, radius - 2);
+        Put(face, new Rectangle { Width = radius * .28, Height = 4, Fill = Brushes.Gold }, radius * 1.25, radius - 2);
+        Put(parent, new Ellipse { Width = d, Height = d, Stroke = Brushes.LightGray, StrokeThickness = 4, IsHitTestVisible = false }, cx - radius, cy - radius);
         var label = Text($"P {Number(pitch)} deg   R {Number(roll)} deg", radius < 100 ? 10 : 14); label.Width = d; Put(parent, label, cx - radius, cy + radius * .72);
     }
     private static void DrawCompass(Canvas parent, double cx, double cy, double radius, double heading)
@@ -76,18 +104,23 @@ public sealed class FlightDisplay : UserControl
         double d = radius * 2;
         var face = new Canvas { Width = d, Height = d, Background = Brushes.Black, Clip = new EllipseGeometry(new Point(radius, radius), radius, radius) };
         Put(parent, face, cx - radius, cy - radius);
-        var card = new Canvas { Width = d, Height = d, RenderTransform = new RotateTransform(-heading % 360, radius, radius) };
+        double normalized = ((heading % 360) + 360) % 360;
+        var card = new Canvas { Width = d, Height = d, RenderTransform = new RotateTransform(-normalized, radius, radius) };
         Put(face, card, 0, 0);
+        for (int angle = 0; angle < 360; angle += 10)
+            RadialTick(card, radius, angle, .97, angle % 30 == 0 ? .88 : .92, angle % 30 == 0 ? 2 : 1);
         for (int angle = 0; angle < 360; angle += 30)
         {
             double radians = angle * Math.PI / 180;
             string label = angle switch { 0 => "N", 90 => "E", 180 => "S", 270 => "W", _ => (angle / 10).ToString(CultureInfo.InvariantCulture) };
             var text = Text(label, radius < 60 ? 9 : 16); text.Width = radius * .4;
+            text.RenderTransformOrigin = new Point(.5, .5);
+            text.RenderTransform = new RotateTransform(normalized);
             Put(card, text, radius + Math.Sin(radians) * radius * .77 - radius * .2, radius - Math.Cos(radians) * radius * .77 - (radius < 60 ? 6 : 10));
         }
         Put(parent, new Ellipse { Width = d, Height = d, Stroke = Brushes.LightGray, StrokeThickness = 3 }, cx - radius, cy - radius);
         var pointer = new Polygon { Points = new PointCollection { new(cx, cy - radius + 3), new(cx - 6, cy - radius + 15), new(cx + 6, cy - radius + 15) }, Fill = Brushes.Yellow }; parent.Children.Add(pointer);
-        double normalized = ((heading % 360) + 360) % 360;
-        var value = Text(Number(normalized) + " deg", radius < 60 ? 10 : 20, Brushes.Yellow); value.Width = d; Put(parent, value, cx - radius, cy - 10);
+        double displayed = Math.Round(normalized, 2) >= 360 ? 0 : normalized;
+        var value = Text(Number(displayed) + " deg", radius < 60 ? 10 : 20, Brushes.Yellow); value.Width = d; Put(parent, value, cx - radius, cy - 10);
     }
 }

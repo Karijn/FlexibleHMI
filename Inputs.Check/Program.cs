@@ -392,6 +392,13 @@ internal static class Program
             Console.WriteLine("Color picker control verification passed.");
             return;
         }
+        if (args.Length == 1 && args[0] == "calculator-view")
+        {
+            CalculatorViewChecks.Run();
+            CalculatorHostChecks.Run();
+            Console.WriteLine("Calculator view verification passed.");
+            return;
+        }
         if (args.Length == 1 && args[0] == "calculator-gradients")
         {
             CalculatorGradientChecks.Run();
@@ -471,6 +478,7 @@ internal static class Program
             GridCellDropChecks.Run();
             GridCellBorderChecks.Run();
             GridCellDetailsChecks.Run();
+            CellGridGripperChecks.Run();
             Console.WriteLine("Grid control verification passed.");
             return;
         }
