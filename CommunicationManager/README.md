@@ -1,5 +1,9 @@
 # Communication Manager
 
+## MAUI
+
+The MAUI Communication tab offers one manual MQTT session with a single whole-payload topic-to-variable mapping and one manual Windows serial session with `external-name=variable-name` mappings. Serial and MQTT send updates can be enabled; serial also accepts direct lines. Sessions stay connected across tab changes and must be disconnected before opening another document. Settings are in memory only, and saved WPF communication items, automatic connection control, serial review, per-mapping send flags, and structured MQTT selectors are not implemented. MQTT uses unencrypted TCP and is suitable only on trusted networks.
+
 ## MQTT
 
 Select **Add MQTT connection**, enter the broker host and port (1883 by default), and add mappings between existing top-level variables and exact MQTT topic names. **Receive** subscribes to a topic and updates its variable; **Send** publishes its current value on connect and subsequent changes. Topics are case-sensitive; MQTT wildcards (`+` and `#`) are not supported. Edit connection settings and mappings while disconnected. Settings are saved in the document. Messages appear in the shared communication log; topic filters are displayed with the same `!` prefix used for serial names. Invalid values and connection errors are reported in the connection status.

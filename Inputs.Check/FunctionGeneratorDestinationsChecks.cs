@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using FlexibleHMI.Interfaces;
 using FunctionGenerator;
 using FunctionGenerator.UI;
+using FunctionGenerator.ViewModels;
 using VariabeleManager;
 using VariabeleManager.Interfaces;
 

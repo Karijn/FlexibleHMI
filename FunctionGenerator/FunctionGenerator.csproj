@@ -1,11 +1,11 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
-    <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
-    <OutputPath>..\FlexibleHMI\bin\$(Configuration)\net10.0-windows\Addins\</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\FlexibleHMI\bin\$(Configuration)\net10.0-windows\Addins\net10.0-windows\</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>

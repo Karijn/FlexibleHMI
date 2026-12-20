@@ -126,11 +126,10 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
 
     public double NumericStep => StepFor(PropertyName);
     protected double StepFor(string name) => VariabeleBinding.TryGet<int>(Variables, name, out _) ? Math.Max(1, (Maximum - Minimum) / 100) : (Maximum - Minimum) / 100;
-    protected bool HasIntegerInRange(string name) => !VariabeleBinding.TryGet<int>(Variables, name, out _) ||
-        Math.Max(Math.Ceiling(Minimum), int.MinValue) <= Math.Min(Math.Floor(Maximum), int.MaxValue);
+    protected bool HasIntegerInRange(string name) => NumericInputRules.HasIntegerInRange(Variables, name, Minimum, Maximum);
     private static void ValidateRange(double min, double max)
     {
-        if (!double.IsFinite(min) || !double.IsFinite(max) || min >= max || !double.IsFinite(max - min))
+        if (!NumericInputRules.IsValidRange(min, max))
             throw new ArgumentOutOfRangeException(nameof(min), "Range endpoints must be finite and minimum must be less than maximum.");
     }
     protected void WriteNumber(string name, double value, string propertyName = nameof(NumericValue))
@@ -162,18 +161,7 @@ internal abstract class NumericInputViewModel(IVariableHandler variables, string
         OnPropertyChanged(propertyName);
     }
 
-    protected bool ReadNumber(string name, out double value)
-    {
-        if (VariabeleBinding.TryGet<double>(Variables, name, out value))
-            return double.IsFinite(value);
-        if (VariabeleBinding.TryGet<int>(Variables, name, out var integer))
-        {
-            value = integer;
-            return true;
-        }
-        value = 0;
-        return false;
-    }
+    protected bool ReadNumber(string name, out double value) => NumericInputRules.TryReadNumber(Variables, name, out value);
     protected override IEnumerable<string> GetNames() => VariabeleBinding.GetNames<double>(Variables).Concat(VariabeleBinding.GetNames<int>(Variables));
     protected override void SettingsLoaded()
     {

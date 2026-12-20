@@ -1,3 +1,4 @@
+using FlexibleHMI.DocumentProperties;
 using FlexibleHMI.Interfaces;
 using FlexibleHMI.Services;
 using System.IO;
@@ -102,15 +103,8 @@ public sealed class DocumentSizeViewModel : TreeItemNode, IVariabeleUsageProvide
 
     private double Resolve(string source, double fallback, out bool valid)
     {
-        valid = false;
-        if (Variables is null || source.Length == 0) return fallback;
-        double value;
-        if (VariabeleBinding.TryGet<double>(Variables, source, out var number)) value = number;
-        else if (VariabeleBinding.TryGet<int>(Variables, source, out var integer)) value = integer;
-        else return fallback;
-        if (!double.IsFinite(value) || value <= 0) return fallback;
-        valid = true;
-        return value;
+        valid = DocumentPropertyResolver.TryGetNumber(Variables, source, allowZero: false, out var value);
+        return valid ? value : fallback;
     }
 
     private string Status(string source, double fallback) => source.Length > 0 && !IsValid(source, fallback)

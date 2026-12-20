@@ -5,13 +5,6 @@ using VariabeleManager.Interfaces;
 
 namespace PointViewers;
 
-public enum PointConnectionMode
-{
-    Points,
-    Lines,
-    Plane
-}
-
 public partial class PointSetViewModel : ObservableObject
 {
     private readonly IVariableHandler _variables;
@@ -97,5 +90,3 @@ public partial class PointSetViewModel : ObservableObject
         };
     }
 }
-
-public sealed record PointSetSettings(string? Name, string? SourceProperty, string? DirectJson, PointConnectionMode Connection, string? Color, double PointSize, double LineWidth);

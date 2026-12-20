@@ -1,0 +1,1111 @@
+{
+  "Version": 1,
+  "Items": [
+    {
+      "Kind": "propertymanager",
+      "Name": "Variable Manager",
+      "Description": "a variable manager",
+      "Children": [],
+      "Data": {
+        "IsExpanded": true
+      }
+    },
+    {
+      "Kind": "calculation",
+      "Name": "Calculator",
+      "Description": "Calculate properties from live property values",
+      "Children": [],
+      "Data": {
+        "Calculations": [
+          {
+            "OutputPropertyName": "CalculatedProperty",
+            "Expression": "",
+            "OutputType": "Double",
+            "Enabled": true
+          }
+        ],
+        "IsExpanded": true
+      }
+    },
+    {
+      "Kind": "functiongenerator",
+      "Name": "FunctionGenerator",
+      "Description": "",
+      "Children": [],
+      "Data": {
+        "StartStopPropertyName": "",
+        "Outputs": [
+          {
+            "PropertyName": "Signal1",
+            "Waveform": 1,
+            "Frequency": 1,
+            "Amplitude": 1,
+            "Offset": 0,
+            "UpdateIntervalMilliseconds": 50,
+            "FrequencyPropertyName": "",
+            "AmplitudePropertyName": "",
+            "OffsetPropertyName": "",
+            "UpdateIntervalPropertyName": "",
+            "RunningPropertyName": "",
+            "AdditionalDestinations": [],
+            "DestinationSettings": []
+          }
+        ]
+      }
+    },
+    {
+      "Kind": "communicationManager",
+      "Name": "Communication Manager",
+      "Description": "Communicate with external devices over multiple serial ports.",
+      "Children": [],
+      "Data": {
+        "Channels": [
+          {
+            "PortName": "COM13",
+            "BaudRate": 115200,
+            "Mappings": [
+              {
+                "PropertyName": "Serial13_Encoder",
+                "ExternalName": "Encoder",
+                "SendUpdates": false,
+                "ArrayMapping": null
+              },
+              {
+                "PropertyName": "Serial13_Temp",
+                "ExternalName": "Temp",
+                "SendUpdates": false,
+                "ArrayMapping": null
+              },
+              {
+                "PropertyName": "Serial13_Humi",
+                "ExternalName": "Humi",
+                "SendUpdates": false,
+                "ArrayMapping": null
+              },
+              {
+                "PropertyName": "Serial13_Button",
+                "ExternalName": "Button",
+                "SendUpdates": false,
+                "ArrayMapping": null
+              },
+              {
+                "PropertyName": "Serial13_PIR",
+                "ExternalName": "PIR",
+                "SendUpdates": false,
+                "ArrayMapping": null
+              }
+            ],
+            "HistoryId": "d837efa2-b3b9-46dd-9805-c44c37bb9bd7",
+            "ConnectionName": "Serial13",
+            "ConnectionControlPropertyName": ""
+          }
+        ],
+        "IsManagerExpanded": true,
+        "IsLogExpanded": true
+      }
+    },
+    {
+      "Kind": "grid-control",
+      "Name": "Cell grid",
+      "Description": "Square grid of stack or wrap cells that hold controls",
+      "Children": [
+        {
+          "Kind": "sevensegment-control",
+          "Name": "7-segment display",
+          "Description": "Multi-channel 7-segment display",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "7-segment display",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00E0D85F",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "ChannelCount": {
+              "Text": "1",
+              "PropertyName": ""
+            },
+            "Channels": [
+              {
+                "Name": {
+                  "Text": "Channel 1",
+                  "PropertyName": ""
+                },
+                "Value": {
+                  "Text": "0",
+                  "PropertyName": "Serial13_Encoder"
+                },
+                "Digits": {
+                  "Text": "4",
+                  "PropertyName": ""
+                },
+                "Decimals": {
+                  "Text": "0",
+                  "PropertyName": ""
+                },
+                "Weight": {
+                  "Text": "Regular",
+                  "PropertyName": ""
+                },
+                "Color": {
+                  "Text": "Red",
+                  "PropertyName": ""
+                },
+                "Italic": {
+                  "Text": "False",
+                  "PropertyName": ""
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "formattedtext-control",
+          "Name": "Formatted text",
+          "Description": "Multi-channel text with formatted variables",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "ChannelCount": {
+              "Text": "1",
+              "PropertyName": ""
+            },
+            "Channels": [
+              {
+                "Name": {
+                  "Text": "Humidity",
+                  "PropertyName": ""
+                },
+                "Text": {
+                  "Text": "Value: {Serial13_Humi}",
+                  "PropertyName": ""
+                },
+                "Font": {
+                  "Text": "Segoe UI",
+                  "PropertyName": ""
+                },
+                "FontSize": {
+                  "Text": "16",
+                  "PropertyName": ""
+                },
+                "Weight": {
+                  "Text": "Regular",
+                  "PropertyName": ""
+                },
+                "Color": {
+                  "Text": "#FFFFFD12",
+                  "PropertyName": ""
+                },
+                "Italic": {
+                  "Text": "False",
+                  "PropertyName": ""
+                },
+                "WordWrap": {
+                  "Text": "True",
+                  "PropertyName": ""
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "formattedtext-control",
+          "Name": "Formatted text",
+          "Description": "Multi-channel text with formatted variables",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "ChannelCount": {
+              "Text": "1",
+              "PropertyName": ""
+            },
+            "Channels": [
+              {
+                "Name": {
+                  "Text": "Temp",
+                  "PropertyName": ""
+                },
+                "Text": {
+                  "Text": "Value: {Serial13_Temp}",
+                  "PropertyName": ""
+                },
+                "Font": {
+                  "Text": "Segoe UI",
+                  "PropertyName": ""
+                },
+                "FontSize": {
+                  "Text": "16",
+                  "PropertyName": ""
+                },
+                "Weight": {
+                  "Text": "Regular",
+                  "PropertyName": ""
+                },
+                "Color": {
+                  "Text": "#FFFFFD12",
+                  "PropertyName": ""
+                },
+                "Italic": {
+                  "Text": "False",
+                  "PropertyName": ""
+                },
+                "WordWrap": {
+                  "Text": "True",
+                  "PropertyName": ""
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "leds-control",
+          "Name": "LEDs",
+          "Description": "Multi-channel LED state indicators",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#00000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": true,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "ChannelCount": {
+              "Text": "1",
+              "PropertyName": ""
+            },
+            "Channels": [
+              {
+                "Name": {
+                  "Text": "Encoder Button",
+                  "PropertyName": ""
+                },
+                "Color": {
+                  "Text": "#FFFFFD12",
+                  "PropertyName": ""
+                },
+                "StateCount": {
+                  "Text": "2",
+                  "PropertyName": ""
+                },
+                "State": {
+                  "Text": "0",
+                  "PropertyName": "Serial13_Button"
+                },
+                "States": [
+                  {
+                    "Text": "Gray",
+                    "PropertyName": ""
+                  },
+                  {
+                    "Text": "LimeGreen",
+                    "PropertyName": ""
+                  }
+                ],
+                "FontFamily": {
+                  "Text": "Segoe UI",
+                  "PropertyName": ""
+                },
+                "FontSize": {
+                  "Text": "12",
+                  "PropertyName": ""
+                }
+              }
+            ],
+            "Orientation": {
+              "Text": "Horizontal",
+              "PropertyName": ""
+            },
+            "LedSize": {
+              "Text": "48",
+              "PropertyName": ""
+            },
+            "LedPosition": {
+              "Text": "TopCenter",
+              "PropertyName": ""
+            },
+            "TextPosition": {
+              "Text": "BottomCenter",
+              "PropertyName": ""
+            },
+            "TextAlignment": {
+              "Text": "Center",
+              "PropertyName": ""
+            },
+            "GroupAlignment": {
+              "Text": "MiddleCenter",
+              "PropertyName": ""
+            },
+            "LedReference": {
+              "Text": "Control",
+              "PropertyName": ""
+            },
+            "TextReference": {
+              "Text": "Control",
+              "PropertyName": ""
+            },
+            "LedStretch": {
+              "Text": "False",
+              "PropertyName": ""
+            },
+            "TextStretch": {
+              "Text": "False",
+              "PropertyName": ""
+            }
+          }
+        },
+        {
+          "Kind": "leds-control",
+          "Name": "LEDs",
+          "Description": "Multi-channel LED state indicators",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "PIR",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "ChannelCount": {
+              "Text": "1",
+              "PropertyName": ""
+            },
+            "Channels": [
+              {
+                "Name": {
+                  "Text": "",
+                  "PropertyName": ""
+                },
+                "Color": {
+                  "Text": "#FFFFFD12",
+                  "PropertyName": ""
+                },
+                "StateCount": {
+                  "Text": "2",
+                  "PropertyName": ""
+                },
+                "State": {
+                  "Text": "0",
+                  "PropertyName": "Serial13_PIR"
+                },
+                "States": [
+                  {
+                    "Text": "Gray",
+                    "PropertyName": ""
+                  },
+                  {
+                    "Text": "LimeGreen",
+                    "PropertyName": ""
+                  }
+                ],
+                "FontFamily": {
+                  "Text": "Segoe UI",
+                  "PropertyName": ""
+                },
+                "FontSize": {
+                  "Text": "12",
+                  "PropertyName": ""
+                }
+              }
+            ],
+            "Orientation": {
+              "Text": "Horizontal",
+              "PropertyName": ""
+            },
+            "LedSize": {
+              "Text": "48",
+              "PropertyName": ""
+            },
+            "LedPosition": {
+              "Text": "TopCenter",
+              "PropertyName": ""
+            },
+            "TextPosition": {
+              "Text": "BottomCenter",
+              "PropertyName": ""
+            },
+            "TextAlignment": {
+              "Text": "Center",
+              "PropertyName": ""
+            },
+            "GroupAlignment": {
+              "Text": "MiddleCenter",
+              "PropertyName": ""
+            },
+            "LedReference": {
+              "Text": "Control",
+              "PropertyName": ""
+            },
+            "TextReference": {
+              "Text": "Control",
+              "PropertyName": ""
+            },
+            "LedStretch": {
+              "Text": "False",
+              "PropertyName": ""
+            },
+            "TextStretch": {
+              "Text": "False",
+              "PropertyName": ""
+            }
+          }
+        }
+      ],
+      "Data": {
+        "Base": {
+          "Title": "",
+          "TitleFont": "Segoe UI",
+          "TitleFontSize": 16,
+          "TitlePlacement": 0,
+          "TitleColor": "#FF000000",
+          "SubTitle": "",
+          "SubTitleFont": "Segoe UI",
+          "SubTitleFontSize": 12,
+          "SubTitlePlacement": 0,
+          "SubTitleColor": "#FF000000",
+          "BackgroundColor": "#FF83F7AE",
+          "DisabledBackgroundColor": "#FFD3D3D3",
+          "BorderColor": "#FF000000",
+          "BorderWidth": 1,
+          "BorderCornerRadius": 0,
+          "SelectedBorderColor": "#FF1E90FF",
+          "ErrorBorderColor": "#FFFF0000",
+          "IsEnabled": true,
+          "IsSelected": false,
+          "HasError": false,
+          "SelectedBorderWidth": 2,
+          "ErrorBorderWidth": 2,
+          "Width": 1920,
+          "Height": 1442,
+          "KeepAspectRatio": false,
+          "PropertySources": {
+            "TitleFont": "Global_TitleFont",
+            "TitleFontSize": "Global_TitleFontSize",
+            "TitlePlacement": "Global_TitlePlacement",
+            "TitleColor": "Global_TitleColor",
+            "SubTitleFont": "Global_SubTitleFont",
+            "SubTitleFontSize": "Global_SubTitleFontSize",
+            "SubTitlePlacement": "Global_SubTitlePlacement",
+            "SubTitleColor": "Global_SubTitleColor",
+            "BackgroundColor": "Global_BackgroundColor",
+            "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+            "BorderColor": "Global_BorderColor",
+            "BorderWidth": "Global_BorderWidth",
+            "BorderCornerRadius": "Global_BorderCornerRadius",
+            "SelectedBorderColor": "Global_SelectedBorderColor",
+            "ErrorBorderColor": "Global_ErrorBorderColor",
+            "SelectedBorderWidth": "Global_SelectedBorderWidth",
+            "ErrorBorderWidth": "Global_ErrorBorderWidth",
+            "KeepAspectRatio": "Global_KeepAspectRatio"
+          },
+          "FitToGridCell": false,
+          "MarginLeft": 0,
+          "MarginTop": 0,
+          "MarginRight": 0,
+          "MarginBottom": 0,
+          "PaddingLeft": 0,
+          "PaddingTop": 0,
+          "PaddingRight": 0,
+          "PaddingBottom": 0
+        },
+        "RowCount": 8,
+        "ColumnCount": 8,
+        "EqualRowHeights": true,
+        "EqualColumnWidths": true,
+        "ShowGrid": false,
+        "Rows": [
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          }
+        ],
+        "Columns": [
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          }
+        ],
+        "Cells": [
+          {
+            "Row": 0,
+            "Column": 0,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 0,
+            "Column": 1,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 0,
+            "Column": 2,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 1,
+            "Column": 0,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 1,
+            "Column": 1,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          }
+        ],
+        "ChildCells": [
+          0,
+          3,
+          4,
+          1,
+          2
+        ],
+        "ShowCellBorders": true
+      }
+    }
+  ],
+  "Properties": [
+    {
+      "Name": "EnhancedColor",
+      "Type": "StructDefinition",
+      "Value": "{\u0022Name\u0022:\u0022EnhancedColor\u0022,\u0022Fields\u0022:[{\u0022Name\u0022:\u0022Red\u0022,\u0022TypeName\u0022:\u0022Integer\u0022},{\u0022Name\u0022:\u0022Green\u0022,\u0022TypeName\u0022:\u0022Integer\u0022},{\u0022Name\u0022:\u0022Blue\u0022,\u0022TypeName\u0022:\u0022Integer\u0022},{\u0022Name\u0022:\u0022Infrared\u0022,\u0022TypeName\u0022:\u0022Integer\u0022},{\u0022Name\u0022:\u0022Lux\u0022,\u0022TypeName\u0022:\u0022Double\u0022}]}"
+    },
+    {
+      "Name": "Point3D",
+      "Type": "StructDefinition",
+      "Value": "{\u0022Name\u0022:\u0022Point3D\u0022,\u0022Fields\u0022:[{\u0022Name\u0022:\u0022X\u0022,\u0022TypeName\u0022:\u0022Double\u0022},{\u0022Name\u0022:\u0022Y\u0022,\u0022TypeName\u0022:\u0022Double\u0022},{\u0022Name\u0022:\u0022Z\u0022,\u0022TypeName\u0022:\u0022Double\u0022}]}"
+    },
+    {
+      "Name": "Accelerometer",
+      "Type": "Struct:Point3D",
+      "Value": "{\u0022X\u0022:38.22632,\u0022Y\u0022:3.5705566,\u0022Z\u0022:-23.571778}"
+    },
+    {
+      "Name": "Global_ErrorBorderWidth",
+      "Type": "Double",
+      "Value": "2"
+    },
+    {
+      "Name": "Global_SelectedBorderWidth",
+      "Type": "Double",
+      "Value": "2"
+    },
+    {
+      "Name": "Global_ErrorBorderColor",
+      "Type": "Color",
+      "Value": "#FFFF0000"
+    },
+    {
+      "Name": "Global_SelectedBorderColor",
+      "Type": "Color",
+      "Value": "#FF1E90FF"
+    },
+    {
+      "Name": "Global_BorderCornerRadius",
+      "Type": "Double",
+      "Value": "0"
+    },
+    {
+      "Name": "Global_BorderWidth",
+      "Type": "Double",
+      "Value": "1"
+    },
+    {
+      "Name": "Global_BorderColor",
+      "Type": "Color",
+      "Value": "#FF000000"
+    },
+    {
+      "Name": "Global_DisabledBackgroundColor",
+      "Type": "Color",
+      "Value": "#FFD3D3D3"
+    },
+    {
+      "Name": "Global_BackgroundColor",
+      "Type": "Brush",
+      "Value": "{\u0022Kind\u0022:\u0022Linear\u0022,\u0022Opacity\u0022:1,\u0022Transform\u0022:[1,0,0,1,0,0],\u0022RelativeTransform\u0022:[1,0,0,1,0,0],\u0022Color\u0022:null,\u0022Stops\u0022:[{\u0022Color\u0022:\u0022#FF000000\u0022,\u0022Offset\u0022:0},{\u0022Color\u0022:\u0022#FF626262\u0022,\u0022Offset\u0022:1}],\u0022MappingMode\u0022:\u0022RelativeToBoundingBox\u0022,\u0022SpreadMethod\u0022:\u0022Pad\u0022,\u0022ColorInterpolationMode\u0022:\u0022SRgbLinearInterpolation\u0022,\u0022Start\u0022:[0,0.5],\u0022End\u0022:[1,0.5],\u0022Center\u0022:null,\u0022Origin\u0022:null,\u0022RadiusX\u0022:null,\u0022RadiusY\u0022:null}"
+    },
+    {
+      "Name": "Global_SubTitleColor",
+      "Type": "Color",
+      "Value": "#FF000000"
+    },
+    {
+      "Name": "Global_SubTitlePlacement",
+      "Type": "String",
+      "Value": "AboveLeft"
+    },
+    {
+      "Name": "Serial13_PIR",
+      "Type": "Integer",
+      "Value": "0"
+    },
+    {
+      "Name": "Serial13_Button",
+      "Type": "Boolean",
+      "Value": "False"
+    },
+    {
+      "Name": "Serial13_Humi",
+      "Type": "Double",
+      "Value": "53.569848"
+    },
+    {
+      "Name": "Serial13_Temp",
+      "Type": "Double",
+      "Value": "28.434044"
+    },
+    {
+      "Name": "Serial13_Encoder",
+      "Type": "Integer",
+      "Value": "76"
+    },
+    {
+      "Name": "Global_KeepAspectRatio",
+      "Type": "Boolean",
+      "Value": "False"
+    },
+    {
+      "Name": "Global_Height",
+      "Type": "Double",
+      "Value": "100"
+    },
+    {
+      "Name": "Global_Width",
+      "Type": "Double",
+      "Value": "200"
+    },
+    {
+      "Name": "Optical",
+      "Type": "Struct:EnhancedColor",
+      "Value": "{\u0022Red\u0022:89,\u0022Green\u0022:62,\u0022Blue\u0022:15,\u0022Infrared\u0022:7,\u0022Lux\u0022:49.415204}"
+    },
+    {
+      "Name": "PIR",
+      "Type": "Boolean",
+      "Value": "True"
+    },
+    {
+      "Name": "Temp",
+      "Type": "Double",
+      "Value": "22.724876"
+    },
+    {
+      "Name": "Humi",
+      "Type": "Double",
+      "Value": "61.390096"
+    },
+    {
+      "Name": "Gyroscope",
+      "Type": "Struct:Point3D",
+      "Value": "{\u0022X\u0022:0.010842858,\u0022Y\u0022:-0.026419922,\u0022Z\u0022:-0.004428773}"
+    },
+    {
+      "Name": "Magnetometer",
+      "Type": "Struct:Point3D",
+      "Value": "{\u0022X\u0022:35.369872,\u0022Y\u0022:2.8137208,\u0022Z\u0022:-27.893066}"
+    },
+    {
+      "Name": "Global_TitleFont",
+      "Type": "String",
+      "Value": "Segoe UI"
+    },
+    {
+      "Name": "Global_TitleFontSize",
+      "Type": "Double",
+      "Value": "16"
+    },
+    {
+      "Name": "Global_TitlePlacement",
+      "Type": "String",
+      "Value": "AboveLeft"
+    },
+    {
+      "Name": "Global_TitleColor",
+      "Type": "Color",
+      "Value": "#FF000000"
+    },
+    {
+      "Name": "Global_SubTitleFont",
+      "Type": "String",
+      "Value": "Segoe UI"
+    },
+    {
+      "Name": "Global_SubTitleFontSize",
+      "Type": "Double",
+      "Value": "12"
+    }
+  ],
+  "Width": 1974.857142857143,
+  "Height": 1234.2857142857142,
+  "WidthSource": "",
+  "HeightSource": ""
+}

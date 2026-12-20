@@ -1,5 +1,6 @@
 using CommunicationManager;
 using CommunicationManager.UI;
+using CommunicationManager.ViewModels;
 using System.Text;
 using System.Windows.Threading;
 using VariabeleManager;

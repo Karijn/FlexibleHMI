@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>..\FlexibleHMI\bin\$(Configuration)\net10.0-windows\Addins\</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\CommunicationManager.Interfaces\CommunicationManager.Interfaces.csproj" />
+    <ProjectReference Include="..\CommunicationManager\CommunicationManager.csproj" />
+    <ProjectReference Include="..\VariabeleManager.Interfaces\VariabeleManager.Interfaces.csproj" />
+  </ItemGroup>
+</Project>

@@ -7,6 +7,7 @@ using System.Windows.Threading;
 using Controls.UI;
 using FunctionGenerator;
 using FunctionGenerator.UI;
+using FunctionGenerator.ViewModels;
 using VariabeleManager;
 
 internal static class FunctionGeneratorIndependentOutputsChecks

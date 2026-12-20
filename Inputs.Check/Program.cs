@@ -431,6 +431,7 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "point-viewers")
         {
+            PointDataPortableChecks.Run();
             PointViewersChecks.Run();
             Console.WriteLine("Point viewer verification passed.");
             return;
@@ -514,8 +515,53 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "numeric-return")
         {
+            NumericInputRulesChecks.Run();
+            NumericInputAdapterChecks.Run();
             NumericReturnChecks.Run();
             Console.WriteLine("Numeric return verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "buttons-portable")
+        {
+            ButtonsPortableChecks.Run();
+            Console.WriteLine("Portable Buttons verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "flight-portable")
+        {
+            FlightInstrumentPortableChecks.Run();
+            Console.WriteLine("Portable flight instrument verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "variables-portable")
+        {
+            DocumentVariablesPortableChecks.Run();
+            Console.WriteLine("Portable document variable verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "cell-grid-portable")
+        {
+            CellGridPortableChecks.Run();
+            Console.WriteLine("Portable cell grid verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "manual-communication-portable")
+        {
+            ManualCommunicationPortableChecks.Run();
+            MqttRuntimeChecks.Run();
+            Console.WriteLine("Portable manual communication verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "point-viewer-portable")
+        {
+            PointViewerPortableChecks.Run();
+            Console.WriteLine("Portable point viewer verification passed.");
+            return;
+        }
+        if (args.Length == 1 && args[0] == "vu-meter-portable")
+        {
+            VuMeterPortableChecks.Run();
+            Console.WriteLine("Portable VU meter verification passed.");
             return;
         }
         if (args.Length == 1 && args[0] == "potmeter-base")
@@ -611,6 +657,8 @@ internal static class Program
         }
         if (args.Length == 1 && args[0] == "communication")
         {
+            PortableCommunicationChecks.Run();
+            CommunicationLogAdapterChecks.Run();
             CommunicationChecks.Run();
             Console.WriteLine("Communication verification passed.");
             return;

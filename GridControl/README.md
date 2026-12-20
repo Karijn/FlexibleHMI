@@ -15,6 +15,9 @@ A `BaseControl`-based container (kind `grid-control`, name "Cell grid", group "C
 - Every setting (counts, flags, track sizes, all cell fields) can be bound to a variable in the Variabele Manager and is reported in property usages.
 - Settings, cell assignments and variable bindings are saved with the document and kept by Copy.
 
+## MAUI preview
+The MAUI document inspector can preview an existing `grid-control` with its tracks, cells, child assignments and live bindings. Point viewers, buttons and flight instruments appear in cells; nested grids open separately and unsupported children are labeled. The preview has a fixed 600 x 600 viewport and simplified button, border and guide rendering. It does not implement base appearance, child fit-to-cell sizing, overlap border precedence, grid editing or saving. Brush bindings fall back to the saved color with a status message.
+
 ## Limitations
 - Padding and margin are uniform single values.
 - Cells outside the effective grid are hidden, not rejected.

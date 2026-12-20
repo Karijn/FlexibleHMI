@@ -1,6 +1,7 @@
 using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Controls.UI;
+using FlexibleHMI.DocumentProperties;
 using VariabeleManager.Interfaces;
 
 namespace FlexibleHMI.ViewModels;
@@ -40,16 +41,12 @@ public sealed class DocumentPropertyBinding : ObservableObject
         if (_variables is null || PropertyName.Length == 0) return false;
         if (_kind == DocumentPropertyKind.Number)
         {
-            double number;
-            if (VariabeleBinding.TryGet<double>(_variables, PropertyName, out var d)) number = d;
-            else if (VariabeleBinding.TryGet<int>(_variables, PropertyName, out var i)) number = i;
-            else return false;
-            if (!double.IsFinite(number) || number < 0) return false;
+            if (!DocumentPropertyResolver.TryGetNumber(_variables, PropertyName, allowZero: true, out var number)) return false;
             value = number; return true;
         }
         if (_kind == DocumentPropertyKind.Boolean)
         {
-            if (!VariabeleBinding.TryGet<bool>(_variables, PropertyName, out var boolean)) return false;
+            if (!DocumentPropertyResolver.TryGetBoolean(_variables, PropertyName, out var boolean)) return false;
             value = boolean; return true;
         }
         if (VariableBrush.TryGet(_variables, PropertyName, out var brush)) { value = brush; return true; }

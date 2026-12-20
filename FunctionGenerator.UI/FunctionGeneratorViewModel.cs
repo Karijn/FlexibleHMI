@@ -1,6 +1,7 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FlexibleHMI.Interfaces;
+using FunctionGenerator.ViewModels;
 using VariabeleManager.Interfaces;
 using System.Collections.ObjectModel;
 using System.IO;

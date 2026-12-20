@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Controls.UI\Controls.UI.csproj" />
+    <ProjectReference Include="..\FlexibleHMI.DocumentProperties\FlexibleHMI.DocumentProperties.csproj" />
     <ProjectReference Include="..\FlexibleHMI.Interfaces\FlexibleHMI.Interfaces.csproj" />
     <ProjectReference Include="..\WpfVariabeleGrid\WpfVariabeleGrid.csproj" />
   </ItemGroup>

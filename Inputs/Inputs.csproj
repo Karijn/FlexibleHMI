@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\VariabeleManager.Interfaces\VariabeleManager.Interfaces.csproj" />
+  </ItemGroup>
+
 </Project>

@@ -41,9 +41,6 @@ public partial class App : Application
         AddAssemblies(AppContext.BaseDirectory, assemblies);
         AddAssemblies(addinsDirectory, assemblies);
 
-        //services.AddTransient<VUMeterControl>();
-        //services.AddTransient<VuMeterNode>();
-
         services.AddKeyedSingleton<ViewTemplateSelector>(ViewKind.MainView, (provider, _) =>
             ActivatorUtilities.CreateInstance<ViewTemplateSelector>(provider, ViewKind.MainView));
 
@@ -112,25 +109,6 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
 
         services.AddSingleton<IDataTemplateManager, DataTemplateManager>();
-
-        //services.AddTransient<LeafItemNode>();
-        //services.AddKeyedTransient<TreeItemOption, LeafCreator>("leaf");
-        //services.AddKeyedTransient<TreeItemNode, LeafItemNode>("leaf");
-
-        //services.AddKeyedTransient<TreeItemOption, SingleChildCreator>("singlechild");
-        //services.AddKeyedTransient<TreeItemNode, SingleChildItemNode>("singlechild");
-
-        //services.AddKeyedTransient<TreeItemOption, CollectionCreator>("collection");
-        //services.AddKeyedTransient<TreeItemNode, CollectionItemNode>("collection");
-
-        //services.AddKeyedTransient<TreeItemOption, GridCreator>("grid");
-        //services.AddKeyedTransient<TreeItemNode, GridItemNode>("grid");
-
-        //services.AddKeyedTransient<TreeItemOption, VuMeterCreator>("vu meter");
-        //services.AddKeyedTransient<TreeItemNode, VuMeterNode>("vu meter");
-
-        //services.AddTransient<Func<TreeItemNode>>(provider =>
-        //    () => provider.GetRequiredKeyedService<TreeItemNode>("leaf"));
 
         return services;
     }

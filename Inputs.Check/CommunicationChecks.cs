@@ -1,5 +1,6 @@
 using CommunicationManager.Interfaces;
 using CommunicationManager.UI;
+using CommunicationManager.ViewModels;
 using FlexibleHMI.Interfaces;
 using FlexibleHMI.Services;
 using FlexibleHMI.Templates;

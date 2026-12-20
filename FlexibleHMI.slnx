@@ -5,6 +5,9 @@
     <Project Path="Calculator.UI/Calculator.UI.csproj" Id="739e3c77-4425-4713-936b-b166c7b2cdc4" />
     <Project Path="Calculator/Calculator.csproj" Id="99439aa4-40ff-4a75-867f-981c7216b593" />
   </Folder>
+  <Folder Name="/Communication Manager ViewModels/">
+    <Project Path="CommunicationManager.ViewModels/CommunicationManager.ViewModels.csproj" />
+  </Folder>
   <Folder Name="/CommunicationManager/">
     <Project Path="CommunicationManager.Interfaces/CommunicationManager.Interfaces.csproj" Id="dd0a5250-0857-49ed-abd9-9ba9a11a845a" />
     <Project Path="CommunicationManager.UI/CommunicationManager.UI.csproj" Id="26d0b336-310c-4fc5-a0ef-68adb2aa566a" />
@@ -20,9 +23,18 @@
     <Project Path="Controls.UI/Controls.UI.csproj" Id="c88ee2a5-2927-49b7-8734-2ad0096b9f1b" />
     <Project Path="Controls/Controls.csproj" Id="5907cb7d-e772-4f59-a82a-00878dc00d22" />
   </Folder>
+  <Folder Name="/Document Model/">
+    <Project Path="FlexibleHMI.DocumentModel/FlexibleHMI.DocumentModel.csproj" />
+  </Folder>
+  <Folder Name="/Document Properties/">
+    <Project Path="FlexibleHMI.DocumentProperties/FlexibleHMI.DocumentProperties.csproj" />
+  </Folder>
   <Folder Name="/Flexible HMI/">
     <Project Path="FlexibleHMI.Interfaces/FlexibleHMI.Interfaces.csproj" Id="90b7a2c7-2965-4b72-8eaf-90186c06f885" />
     <Project Path="FlexibleHMI/FlexibleHMI.csproj" />
+  </Folder>
+  <Folder Name="/Function Generator ViewModels/">
+    <Project Path="FunctionGenerator.ViewModels/FunctionGenerator.ViewModels.csproj" />
   </Folder>
   <Folder Name="/Function Generator/">
     <Project Path="FunctionGenerator.Interfaces/FunctionGenerator.Interfaces.csproj" Id="091690e1-fdc3-490e-a837-e90d9ae07f4b" />
@@ -36,6 +48,21 @@
   </Folder>
   <Folder Name="/Layout/">
     <Project Path="WpfVariabeleGrid/WpfVariabeleGrid.csproj" />
+  </Folder>
+  <Folder Name="/MAUI Calculator/">
+    <Project Path="Calculator.Maui/Calculator.Maui.csproj" />
+  </Folder>
+  <Folder Name="/MAUI Function Generator/">
+    <Project Path="FunctionGenerator.Maui/FunctionGenerator.Maui.csproj" />
+  </Folder>
+  <Folder Name="/MAUI Host/">
+    <Project Path="FlexibleHMI.Maui/FlexibleHMI.Maui.csproj" />
+  </Folder>
+  <Folder Name="/MAUI Variables/">
+    <Project Path="VariabeleManager.Maui/VariabeleManager.Maui.csproj" />
+  </Folder>
+  <Folder Name="/Point Viewers Core/">
+    <Project Path="PointViewers.Core/PointViewers.Core.csproj" />
   </Folder>
   <Folder Name="/Solution Items/" />
   <Folder Name="/Variabele Manager/">
@@ -57,6 +84,7 @@
   <Project Path="PlaneControls/PlaneControls.csproj" />
   <Project Path="PointViewers/PointViewers.csproj" />
   <Project Path="PotmeterControl/PotmeterControl.csproj" Id="33c60ff3-5caa-4645-9a91-cf9592f1998a" />
+  <Project Path="VuMeter.Maui/VuMeter.Maui.csproj" />
   <Project Path="VuMeterControl/VuMeterControl.csproj" />
   <Project Path="RadioButtonControl/RadioButtonControl.csproj" />
   <Project Path="SevenSegmentControl/SevenSegmentControl.csproj" />

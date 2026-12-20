@@ -1,0 +1,1411 @@
+{
+  "Version": 1,
+  "Items": [
+    {
+      "Kind": "propertymanager",
+      "Name": "Variable Manager",
+      "Description": "a variable manager",
+      "Children": [],
+      "Data": {
+        "IsExpanded": true
+      }
+    },
+    {
+      "Kind": "calculation",
+      "Name": "Calculator",
+      "Description": "Calculate properties from live property values",
+      "Children": [],
+      "Data": {
+        "Calculations": [
+          {
+            "OutputPropertyName": "CalculatedProperty",
+            "Expression": "",
+            "OutputType": "Matrix",
+            "Enabled": true
+          }
+        ],
+        "IsExpanded": true
+      }
+    },
+    {
+      "Kind": "functiongenerator",
+      "Name": "FunctionGenerator",
+      "Description": "",
+      "Children": [],
+      "Data": {
+        "StartStopPropertyName": "",
+        "Outputs": [
+          {
+            "PropertyName": "Sinus",
+            "Waveform": 1,
+            "Frequency": 1,
+            "Amplitude": 1,
+            "Offset": 0,
+            "UpdateIntervalMilliseconds": 50,
+            "FrequencyPropertyName": "",
+            "AmplitudePropertyName": "",
+            "OffsetPropertyName": "",
+            "UpdateIntervalPropertyName": "",
+            "RunningPropertyName": "",
+            "AdditionalDestinations": [
+              "Cosinus",
+              "Sawtooth"
+            ],
+            "DestinationSettings": [
+              {
+                "UseChannelSettings": false,
+                "Waveform": 2,
+                "Amplitude": 1,
+                "AmplitudePropertyName": "",
+                "Offset": 0,
+                "OffsetPropertyName": ""
+              },
+              {
+                "UseChannelSettings": false,
+                "Waveform": 0,
+                "Amplitude": 1,
+                "AmplitudePropertyName": "",
+                "Offset": 0,
+                "OffsetPropertyName": ""
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "Kind": "communicationManager",
+      "Name": "Communication Manager",
+      "Description": "Communicate with external devices over serial ports and MQTT.",
+      "Children": [],
+      "Data": {
+        "Channels": [
+          {
+            "PortName": "COM13",
+            "BaudRate": 115200,
+            "Mappings": [
+              {
+                "PropertyName": "Pico_Magnetometer",
+                "ExternalName": "Magnetometer",
+                "SendUpdates": false,
+                "ArrayMapping": {
+                  "Fields": [
+                    {
+                      "FieldName": "X",
+                      "Index": 0
+                    },
+                    {
+                      "FieldName": "Y",
+                      "Index": 1
+                    },
+                    {
+                      "FieldName": "Z",
+                      "Index": 2
+                    }
+                  ],
+                  "SendAsArray": false
+                },
+                "IsNotMapped": false
+              },
+              {
+                "PropertyName": "Pico_Encoder",
+                "ExternalName": "Encoder",
+                "SendUpdates": false,
+                "ArrayMapping": null,
+                "IsNotMapped": false
+              }
+            ],
+            "HistoryId": "523b555b-924d-4f27-a1af-30c7a8e52b47",
+            "ConnectionName": "Pico",
+            "ConnectionControlPropertyName": ""
+          }
+        ],
+        "IsManagerExpanded": true,
+        "IsLogExpanded": true,
+        "MqttConnections": [
+          {
+            "Name": "",
+            "Host": "localhost",
+            "Port": 1883,
+            "Mappings": [],
+            "Username": "",
+            "ConnectionControlPropertyName": ""
+          }
+        ]
+      }
+    },
+    {
+      "Kind": "grid-control",
+      "Name": "Cell grid",
+      "Description": "Square grid of stack or wrap cells that hold controls",
+      "Children": [
+        {
+          "Kind": "xy-scope",
+          "Name": "XY Oscilloscope",
+          "Description": "Multi-channel XY oscilloscope",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "XY Oscilloscope",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": null,
+              "Height": null,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": true,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "HorizontalLines": 9,
+            "VerticalLines": 9,
+            "Channels": [
+              {
+                "Name": "Channel 1",
+                "NameProperty": "",
+                "Color": "#FF00FF00",
+                "ColorProperty": "",
+                "X": 0,
+                "XProperty": "Pico_Magnetometer.X",
+                "Y": 0,
+                "YProperty": "Pico_Magnetometer.Y",
+                "XOffset": 0,
+                "XOffsetProperty": "",
+                "YOffset": 0,
+                "YOffsetProperty": "",
+                "XAmplitude": 20,
+                "XAmplitudeProperty": "",
+                "YAmplitude": 20,
+                "YAmplitudeProperty": "",
+                "ShowTrail": true,
+                "TrailSeconds": 2,
+                "ShowTrailProperty": "",
+                "TrailSecondsProperty": "",
+                "StrokeWidth": 1.5,
+                "StrokeWidthProperty": ""
+              },
+              {
+                "Name": "Channel 2",
+                "NameProperty": "",
+                "Color": "#FFFFFF00",
+                "ColorProperty": "",
+                "X": 0,
+                "XProperty": "Pico_Magnetometer.Y",
+                "Y": 0,
+                "YProperty": "Pico_Magnetometer.X",
+                "XOffset": 0,
+                "XOffsetProperty": "",
+                "YOffset": 0,
+                "YOffsetProperty": "",
+                "XAmplitude": 20,
+                "XAmplitudeProperty": "",
+                "YAmplitude": 20,
+                "YAmplitudeProperty": "",
+                "ShowTrail": true,
+                "TrailSeconds": 2,
+                "ShowTrailProperty": "",
+                "TrailSecondsProperty": "",
+                "StrokeWidth": 1.5,
+                "StrokeWidthProperty": ""
+              }
+            ],
+            "HorizontalLinesProperty": "",
+            "VerticalLinesProperty": ""
+          }
+        },
+        {
+          "Kind": "formattedtext-control",
+          "Name": "Formatted text",
+          "Description": "Multi-channel text with formatted variables",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "Formatted text",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "ChannelCount": {
+              "Text": "1",
+              "PropertyName": ""
+            },
+            "Channels": [
+              {
+                "Name": {
+                  "Text": "Text 1",
+                  "PropertyName": ""
+                },
+                "Text": {
+                  "Text": "Value: ({Pico_Magnetometer.X:F3}, {Pico_Magnetometer.Y:F3})",
+                  "PropertyName": ""
+                },
+                "Font": {
+                  "Text": "Segoe UI",
+                  "PropertyName": ""
+                },
+                "FontSize": {
+                  "Text": "16",
+                  "PropertyName": ""
+                },
+                "Weight": {
+                  "Text": "Regular",
+                  "PropertyName": ""
+                },
+                "Color": {
+                  "Text": "Black",
+                  "PropertyName": ""
+                },
+                "Italic": {
+                  "Text": "False",
+                  "PropertyName": ""
+                },
+                "WordWrap": {
+                  "Text": "True",
+                  "PropertyName": ""
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Kind": "scope",
+          "Name": "Scope",
+          "Description": "Multi-channel oscilloscope",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "Scope",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 240,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": true,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "Speed": 0.1,
+            "SpeedProperty": "",
+            "HorizontalDivisions": 10,
+            "VerticalDivisions": 10,
+            "Channels": [
+              {
+                "Name": "Channel 1",
+                "NameProperty": "",
+                "Color": "#FF00FF00",
+                "ColorProperty": "",
+                "Offset": 0,
+                "OffsetProperty": "",
+                "Amplitude": 20,
+                "AmplitudeProperty": "",
+                "SignalProperty": "Pico_Magnetometer.X",
+                "DirectSignal": 0
+              },
+              {
+                "Name": "Channel 2",
+                "NameProperty": "",
+                "Color": "#FFFFFF00",
+                "ColorProperty": "",
+                "Offset": 0,
+                "OffsetProperty": "",
+                "Amplitude": 20,
+                "AmplitudeProperty": "",
+                "SignalProperty": "Pico_Magnetometer.Y",
+                "DirectSignal": 0
+              }
+            ],
+            "HorizontalDivisionsProperty": "",
+            "VerticalDivisionsProperty": ""
+          }
+        },
+        {
+          "Kind": "colorpicker",
+          "Name": "Color picker",
+          "Description": "Editable color picker",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "Color picker",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 36,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF12E513",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 240,
+              "Height": 120,
+              "KeepAspectRatio": true,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "DirectValue": "#FF1ED863",
+            "ValueProperty": "Global_TitleColor"
+          }
+        },
+        {
+          "Kind": "attitude-indicator",
+          "Name": "Attitude indicator",
+          "Description": "Attitude indicator",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "Attitude indicator",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 300,
+              "Height": 300,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "DirectValues": {
+              "Pitch": 0,
+              "Roll": 0
+            }
+          }
+        },
+        {
+          "Kind": "compass",
+          "Name": "Compass",
+          "Description": "Compass",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "Compass",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 300,
+              "Height": 300,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "DirectValues": {
+              "Heading": 0
+            }
+          }
+        },
+        {
+          "Kind": "pfd",
+          "Name": "Primary flight display",
+          "Description": "Primary flight display",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "Primary flight display",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 300,
+              "Height": 300,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "DirectValues": {
+              "Pitch": 0,
+              "Roll": 0,
+              "Heading": 0,
+              "Airspeed": 0,
+              "Altitude": 0,
+              "VerticalSpeed": 0
+            }
+          }
+        },
+        {
+          "Kind": "points-3d",
+          "Name": "3D point viewer",
+          "Description": "Orbit, pan and zoom a 3D point collection.",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "3D point viewer",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 420,
+              "Height": 320,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "Sets": [
+              {
+                "Name": "Set 1",
+                "SourceProperty": "",
+                "DirectJson": "[\r\n  {\u0022X\u0022:-1,\u0022Y\u0022:-1,\u0022Z\u0022:-1},\r\n  {\u0022X\u0022:1,\u0022Y\u0022:-1,\u0022Z\u0022:-1},\r\n  {\u0022X\u0022:1,\u0022Y\u0022:1,\u0022Z\u0022:-1},\r\n  {\u0022X\u0022:-1,\u0022Y\u0022:1,\u0022Z\u0022:-1},\r\n  {\u0022X\u0022:-1,\u0022Y\u0022:-1,\u0022Z\u0022:1},\r\n  {\u0022X\u0022:1,\u0022Y\u0022:-1,\u0022Z\u0022:1},\r\n  {\u0022X\u0022:1,\u0022Y\u0022:1,\u0022Z\u0022:1},\r\n  {\u0022X\u0022:-1,\u0022Y\u0022:1,\u0022Z\u0022:1},\r\n  {\u0022X\u0022:0,\u0022Y\u0022:0,\u0022Z\u0022:0}\r\n]",
+                "Connection": 1,
+                "Color": "#FF00FFFF",
+                "PointSize": 6,
+                "LineWidth": 2
+              }
+            ],
+            "SourceProperty": null,
+            "DirectJson": null,
+            "PointSize": null,
+            "PointColor": null,
+            "ShowAxes": true,
+            "Zoom": 0.4986492865835274,
+            "ViewX": 0,
+            "ViewY": 0,
+            "ViewZ": 0,
+            "Rotation": 0,
+            "Yaw": -245.51428571428576,
+            "Pitch": 23.457142857142927,
+            "Roll": 0
+          }
+        },
+        {
+          "Kind": "points-2d",
+          "Name": "2D point viewer",
+          "Description": "Pan, rotate and zoom a 2D point collection.",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "2D point viewer",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 420,
+              "Height": 320,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "Sets": [
+              {
+                "Name": "Set 1",
+                "SourceProperty": "",
+                "DirectJson": "[\r\n  {\u0022X\u0022:-1,\u0022Y\u0022:-1},\r\n  {\u0022X\u0022:1,\u0022Y\u0022:-1},\r\n  {\u0022X\u0022:1,\u0022Y\u0022:1},\r\n  {\u0022X\u0022:-1,\u0022Y\u0022:1}\r\n]",
+                "Connection": 2,
+                "Color": "#FF00FFFF",
+                "PointSize": 6,
+                "LineWidth": 2
+              }
+            ],
+            "SourceProperty": null,
+            "DirectJson": null,
+            "PointSize": null,
+            "PointColor": null,
+            "ShowAxes": true,
+            "Zoom": 0.39138071970650545,
+            "ViewX": -0.0351469519605379,
+            "ViewY": 0.38661647156592627,
+            "ViewZ": 0,
+            "Rotation": 0,
+            "Yaw": -35,
+            "Pitch": -25,
+            "Roll": 0
+          }
+        },
+        {
+          "Kind": "colorpicker",
+          "Name": "Color picker",
+          "Description": "Editable color picker",
+          "Children": [],
+          "Data": {
+            "Base": {
+              "Title": "Color picker",
+              "TitleFont": "Segoe UI",
+              "TitleFontSize": 16,
+              "TitlePlacement": 0,
+              "TitleColor": "#FF000000",
+              "SubTitle": "",
+              "SubTitleFont": "Segoe UI",
+              "SubTitleFontSize": 12,
+              "SubTitlePlacement": 0,
+              "SubTitleColor": "#FF000000",
+              "BackgroundColor": "#00FFFFFF",
+              "DisabledBackgroundColor": "#FFD3D3D3",
+              "BorderColor": "#FF000000",
+              "BorderWidth": 1,
+              "BorderCornerRadius": 0,
+              "SelectedBorderColor": "#FF1E90FF",
+              "ErrorBorderColor": "#FFFF0000",
+              "IsEnabled": true,
+              "IsSelected": false,
+              "HasError": false,
+              "SelectedBorderWidth": 2,
+              "ErrorBorderWidth": 2,
+              "Width": 120,
+              "Height": 40,
+              "KeepAspectRatio": false,
+              "PropertySources": {
+                "TitleFont": "Global_TitleFont",
+                "TitleFontSize": "Global_TitleFontSize",
+                "TitlePlacement": "Global_TitlePlacement",
+                "TitleColor": "Global_TitleColor",
+                "SubTitleFont": "Global_SubTitleFont",
+                "SubTitleFontSize": "Global_SubTitleFontSize",
+                "SubTitlePlacement": "Global_SubTitlePlacement",
+                "SubTitleColor": "Global_SubTitleColor",
+                "BackgroundColor": "Global_BackgroundColor",
+                "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+                "BorderColor": "Global_BorderColor",
+                "BorderWidth": "Global_BorderWidth",
+                "BorderCornerRadius": "Global_BorderCornerRadius",
+                "SelectedBorderColor": "Global_SelectedBorderColor",
+                "ErrorBorderColor": "Global_ErrorBorderColor",
+                "SelectedBorderWidth": "Global_SelectedBorderWidth",
+                "ErrorBorderWidth": "Global_ErrorBorderWidth",
+                "KeepAspectRatio": "Global_KeepAspectRatio"
+              },
+              "FitToGridCell": false,
+              "MarginLeft": 0,
+              "MarginTop": 0,
+              "MarginRight": 0,
+              "MarginBottom": 0,
+              "PaddingLeft": 0,
+              "PaddingTop": 0,
+              "PaddingRight": 0,
+              "PaddingBottom": 0
+            },
+            "DirectValue": "#FF000000",
+            "ValueProperty": "Global_BackgroundColor"
+          }
+        }
+      ],
+      "Data": {
+        "Base": {
+          "Title": "",
+          "TitleFont": "Segoe UI",
+          "TitleFontSize": 16,
+          "TitlePlacement": 0,
+          "TitleColor": "#FF000000",
+          "SubTitle": "",
+          "SubTitleFont": "Segoe UI",
+          "SubTitleFontSize": 12,
+          "SubTitlePlacement": 0,
+          "SubTitleColor": "#FF000000",
+          "BackgroundColor": "#00FFFFFF",
+          "DisabledBackgroundColor": "#FFD3D3D3",
+          "BorderColor": "#FF000000",
+          "BorderWidth": 1,
+          "BorderCornerRadius": 0,
+          "SelectedBorderColor": "#FF1E90FF",
+          "ErrorBorderColor": "#FFFF0000",
+          "IsEnabled": true,
+          "IsSelected": false,
+          "HasError": false,
+          "SelectedBorderWidth": 2,
+          "ErrorBorderWidth": 2,
+          "Width": 2400,
+          "Height": 1240,
+          "KeepAspectRatio": false,
+          "PropertySources": {
+            "TitleFont": "Global_TitleFont",
+            "TitleFontSize": "Global_TitleFontSize",
+            "TitlePlacement": "Global_TitlePlacement",
+            "TitleColor": "Global_TitleColor",
+            "SubTitleFont": "Global_SubTitleFont",
+            "SubTitleFontSize": "Global_SubTitleFontSize",
+            "SubTitlePlacement": "Global_SubTitlePlacement",
+            "SubTitleColor": "Global_SubTitleColor",
+            "BackgroundColor": "Global_BackgroundColor",
+            "DisabledBackgroundColor": "Global_DisabledBackgroundColor",
+            "BorderColor": "Global_BorderColor",
+            "BorderWidth": "Global_BorderWidth",
+            "BorderCornerRadius": "Global_BorderCornerRadius",
+            "SelectedBorderColor": "Global_SelectedBorderColor",
+            "ErrorBorderColor": "Global_ErrorBorderColor",
+            "SelectedBorderWidth": "Global_SelectedBorderWidth",
+            "ErrorBorderWidth": "Global_ErrorBorderWidth",
+            "KeepAspectRatio": "Global_KeepAspectRatio"
+          },
+          "FitToGridCell": false,
+          "MarginLeft": 0,
+          "MarginTop": 0,
+          "MarginRight": 0,
+          "MarginBottom": 0,
+          "PaddingLeft": 0,
+          "PaddingTop": 0,
+          "PaddingRight": 0,
+          "PaddingBottom": 0
+        },
+        "RowCount": 4,
+        "ColumnCount": 4,
+        "EqualRowHeights": true,
+        "EqualColumnWidths": true,
+        "ShowGrid": false,
+        "Rows": [
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          }
+        ],
+        "Columns": [
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          },
+          {
+            "Size": "",
+            "Source": null
+          }
+        ],
+        "Cells": [
+          {
+            "Row": 0,
+            "Column": 0,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 0,
+            "Column": 1,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 1,
+            "Column": 0,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 1,
+            "Column": 1,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 1,
+            "Column": 2,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 2,
+            "Column": 0,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 2,
+            "Column": 1,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 2,
+            "Column": 2,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 3,
+            "Column": 0,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          },
+          {
+            "Row": 3,
+            "Column": 1,
+            "RowSpan": 1,
+            "ColumnSpan": 1,
+            "Orientation": "Vertical",
+            "Panel": "Stack",
+            "Padding": 4,
+            "Margin": 0,
+            "BorderWidth": 1,
+            "BorderColor": "#FF808080",
+            "OuterColor": "#00FFFFFF",
+            "BackgroundColor": "#00FFFFFF",
+            "Sources": {},
+            "HorizontalAlignment": "Stretch",
+            "VerticalAlignment": "Stretch"
+          }
+        ],
+        "ChildCells": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          8,
+          4
+        ],
+        "ShowCellBorders": true
+      }
+    }
+  ],
+  "Properties": [
+    {
+      "Name": "Point3D",
+      "Type": "StructDefinition",
+      "Value": "{\u0022Name\u0022:\u0022Point3D\u0022,\u0022Fields\u0022:[{\u0022Name\u0022:\u0022X\u0022,\u0022TypeName\u0022:\u0022Double\u0022},{\u0022Name\u0022:\u0022Y\u0022,\u0022TypeName\u0022:\u0022Double\u0022},{\u0022Name\u0022:\u0022Z\u0022,\u0022TypeName\u0022:\u0022Double\u0022}]}"
+    },
+    {
+      "Name": "Vector2",
+      "Type": "StructDefinition",
+      "Value": "{\u0022Name\u0022:\u0022Vector2\u0022,\u0022Fields\u0022:[{\u0022Name\u0022:\u0022X\u0022,\u0022TypeName\u0022:\u0022Double\u0022},{\u0022Name\u0022:\u0022Y\u0022,\u0022TypeName\u0022:\u0022Double\u0022}]}"
+    },
+    {
+      "Name": "Vector3",
+      "Type": "StructDefinition",
+      "Value": "{\u0022Name\u0022:\u0022Vector3\u0022,\u0022Fields\u0022:[{\u0022Name\u0022:\u0022X\u0022,\u0022TypeName\u0022:\u0022Double\u0022},{\u0022Name\u0022:\u0022Y\u0022,\u0022TypeName\u0022:\u0022Double\u0022},{\u0022Name\u0022:\u0022Z\u0022,\u0022TypeName\u0022:\u0022Double\u0022}]}"
+    },
+    {
+      "Name": "Global_TitleFontSize",
+      "Type": "Double",
+      "Value": "16"
+    },
+    {
+      "Name": "Pico_Magnetometer",
+      "Type": "Struct:Point3D",
+      "Value": "{\u0022X\u0022:19.5190432,\u0022Y\u0022:13.195801,\u0022Z\u0022:-48.016356}"
+    },
+    {
+      "Name": "Global_KeepAspectRatio",
+      "Type": "Boolean",
+      "Value": "False"
+    },
+    {
+      "Name": "Global_Height",
+      "Type": "Double",
+      "Value": "100"
+    },
+    {
+      "Name": "Global_Width",
+      "Type": "Double",
+      "Value": "200"
+    },
+    {
+      "Name": "Global_ErrorBorderWidth",
+      "Type": "Double",
+      "Value": "2"
+    },
+    {
+      "Name": "Global_SelectedBorderWidth",
+      "Type": "Double",
+      "Value": "2"
+    },
+    {
+      "Name": "Global_ErrorBorderColor",
+      "Type": "Color",
+      "Value": "#FFFF0000"
+    },
+    {
+      "Name": "Global_SelectedBorderColor",
+      "Type": "Color",
+      "Value": "#FF1E90FF"
+    },
+    {
+      "Name": "Global_BorderCornerRadius",
+      "Type": "Double",
+      "Value": "0"
+    },
+    {
+      "Name": "Global_BorderWidth",
+      "Type": "Double",
+      "Value": "1"
+    },
+    {
+      "Name": "Global_BorderColor",
+      "Type": "Color",
+      "Value": "#FF000000"
+    },
+    {
+      "Name": "Global_DisabledBackgroundColor",
+      "Type": "Color",
+      "Value": "#FFD3D3D3"
+    },
+    {
+      "Name": "Global_BackgroundColor",
+      "Type": "Color",
+      "Value": "#E792FF37"
+    },
+    {
+      "Name": "Global_SubTitleColor",
+      "Type": "Color",
+      "Value": "#FF000000"
+    },
+    {
+      "Name": "Global_SubTitlePlacement",
+      "Type": "String",
+      "Value": "AboveLeft"
+    },
+    {
+      "Name": "Global_SubTitleFontSize",
+      "Type": "Double",
+      "Value": "12"
+    },
+    {
+      "Name": "Global_SubTitleFont",
+      "Type": "String",
+      "Value": "Segoe UI"
+    },
+    {
+      "Name": "Global_TitleColor",
+      "Type": "Color",
+      "Value": "#FF1B51DD"
+    },
+    {
+      "Name": "Global_TitlePlacement",
+      "Type": "String",
+      "Value": "AboveLeft"
+    },
+    {
+      "Name": "Global_TitleFont",
+      "Type": "String",
+      "Value": "Segoe UI"
+    },
+    {
+      "Name": "Pico_Encoder",
+      "Type": "Integer",
+      "Value": "990"
+    },
+    {
+      "Name": "Sinus",
+      "Type": "Double",
+      "Value": "0.22020918962199812"
+    },
+    {
+      "Name": "Cosinus",
+      "Type": "Double",
+      "Value": "0.9754526707155109"
+    },
+    {
+      "Name": "Sawtooth",
+      "Type": "Double",
+      "Value": "-0.9293259999999997"
+    },
+    {
+      "Name": "m",
+      "Type": "Matrix",
+      "Value": "{\u0022Rows\u0022:3,\u0022Columns\u0022:3,\u0022Values\u0022:[0,0,0,0,0,0,0,0,0]}"
+    }
+  ],
+  "Width": 1974.857142857143,
+  "Height": 1234.2857142857142,
+  "WidthSource": "",
+  "HeightSource": ""
+}
